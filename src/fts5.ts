@@ -62,13 +62,14 @@ export interface MatchOptions extends ParseOptions {
 export type IndexStatus = 'current' | 'stems' | 'table';
 
 /**
- * Runs SQL for {@link SearchTable.rebuildStems}, over whichever SQLite client you use. For D1:
+ * Runs SQL for {@link SearchTable.rebuildStems} and {@link SearchTable.upgrade}, over whichever
+ * SQLite client you use. `d1Runner`, `durableObjectRunner` and `sqliteRunner` make one for D1,
+ * Durable Objects and `node:sqlite`, `better-sqlite3` or `bun:sqlite`; for another client:
  *
  * ```ts
  * const runner = {
- *   all: async (sql, params) => (await env.DB.prepare(sql).bind(...params).all()).results,
- *   run: (sql, params) => env.DB.prepare(sql).bind(...params).run(),
- *   batch: (list) => env.DB.batch(list.map((s) => env.DB.prepare(s.sql).bind(...s.params))),
+ *   all: async (sql, params) => (await client.query(sql, params)).rows,
+ *   run: (sql, params) => client.query(sql, params),
  * };
  * ```
  */
@@ -89,6 +90,14 @@ export interface RebuildOptions {
   languages: readonly Language[];
   /** Rows read and updated at a time. Default 100. */
   batchSize?: number;
+}
+
+/** What {@link SearchTable.upgrade} found, and the rows it rebuilt. */
+export interface UpgradeResult {
+  /** The status before the upgrade. After it, `stems` is `current`; `table` is unchanged. */
+  status: IndexStatus;
+  /** The rows whose stems were rebuilt: 0 unless the status was `stems`. */
+  rows: number;
 }
 
 export interface RankOptions {
@@ -115,6 +124,13 @@ export interface SearchTable {
   readonly fingerprint: string;
   /** SQL to create the meta table and the FTS5 table (if they don't exist). Run each in order. */
   createSql(): string[];
+  /**
+   * The statements of a migration that creates the table: createSql() and the fingerprint, as
+   * literal SQL with no parameters. Without semicolons: join them as your migration tool expects
+   * (see docs/migrations.md). A fingerprint already recorded is kept, so a table that already
+   * exists keeps the status of the stems it has.
+   */
+  migrationSql(): string[];
   /** SQL to drop the FTS5 table, when {@link SearchTable.status} says `table`. */
   dropSql(): string;
   /** SQL and parameters to record the current fingerprint, after (re)building the index. */
@@ -130,6 +146,12 @@ export interface SearchTable {
    * the fingerprint. Returns the number of rows. Rows whose language isn't in `languages` throw.
    */
   rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<number>;
+  /**
+   * Brings the index up to date where it can, for example after an upgrade of this package: reads
+   * the stored fingerprint and, if the status is `stems`, rebuilds the stems in place. With
+   * `table`, changes nothing: only a new table will do. Expects the tables to exist.
+   */
+  upgrade(runner: SqlRunner, options: RebuildOptions): Promise<UpgradeResult>;
   /** The stem column values for one row, in order, given the row's text values in column order. */
   stemValues(languages: Languages, values: readonly TextInput[]): string[];
   /** `INSERT INTO <name>(rowid, <columns>, <stem columns>, <language column>) VALUES (?, …)`. */
@@ -178,6 +200,9 @@ const stopKeys = (set: ReadonlySet<string>) => {
   }
   return keys;
 };
+/** A SQL string literal: single quotes doubled. */
+const sqlString = (s: string) => `'${s.replaceAll("'", "''")}'`;
+
 /** An FTS5 string: double quotes doubled, NUL removed (it ends the string early in FTS5). */
 const quote = (text: string) => `"${text.replaceAll('\u0000', '').replaceAll('"', '""')}"`;
 
@@ -275,6 +300,11 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
     return values.map((v) => list.map((a) => a.analyzeText(v)).filter(Boolean).join(' '));
   };
 
+  const createSql = () => [
+    `CREATE TABLE IF NOT EXISTS ${META_TABLE} (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+    `CREATE VIRTUAL TABLE IF NOT EXISTS ${name} USING fts5(${[...columns, ...stemColumns].join(', ')}, ${languageColumn} UNINDEXED, tokenize = "${tokenizer}")`,
+  ];
+  const readFingerprint = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] as [string] });
   const writeFingerprint = () => ({
     sql: `INSERT INTO ${META_TABLE} (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value`,
     params: [name, fingerprint] as [string, string],
@@ -317,22 +347,32 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
     return count;
   };
 
+  const upgrade = async (runner: SqlRunner, rebuildOptions: RebuildOptions): Promise<UpgradeResult> => {
+    const { sql, params } = readFingerprint();
+    const stored = (await runner.all(sql, params))[0]?.value;
+    const found = status(typeof stored === 'string' ? stored : null);
+    return { status: found, rows: found === 'stems' ? await rebuildStems(runner, rebuildOptions) : 0 };
+  };
+
   return {
     name,
     columns,
     stemColumns,
     languageColumn,
     fingerprint,
-    createSql: () => [
-      `CREATE TABLE IF NOT EXISTS ${META_TABLE} (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
-      `CREATE VIRTUAL TABLE IF NOT EXISTS ${name} USING fts5(${[...columns, ...stemColumns].join(', ')}, ${languageColumn} UNINDEXED, tokenize = "${tokenizer}")`,
+    createSql,
+    // ON CONFLICT DO NOTHING: an existing table keeps the fingerprint its stems were built with.
+    migrationSql: () => [
+      ...createSql(),
+      `INSERT INTO ${META_TABLE} (name, value) VALUES (${sqlString(name)}, ${sqlString(fingerprint)}) ON CONFLICT (name) DO NOTHING`,
     ],
     dropSql: () => `DROP TABLE IF EXISTS ${name}`,
     writeFingerprint,
-    readFingerprint: () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] }),
+    readFingerprint,
     status,
     isStale: (stored) => status(stored) !== 'current',
     rebuildStems,
+    upgrade,
     stemValues,
     insertSql: () =>
       `INSERT INTO ${name} (rowid, ${allColumns.join(', ')}) VALUES (?${', ?'.repeat(allColumns.length)})`,

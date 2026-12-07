@@ -23,7 +23,8 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Searches typed without accents find accented words through their stems too. A word with accents is also indexed with the stem of the word without them, where that differs: `había` is indexed as `eshab` and also as `eshabi`, the stem of `habia`, so a search for `habia` or `habian` finds it. On MIRACL Spanish questions typed without accents, that raised nDCG@10 from 0.457 to 0.469 (p < 0.001), the score of the questions with accents. It made no difference to questions typed with accents, and made the index 1.5% larger.
 - Highlighting and snippets that mark what the search matched: `noche` marks "Noches", `habia` marks "había", and a phrase is marked only where its words come in order. A fuzz test checks the marks against FTS5: a row has a mark exactly when the query matched it.
 - Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
-- Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. The tests run it in D1 and Durable Object SQLite.
+- Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. `upgrade()` does both, after an upgrade of this package. The tests run it in D1 and Durable Object SQLite.
+- Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3` and `bun:sqlite` run the rebuild.
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
@@ -31,37 +32,23 @@ It ships as ES modules and CommonJS, with TypeScript types.
 
 ## How it works
 
-Each FTS5 table gets a stem column next to each text column. `defineSearchTable` describes the table and gives you the SQL. It runs none itself, so it works with D1, Durable Object storage, `node:sqlite`, Bun and any other SQLite client.
+Each FTS5 table gets a stem column next to each text column. `defineSearchTable` describes the table and gives you the SQL. It runs none itself, so it works with D1, Durable Object storage, `node:sqlite`, Bun and any other SQLite client. For migrations and upgrades, see [docs/migrations.md](docs/migrations.md).
 
 ```ts
-import { defineSearchTable } from 'fts5-stem';
+import { d1Runner, defineSearchTable } from 'fts5-stem';
 import { german } from 'fts5-stem/de';
 import { spanish } from 'fts5-stem/es';
 
 const docs = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] });
 
-// Once: the table, and a small table that records its fingerprint.
-for (const sql of docs.createSql()) await env.DB.exec(sql);
+// Once, or in a migration: the table, and a small table that records its fingerprint.
+for (const sql of docs.migrationSql()) await env.DB.exec(sql);
 
 // Each row, stemmed in the row's language.
 await env.DB.prepare(docs.insertSql()).bind(...docs.insertParams(id, spanish, [title, body])).run();
 
-// After indexing, record the fingerprint.
-const { sql, params } = docs.writeFingerprint();
-await env.DB.prepare(sql).bind(...params).run();
-
-// On deploy, after an upgrade of this package: is the index still current?
-const read = docs.readFingerprint();
-const stored = await env.DB.prepare(read.sql).bind(...read.params).first('value');
-if (docs.status(stored) === 'stems') {
-  // How to run SQL on your client; this one is for D1.
-  const runner = {
-    all: async (sql, params) => (await env.DB.prepare(sql).bind(...params).all()).results,
-    run: (sql, params) => env.DB.prepare(sql).bind(...params).run(),
-    batch: (list) => env.DB.batch(list.map((s) => env.DB.prepare(s.sql).bind(...s.params))),
-  };
-  await docs.rebuildStems(runner, { languages: [spanish, german] }); // every language the rows use
-}
+// After an upgrade of this package: rebuilds the stems in place if the analyzer changed.
+const { status } = await docs.upgrade(d1Runner(env.DB), { languages: [spanish, german] }); // every language the rows use
 // 'table' means the tokenizer or columns changed: drop the table (dropSql), create it, refill it.
 
 // Searching, in the searcher's language.
@@ -220,7 +207,6 @@ Potential future improvements, each tracked in an issue:
 - Typo tolerance and "did you mean" ([#3](https://github.com/mmcintosh/fts5-stem/issues/3)).
 - Synonyms ([#4](https://github.com/mmcintosh/fts5-stem/issues/4)).
 - Language detection for untagged content and queries ([#5](https://github.com/mmcintosh/fts5-stem/issues/5)).
-- Migration templates for D1, Drizzle and Kysely ([#6](https://github.com/mmcintosh/fts5-stem/issues/6)).
 - Hybrid search, merging keyword and vector rankings ([#7](https://github.com/mmcintosh/fts5-stem/issues/7)).
 
 [All open issues](https://github.com/mmcintosh/fts5-stem/issues).

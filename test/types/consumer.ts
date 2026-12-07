@@ -11,6 +11,9 @@ import {
   LANGUAGE_CODES,
   type ParsedQuery,
   parseQuery,
+  type SqlRunner,
+  sqliteRunner,
+  type UpgradeResult,
 } from 'fts5-stem';
 import { languages } from 'fts5-stem/all';
 import { spanish } from 'fts5-stem/es';
@@ -27,8 +30,12 @@ const parsed: ParsedQuery = parseQuery('noches -verano', { prefix: true, minPref
 const pieces: HighlightPiece[] = defineSearchTable({ name: 'docs', columns: ['body'] })
   .highlighter('noches', spanish, { stopWords: spanishStopWords })
   .snippet('Las noches', { length: 100 }, [spanish]);
+const table = defineSearchTable({ name: 'docs', columns: ['body'] });
+const migration: string[] = table.migrationSql();
+const runner: SqlRunner = sqliteRunner({ prepare: () => ({ all: () => [], run: () => undefined }), exec: () => undefined });
+const upgraded: Promise<UpgradeResult> = table.upgrade(runner, { languages: [spanish] });
 // @ts-expect-error tag must be a boolean
 createAnalyzer(spanish, { tag: 'yes' });
 // @ts-expect-error syntax is 'web' or 'words'
 parseQuery('x', { syntax: 'google' });
-export { codes, found, parsed, pieces, query, stems, stop, version };
+export { codes, found, migration, parsed, pieces, query, stems, stop, upgraded, version };

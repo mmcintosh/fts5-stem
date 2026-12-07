@@ -19,7 +19,7 @@
 - **`stopWordKey`**: `[word, key]` pairs, how stop words are compared.
 - **`stopWords`**: each list, by language code, as `fts5-stem/stopwords` exports it.
 - **`table`**: the helpers, for `defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] })`:
-  - `createSql`, `insertSql`, `fingerprint`;
+  - `createSql`, `migrationSql`, `insertSql`, `fingerprint`;
   - `rank`: the default, then `{ weights: { title: 5 }, stemWeight: 2 }`;
   - `rows`: for a row's languages and values, the parameters `insertParams` gives (with rowid 1);
   - `match`: a query, its language codes and options, what `parseQuery` reads, and the MATCH expression (null when there is nothing to search for). An option `stopWords: "es"` means the `es` list in `stopWords`;

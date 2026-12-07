@@ -22,6 +22,7 @@ export {
   type SqlRunner,
   type SqlValue,
   TOKENIZER,
+  type UpgradeResult,
 } from './fts5';
 export type { Highlighter, HighlightPiece, HighlightRange, SnippetOptions } from './highlight';
 export { LANGUAGE_ALIASES, LANGUAGE_CODES, type LanguageCode } from './codes';
@@ -36,5 +37,14 @@ export {
   stopWordKey,
   WORD_PATTERN,
 } from './normalize';
+export {
+  type D1DatabaseLike,
+  type D1StatementLike,
+  type DurableObjectStorageLike,
+  d1Runner,
+  durableObjectRunner,
+  type SqliteDatabaseLike,
+  sqliteRunner,
+} from './runners';
 export { type ParsedQuery, type ParseOptions, parseQuery, type QueryTerm } from './query';
 export { SNOWBALL_VERSION } from './version';
