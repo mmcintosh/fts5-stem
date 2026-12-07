@@ -118,6 +118,7 @@ const vectors = {
   table: {
     definition: { name: docs.name, columns: docs.columns },
     createSql: docs.createSql(),
+    migrationSql: docs.migrationSql(),
     insertSql: docs.insertSql(),
     fingerprint: docs.fingerprint,
     rank: [docs.rank(), docs.rank({ weights: { title: 5 }, stemWeight: 2 })],

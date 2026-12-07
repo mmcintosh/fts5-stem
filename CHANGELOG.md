@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Migrations**: `migrationSql()` gives the table as a migration, as literal SQL. [docs/migrations.md](docs/migrations.md) shows it with Wrangler (D1), Drizzle, Kysely and Durable Objects, each tested, and that `drizzle-kit push` drops the search table unless `tablesFilter` excludes it.
+- **`upgrade()`** reads the stored fingerprint and rebuilds stale stems in place, for after an upgrade of this package.
+- **Runners** for `rebuildStems()` and `upgrade()`: `d1Runner`, `durableObjectRunner`, and `sqliteRunner` for `node:sqlite`, `better-sqlite3` and `bun:sqlite`.
+- Releases are staged on npm, approved with 2FA, and carry a signed build provenance.
+
 ## 0.1.0-alpha.1 (2026-12-06)
 
 The first release, as an alpha: the API may still change before 1.0.

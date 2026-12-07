@@ -65755,6 +65755,11 @@
    "CREATE TABLE IF NOT EXISTS fts5_stem_meta (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
    "CREATE VIRTUAL TABLE IF NOT EXISTS docs_fts USING fts5(title, body, title_stem, body_stem, lang UNINDEXED, tokenize = \"unicode61 remove_diacritics 2 categories 'L* N* Co M*'\")"
   ],
+  "migrationSql": [
+   "CREATE TABLE IF NOT EXISTS fts5_stem_meta (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
+   "CREATE VIRTUAL TABLE IF NOT EXISTS docs_fts USING fts5(title, body, title_stem, body_stem, lang UNINDEXED, tokenize = \"unicode61 remove_diacritics 2 categories 'L* N* Co M*'\")",
+   "INSERT INTO fts5_stem_meta (name, value) VALUES ('docs_fts', '{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"tokenizer\":\"unicode61 remove_diacritics 2 categories ''L* N* Co M*''\",\"columns\":[\"title\",\"body\"],\"stemColumns\":[\"title_stem\",\"body_stem\"],\"languageColumn\":\"lang\"}') ON CONFLICT (name) DO NOTHING"
+  ],
   "insertSql": "INSERT INTO docs_fts (rowid, title, body, title_stem, body_stem, lang) VALUES (?, ?, ?, ?, ?, ?)",
   "fingerprint": "{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"tokenizer\":\"unicode61 remove_diacritics 2 categories 'L* N* Co M*'\",\"columns\":[\"title\",\"body\"],\"stemColumns\":[\"title_stem\",\"body_stem\"],\"languageColumn\":\"lang\"}",
   "rank": [

@@ -21,8 +21,13 @@ try {
   const sqlite3 = await sqlite3InitModule();
   const db = new sqlite3.oo1.DB(':memory:');
   const sql = async (q, ...bind) => db.exec({ sql: q, bind: bind.length ? bind : undefined, rowMode: 'object', returnValue: 'resultRows' });
-  const batch = (list) => db.transaction(() => { for (const s of list) db.exec({ sql: s.sql, bind: s.params }); });
-  window.result = { sqlite: sqlite3.version.libVersion, userAgent: navigator.userAgent, hashes: hashes(), helpers: await check(sql, batch) };
+  // SQLite's WebAssembly build has its own API: a runner written by hand, as for any other client.
+  const runner = {
+    all: (q, params) => sql(q, ...params),
+    run: (q, params) => sql(q, ...params),
+    batch: (list) => db.transaction(() => { for (const s of list) db.exec({ sql: s.sql, bind: s.params }); }),
+  };
+  window.result = { sqlite: sqlite3.version.libVersion, userAgent: navigator.userAgent, hashes: hashes(), helpers: await check(sql, runner) };
 } catch (error) {
   window.result = { error: String(error?.stack ?? error) };
 }

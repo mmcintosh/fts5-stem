@@ -4,7 +4,7 @@
 //   node test/runtimes/smoke.mjs better-sqlite3
 // Each runtime brings its own Unicode data (ICU) and SQLite build, which is what this checks. The
 // package's helpers then run the same checks as in D1 and Durable Objects (worker.mjs).
-import { ANALYZER_VERSION, createAnalyzer, findLanguage } from '../../dist/index.js';
+import { ANALYZER_VERSION, createAnalyzer, findLanguage, sqliteRunner } from '../../dist/index.js';
 import { languages } from '../../dist/all.js';
 import { spanish } from '../../dist/languages/es.js';
 import { expectations } from './expect.mjs';
@@ -39,17 +39,17 @@ async function openDb() {
       stmt.run(...a);
       return [];
     };
-    return { exec: (sql) => db.exec(sql), run: (sql, ...a) => db.prepare(sql).run(...a), all };
+    return { db, exec: (sql) => db.exec(sql), run: (sql, ...a) => db.prepare(sql).run(...a), all };
   }
   if (driver) throw new Error(`unknown driver ${driver}`);
   if (globalThis.Bun) {
     const { Database } = await import('bun:sqlite');
     const db = new Database(':memory:');
-    return { exec: (sql) => db.exec(sql), run: (sql, ...a) => db.query(sql).run(...a), all: (sql, ...a) => db.query(sql).all(...a) };
+    return { db, exec: (sql) => db.exec(sql), run: (sql, ...a) => db.query(sql).run(...a), all: (sql, ...a) => db.query(sql).all(...a) };
   }
   const { DatabaseSync } = await import('node:sqlite');
   const db = new DatabaseSync(':memory:');
-  return { exec: (sql) => db.exec(sql), run: (sql, ...a) => db.prepare(sql).run(...a), all: (sql, ...a) => db.prepare(sql).all(...a) };
+  return { db, exec: (sql) => db.exec(sql), run: (sql, ...a) => db.prepare(sql).run(...a), all: (sql, ...a) => db.prepare(sql).all(...a) };
 }
 const db = await openDb();
 db.exec("CREATE VIRTUAL TABLE t USING fts5(body, body_stem, tokenize = 'unicode61 remove_diacritics 2')");
@@ -69,12 +69,7 @@ check('German query does not match Spanish stems', match('de', 'noche'), []);
 
 // The package's helpers, in a fresh database: the checks D1 and Durable Objects run.
 const helpers = await openDb();
-const batch = (list) => {
-  helpers.exec('BEGIN');
-  for (const { sql, params } of list) helpers.run(sql, ...params);
-  helpers.exec('COMMIT');
-};
-const got = await checkHelpers(async (sql, ...args) => helpers.all(sql, ...args), batch);
+const got = await checkHelpers(async (sql, ...args) => helpers.all(sql, ...args), sqliteRunner(helpers.db));
 for (const [name, value, want] of expectations(got)) check(`helpers: ${name}`, value, want);
 
 console.log(`${runtime}: ${failed ? `${failed} FAILED` : 'all passed'}`);

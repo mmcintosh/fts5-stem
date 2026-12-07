@@ -1,6 +1,14 @@
 // Runs in workerd (Miniflare): the analyzer's fingerprints, and stems indexed and matched in D1
 // and in a Durable Object's SQLite, with the tokenizer the README documents.
-import { createAnalyzer, defineSearchTable, findLanguage, META_TABLE, TOKENIZER } from '../../dist/index.js';
+import {
+  createAnalyzer,
+  d1Runner,
+  defineSearchTable,
+  durableObjectRunner,
+  findLanguage,
+  META_TABLE,
+  TOKENIZER,
+} from '../../dist/index.js';
 import { languages } from '../../dist/all.js';
 import { hashes } from './hashes.mjs';
 
@@ -12,12 +20,14 @@ const ROWS = [
 ];
 const lang = (code) => findLanguage(code, languages);
 const docs = defineSearchTable({ name: 'docs_fts', columns: ['body'] });
+// A table created the way a migration creates it (migrationSql).
+const migrated = defineSearchTable({ name: 'migrated_fts', columns: ['body'] });
 
 /**
- * The checks, given a function that runs SQL and returns rows, and optionally one that runs
- * several statements together. Uses the package's helpers. Expects an empty database (see reset).
+ * The checks, given a function that runs SQL and returns rows, and the package's runner for the
+ * same database. Uses the package's helpers. Expects an empty database (see reset).
  */
-export async function check(sql, batch) {
+export async function check(sql, runner) {
   const [metaSql, tableSql] = docs.createSql();
   await sql(metaSql);
   const stale = await sql(docs.readFingerprint().sql, ...docs.readFingerprint().params);
@@ -31,9 +41,10 @@ export async function check(sql, batch) {
   await sql(`UPDATE ${META_TABLE} SET value = ? WHERE name = ?`, JSON.stringify({ ...JSON.parse(stored), analyzer: 'old' }), docs.name);
   await sql("UPDATE docs_fts SET body_stem = ''");
   const upgraded = docs.status(await read());
-  const runner = { all: (q, params) => sql(q, ...params), run: (q, params) => sql(q, ...params), ...(batch && { batch }) };
-  const rebuilt = await docs.rebuildStems(runner, { languages, batchSize: 3 });
+  const { status: found, rows: rebuilt } = await docs.upgrade(runner, { languages, batchSize: 3 });
   const afterRebuild = docs.status(await read());
+  for (const statement of migrated.migrationSql()) await sql(statement);
+  const migration = await migrated.upgrade(runner, { languages });
   const terms = new Set((await sql('SELECT term FROM v')).map((r) => r.term));
   const stems = ROWS.flatMap(([code, text]) => createAnalyzer(lang(code)).analyzeText(text).split(' '));
   const match = async (code, q, options) => {
@@ -44,7 +55,8 @@ export async function check(sql, batch) {
     tokenizer: TOKENIZER,
     staleBefore: docs.isStale(stale[0]?.value),
     staleAfter: docs.isStale(stored),
-    rebuild: [upgraded, rebuilt, afterRebuild],
+    rebuild: [upgraded, found, rebuilt, afterRebuild],
+    migration,
     split: stems.filter((s) => !terms.has(s)),
     spanish: await match('es', 'noche'),
     hindi: await match('hi', 'किताब'),
@@ -64,25 +76,25 @@ export async function check(sql, batch) {
 export async function reset(sql) {
   await sql(docs.createSql()[0]);
   await sql('DROP TABLE IF EXISTS v');
-  await sql(docs.dropSql());
-  await sql(`DELETE FROM ${META_TABLE} WHERE name = ?`, docs.name);
+  for (const table of [docs, migrated]) {
+    await sql(table.dropSql());
+    await sql(`DELETE FROM ${META_TABLE} WHERE name = ?`, table.name);
+  }
 }
 
 export class Search {
   constructor(state) {
-    this.sql = state.storage.sql;
+    this.storage = state.storage;
   }
   async fetch() {
-    return Response.json(await check(async (q, ...args) => this.sql.exec(q, ...args).toArray()));
+    const sql = async (q, ...args) => this.storage.sql.exec(q, ...args).toArray();
+    return Response.json(await check(sql, durableObjectRunner(this.storage)));
   }
 }
 
 export default {
   async fetch(_request, env) {
-    const d1 = await check(
-      async (q, ...args) => (await env.DB.prepare(q).bind(...args).all()).results,
-      (list) => env.DB.batch(list.map((s) => env.DB.prepare(s.sql).bind(...s.params))),
-    );
+    const d1 = await check(async (q, ...args) => (await env.DB.prepare(q).bind(...args).all()).results, d1Runner(env.DB));
     const stub = env.SEARCH.get(env.SEARCH.idFromName('smoke'));
     const durableObject = await (await stub.fetch('http://do/')).json();
     return Response.json({ hashes: hashes(), d1, durableObject });

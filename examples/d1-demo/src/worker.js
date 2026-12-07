@@ -9,7 +9,7 @@
 //   POST /api/load          (admin) passages and sample questions, from load.mjs
 //   POST /api/check         (admin) the runtime checks, from check.mjs
 //   POST /api/rebuild       (admin) rebuild the stems in place when /api/status says 'stems'
-import { ANALYZER_VERSION, defineSearchTable, findLanguage } from 'fts5-stem';
+import { ANALYZER_VERSION, d1Runner, defineSearchTable, findLanguage } from 'fts5-stem';
 import { spanish } from 'fts5-stem/es';
 import { french } from 'fts5-stem/fr';
 import { hindi } from 'fts5-stem/hi';
@@ -113,13 +113,8 @@ async function load(request, env) {
 
 /** Recomputes every passage's stems with this analyzer, in place, as an application would after an upgrade. */
 async function rebuild(env) {
-  const runner = {
-    all: async (sql, params) => (await env.DB.prepare(sql).bind(...params).all()).results,
-    run: (sql, params) => env.DB.prepare(sql).bind(...params).run(),
-    batch: (list) => env.DB.batch(list.map((s) => env.DB.prepare(s.sql).bind(...s.params))),
-  };
   const started = Date.now();
-  const rows = await passages.rebuildStems(runner, { languages: LANGUAGES });
+  const rows = await passages.rebuildStems(d1Runner(env.DB), { languages: LANGUAGES });
   return json({ rebuilt: rows, seconds: (Date.now() - started) / 1000, analyzer: ANALYZER_VERSION });
 }
 
@@ -127,7 +122,7 @@ async function rebuild(env) {
 async function runChecks(env) {
   const sql = async (q, ...args) => (await env.DB.prepare(q).bind(...args).all()).results;
   await reset(sql);
-  const d1 = await check(sql, (list) => env.DB.batch(list.map((s) => env.DB.prepare(s.sql).bind(...s.params))));
+  const d1 = await check(sql, d1Runner(env.DB));
   await reset(sql);
   return json({ analyzer: ANALYZER_VERSION, hashes: hashes(), d1 });
 }
