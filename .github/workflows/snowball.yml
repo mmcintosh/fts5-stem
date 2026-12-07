@@ -1,0 +1,35 @@
+# Regenerates the stemmers from the pinned upstream commits, verifies all 11.5 million upstream
+# words, and fails if the committed files differ (tools/vendor-snowball.sh --check); the same for
+# the stop word lists (tools/vendor-stopwords.mjs --check). Weekly, and
+# on any change to the stemmers, the fixture or the script. The weekly run also fails when
+# upstream has released a newer Snowball than the pinned one, so the pins don't go stale quietly.
+name: Snowball
+on:
+  schedule: [{ cron: "17 6 * * 1" }]
+  workflow_dispatch:
+  pull_request:
+    paths: [src/snowball/**, test/fixtures/**, tools/vendor-snowball.sh, src/stopwords.ts, tools/vendor-stopwords.mjs, .github/workflows/snowball.yml]
+  push:
+    branches: [main]
+    paths: [src/snowball/**, test/fixtures/**, tools/vendor-snowball.sh, src/stopwords.ts, tools/vendor-stopwords.mjs, .github/workflows/snowball.yml]
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: tools/vendor-snowball.sh --check
+      - run: node tools/vendor-stopwords.mjs --check   # the stop word lists match their pinned upstream files
+      - name: Compare with upstream's latest release
+        env: { EVENT: "${{ github.event_name }}" }
+        run: |
+          pinned=$(grep -oE '# v[0-9.]+' tools/vendor-snowball.sh | head -1 | cut -c3-)
+          latest=$(git ls-remote --tags --refs https://github.com/snowballstem/snowball.git 'v*' | sed 's|.*refs/tags/||' | sort -V | tail -1)
+          echo "pinned $pinned, upstream's latest $latest"
+          if [ "$latest" != "$pinned" ]; then
+            echo "::warning::Snowball $latest is released; the stemmers are pinned to $pinned (tools/vendor-snowball.sh)"
+            if [ "$EVENT" = schedule ]; then exit 1; fi
+          fi

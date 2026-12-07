@@ -1,0 +1,21 @@
+# Weekly, grouped updates, each version at least 3 days old (most npm malware is found and pulled
+# within days). Security updates aren't delayed.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 3 }
+    open-pull-requests-limit: 5
+    groups:
+      dev: { dependency-type: development, update-types: [minor, patch] }
+    ignore:
+      # The second TypeScript stays on 5.x on purpose (typescript-5 alias).
+      - dependency-name: typescript-5
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 3 }
+    groups:
+      actions: { patterns: ["*"] }

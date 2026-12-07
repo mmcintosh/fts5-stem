@@ -1,0 +1,9 @@
+== fr: 343 dev questions, 988759 passages, table fold, fts5-snowball-2+snowball-3.2.1 french, package 7c1bbae
+any word                                         nDCG@10 0.290                                      R@100 0.813  found 343, a full page 343  ms median 3272.7, p99 10296.1
+all words                                        nDCG@10 0.022 (-0.269 vs any word, p <0.001)       R@100 0.025  found 82, a full page 25  ms median 61.9, p99 1833.5
+all words, then any word                         nDCG@10 0.272 (-0.019 vs any word, p 0.001)        R@100 0.763  found 343, a full page 343, widened 318  ms median 3340.4, p99 11065.8
+all words, or else any word                      nDCG@10 0.284 (-0.007 vs any word, p 0.157)        R@100 0.763  found 343, a full page 343, widened 318  ms median 3340.4, p99 11065.8
+any word, stop words left out                    nDCG@10 0.296                                      R@100 0.821  found 343, a full page 343  ms median 382.4, p99 1978.4
+all words, stop words left out                   nDCG@10 0.133 (-0.163 vs any word, p <0.001)       R@100 0.224  found 210, a full page 96  ms median 21.7, p99 335.6
+all words, then any word, stop words left out    nDCG@10 0.292 (-0.004 vs any word, p 0.567)        R@100 0.758  found 343, a full page 343, widened 247  ms median 183.5, p99 2171.0
+all words, or else any word, stop words left out nDCG@10 0.296 (-0.000 vs any word, p 0.965)        R@100 0.758  found 343, a full page 343, widened 247  ms median 183.5, p99 2171.0

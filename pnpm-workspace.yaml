@@ -1,0 +1,6 @@
+# Don't install a version published less than a day ago: most npm malware is found and pulled
+# within hours.
+minimumReleaseAge: 1440
+# Install scripts run only for these: better-sqlite3 fetches or builds its native SQLite (tests only).
+onlyBuiltDependencies:
+  - better-sqlite3

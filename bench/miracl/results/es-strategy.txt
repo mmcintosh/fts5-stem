@@ -1,0 +1,9 @@
+== es: 648 dev questions, 1061397 passages, table fold, fts5-snowball-2+snowball-3.2.1 spanish, package 7c1bbae
+any word                                         nDCG@10 0.464                                      R@100 0.862  found 648, a full page 648  ms median 3492.8, p99 9134.0
+all words                                        nDCG@10 0.061 (-0.403 vs any word, p <0.001)       R@100 0.049  found 223, a full page 45  ms median 68.6, p99 1190.8
+all words, then any word                         nDCG@10 0.437 (-0.027 vs any word, p <0.001)       R@100 0.826  found 648, a full page 648, widened 603  ms median 3524.8, p99 9615.6
+all words, or else any word                      nDCG@10 0.457 (-0.007 vs any word, p 0.013)        R@100 0.826  found 648, a full page 648, widened 603  ms median 3524.8, p99 9615.6
+any word, stop words left out                    nDCG@10 0.462                                      R@100 0.862  found 648, a full page 648  ms median 106.8, p99 466.0
+all words, stop words left out                   nDCG@10 0.176 (-0.287 vs any word, p <0.001)       R@100 0.195  found 370, a full page 127  ms median 6.9, p99 54.2
+all words, then any word, stop words left out    nDCG@10 0.444 (-0.019 vs any word, p <0.001)       R@100 0.804  found 648, a full page 648, widened 521  ms median 95.5, p99 471.1
+all words, or else any word, stop words left out nDCG@10 0.453 (-0.010 vs any word, p <0.001)       R@100 0.804  found 648, a full page 648, widened 521  ms median 95.5, p99 471.1

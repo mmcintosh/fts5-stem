@@ -1,0 +1,40 @@
+// The core entry point. It never imports a stemmer: languages come from their own entry points,
+// so a bundle holds only the languages it imports.
+export {
+  ANALYZER_VERSION,
+  type Analyzer,
+  type AnalyzerOptions,
+  createAnalyzer,
+  findLanguage,
+  type TextInput,
+  type TokenSpan,
+} from './analyzer';
+export {
+  defineSearchTable,
+  type IndexStatus,
+  type Languages,
+  type MatchOptions,
+  META_TABLE,
+  type RankOptions,
+  type RebuildOptions,
+  type SearchTable,
+  type SearchTableOptions,
+  type SqlRunner,
+  type SqlValue,
+  TOKENIZER,
+} from './fts5';
+export type { Highlighter, HighlightPiece, HighlightRange, SnippetOptions } from './highlight';
+export { LANGUAGE_ALIASES, LANGUAGE_CODES, type LanguageCode } from './codes';
+export type { Language, Stemmer } from './language';
+export {
+  cleanStem,
+  foldDiacritics,
+  MAX_WORD_LENGTH,
+  normalizeArabicLetters,
+  normalizeIndic,
+  prepareWord,
+  stopWordKey,
+  WORD_PATTERN,
+} from './normalize';
+export { type ParsedQuery, type ParseOptions, parseQuery, type QueryTerm } from './query';
+export { SNOWBALL_VERSION } from './version';

@@ -1,0 +1,241 @@
+# fts5-stem
+
+Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite, which have no Snowball tokenizer and can't load extensions. Stemming happens in your code. When you index a row, its text is stemmed in the row's language; when you query, the search terms are stemmed in the searcher's language; FTS5 matches the two. The stemmers are the official [Snowball](https://snowballstem.org) algorithms, generated from upstream source and verified word for word against upstream's test vocabularies. The package is plain JavaScript with no native code and no runtime dependencies.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Snowball](https://img.shields.io/badge/Snowball-3.2.1-informational)](https://snowballstem.org)
+[![Languages](https://img.shields.io/badge/languages-35-informational)](#languages)
+
+> **Alpha.** 0.1.0-alpha.1 is the first release, and the API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)).
+
+```sh
+npm install fts5-stem@alpha
+```
+
+It ships as ES modules and CommonJS, with TypeScript types.
+
+## Features
+
+- 35 languages from official Snowball 3.2.1, verified against upstream's own vocabularies: 11.5 million words, 0 mismatches, Arabic's 9.2 million included.
+- Language-tagged stems. Spanish "noche" and German "noch" both stem to `noch`, so each stem carries its language (`esnoch`, `denoch`) and never matches across languages.
+- The same pipeline on both sides: normalize, elide (French, Italian, Catalan), stem.
+- Exact and stemmed matching together. The original words stay searchable next to the stems, in one FTS5 table, ranked by one `bm25()`, and an exact match outranks a stem-only one.
+- Searches typed without accents find accented words through their stems too. A word with accents is also indexed with the stem of the word without them, where that differs: `había` is indexed as `eshab` and also as `eshabi`, the stem of `habia`, so a search for `habia` or `habian` finds it. On MIRACL Spanish questions typed without accents, that raised nDCG@10 from 0.457 to 0.469 (p < 0.001), the score of the questions with accents. It made no difference to questions typed with accents, and made the index 1.5% larger.
+- Highlighting and snippets that mark what the search matched: `noche` marks "Noches", `habia` marks "había", and a phrase is marked only where its words come in order. A fuzz test checks the marks against FTS5: a row has a mark exactly when the query matched it.
+- Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
+- Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. The tests run it in D1 and Durable Object SQLite.
+- Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
+- Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
+- Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the core with the analyzer is 0.7 KB and a typical language adds 2 to 3 KB. Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian together are 11.5 KB. Serbian, the largest, is 12.4 KB alone, and all 35 are 63 KB.
+
+## How it works
+
+Each FTS5 table gets a stem column next to each text column. `defineSearchTable` describes the table and gives you the SQL. It runs none itself, so it works with D1, Durable Object storage, `node:sqlite`, Bun and any other SQLite client.
+
+```ts
+import { defineSearchTable } from 'fts5-stem';
+import { german } from 'fts5-stem/de';
+import { spanish } from 'fts5-stem/es';
+
+const docs = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] });
+
+// Once: the table, and a small table that records its fingerprint.
+for (const sql of docs.createSql()) await env.DB.exec(sql);
+
+// Each row, stemmed in the row's language.
+await env.DB.prepare(docs.insertSql()).bind(...docs.insertParams(id, spanish, [title, body])).run();
+
+// After indexing, record the fingerprint.
+const { sql, params } = docs.writeFingerprint();
+await env.DB.prepare(sql).bind(...params).run();
+
+// On deploy, after an upgrade of this package: is the index still current?
+const read = docs.readFingerprint();
+const stored = await env.DB.prepare(read.sql).bind(...read.params).first('value');
+if (docs.status(stored) === 'stems') {
+  // How to run SQL on your client; this one is for D1.
+  const runner = {
+    all: async (sql, params) => (await env.DB.prepare(sql).bind(...params).all()).results,
+    run: (sql, params) => env.DB.prepare(sql).bind(...params).run(),
+    batch: (list) => env.DB.batch(list.map((s) => env.DB.prepare(s.sql).bind(...s.params))),
+  };
+  await docs.rebuildStems(runner, { languages: [spanish, german] }); // every language the rows use
+}
+// 'table' means the tokenizer or columns changed: drop the table (dropSql), create it, refill it.
+
+// Searching, in the searcher's language.
+const match = docs.match(userInput, spanish); // null when there is nothing to search for
+if (match) {
+  const { results } = await env.DB
+    .prepare(`SELECT rowid, title FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank({ weights: { title: 5 } })} LIMIT 20`)
+    .bind(match)
+    .all();
+  // Highlighting what matched: one highlighter per query, for every row and column.
+  const marks = docs.highlighter(userInput, spanish);
+  const snippets = results.map((r) => marks.snippet(r.body, { length: 200 })); // [{ text, hit }, …]
+}
+```
+
+That creates:
+
+```sql
+CREATE VIRTUAL TABLE IF NOT EXISTS docs_fts USING fts5(
+  title, body,            -- the original text
+  title_stem, body_stem,  -- language-tagged stems
+  lang UNINDEXED,         -- each row's language codes, for rebuilding the stems
+  tokenize = "unicode61 remove_diacritics 2 categories 'L* N* Co M*'"
+);
+```
+
+and, for the search "noches de verano" in Spanish, a MATCH that requires every word, each as itself or as its stem:
+
+```
+({title body} : "noches" OR {title_stem body_stem} : ("esnoch")) AND ({title body} : "de" OR …) AND …
+```
+
+## Choices to know about
+
+### The tokenizer
+
+The `categories` option keeps combining marks inside words. Without it, FTS5 splits Hindi, Nepali, Tamil and Thai words at every vowel sign, so a stem such as `hiकिताब` would be indexed as three tokens. D1 and Durable Object SQLite accept the option, in local workerd and in production D1.
+
+### All words or any word
+
+`match()` requires every word by default; `{ mode: 'any' }` needs only one.
+
+On D1, with a million Wikipedia passages, "any word" for a whole question took a median 1.8 s of D1's time and read 1.9 million rows, and D1 refused some queries as overloaded. With stop words left out it took 74 ms and read 100,000 rows ([bench/d1-speed](bench/d1-speed)). "All words" took 7 ms with stop words left out, but found something for only 370 of the 648 questions.
+
+Trying all words first, then any word when that finds less than a page, was no better. On MIRACL it scored up to 0.027 nDCG@10 lower than any word alone, and on D1 it saved little time, because all words rarely filled a page.
+
+For questions, or any long query, on a large table, use any word with stop words left out. That scored as well as with every word in Spanish and French. In Hindi, keep the stop words (0.414 against 0.394).
+
+### What people type
+
+`match()` reads search box syntax, as PostgreSQL's `websearch_to_tsquery` does; `{ syntax: 'words' }` turns it off. Whatever is typed, words are quoted, so no input causes an FTS5 error or matches every row. Three forms are recognized:
+
+- `"noches de verano"` is a phrase. Its words must appear in that order, ignoring case and accents, without stems. A single quoted word also turns stems off. Typographic quotes (as phones type them), fullwidth quotes and guillemets work too.
+- `-verano` and `-"de día"` are exclusions. A row is left out if the word would have matched it, through its stems too. A query of exclusions alone gives null. The Unicode and fullwidth minus signs (−, －) work too.
+- `invierno OR playa` means either word. `OR` must be in capitals, and it binds closer than the words around it, so `noche invierno OR playa` needs noche and one of the other two.
+
+### Search as you type
+
+With `{ prefix: true }`, the last word counts as a prefix while it's being typed: `noc` finds noche and nocturno. Once a space or punctuation follows it, it's a whole word again. The word being typed is also stemmed as if it were whole, so a finished word still finds its other forms.
+
+A prefix needs at least 3 characters (`minPrefixLength`), counted after any apostrophe, where FTS5 splits the word (`l'av` is 2). A shorter last word is searched as a whole word.
+
+Short prefixes are slow and, on D1, costly. On a million Wikipedia passages, ranking the matches for a 3-letter prefix took 50 to 220 ms, for 2 letters 1 to 1.6 s, and for 1 letter up to 5 s. FTS5's own `prefix` index option didn't help: it made the table 38% larger and ranked queries barely faster. On D1, with a million passages, searches sent at every keystroke took a median 31 ms of D1's time, and 99% under 630 ms.
+
+### Several languages
+
+Pass a list for a query whose language you don't know (`docs.match(q, [spanish, german])`), or for a row with text in several languages.
+
+### Stop words
+
+`match()` can leave very common words out, which makes "any word" queries on large tables much faster. Lists for 20 languages are in `fts5-stem/stopwords`, one export each, so a bundle holds only the lists it imports: `docs.match(q, spanish, { stopWords: spanishStopWords })`.
+
+They are opt-in, and for speed, not quality. In the second benchmark round, leaving them out changed Spanish by -0.001 nDCG@10 and French by +0.006, neither significant, and lowered Hindi from 0.418 to 0.399 (p < 0.001); in the pilot they hurt Arabic. Measure before using them in Hindi or Arabic.
+
+Words are compared after case and accent folding, so "MAS" and "más" both match. A query made only of stop words keeps them all. Only plain words are left out, never words in a phrase, joined by `OR`, excluded, or being typed.
+
+### Highlighting
+
+`highlighter()` takes the same arguments as `match()` and marks what it matched: words matched exactly or through their stems (whole), phrases where their words come in order, and the prefix being typed. Excluded words and stop words left out of the query aren't marked.
+
+`pieces(text)` gives the whole text in pieces, `{ text, hit }`. `snippet(text, { length })` gives the part with the most different query words, cut at word boundaries, with `…` where it was cut. `ranges(text)` gives the offsets. The pieces are plain text, not HTML, so put them in the page as text (or escape them) and wrap the hits in `<mark>`.
+
+Stems are matched in the row's languages. Pass them when they differ from the query's (`marks.snippet(r.body, {}, rowLanguages)`). The marks follow the documented tokenizer; with another one, exact matches may be marked differently.
+
+### Weights
+
+`rank()` lists a weight for every column. Stem columns weigh 4 times their text columns by default (`stemWeight`). In the second benchmark round, on Spanish, French and Hindi, that beat equal weights by about 0.03 nDCG@10 in each language (p < 0.001), and was as good as the best weighting found for each.
+
+## Measured on MIRACL
+
+[MIRACL](https://github.com/project-miracl/miracl) is a retrieval benchmark of real questions with human relevance judgments over Wikipedia.
+
+The second round (2026-12-05 and 06) measured this package's analyzer and tokenizer in `node:sqlite`, with the harness in [bench/miracl](bench/miracl). Weights were chosen on MIRACL's train questions; the scores are on its dev questions, which the choice never saw. nDCG@10:
+
+| Language | Passages | Dev questions | Exact words only | FTS5 `porter` | This package, default weights |
+|---|---|---|---|---|---|
+| Spanish | 1.06M, sampled from 10.4M | 648 | 0.423 | 0.457 (+8.0%) | **0.469** (+10.8%) |
+| French | 0.99M, sampled from 14.6M | 343 | 0.263 | 0.272 (+3.5%, not significant) | **0.292** (+11.2%) |
+| Hindi | 0.51M, all | 350 | 0.364 | 0.366 (+0.5%, not significant) | **0.418** (+14.7%) |
+
+This package's gains are significant against exact words only (p < 0.001) and against `porter` (Spanish p 0.046, French p 0.022, Hindi p < 0.001), in a paired randomization test.
+
+### How to read it
+
+Exact words only and `porter` are each at their best scale, chosen on train, with the title weighted 5 times the body throughout. The last column is `rank()`'s default: stems at 4 times the weight of exact words. It is within 0.003 of the best weighting found for each language.
+
+Recall@100 rises too: Spanish from 0.786 to 0.867, French from 0.710 to 0.812, Hindi from 0.755 to 0.828.
+
+In the pilot, stems made Hindi worse (-9.0%), because that analyzer and FTS5's default tokenizer split Hindi words at vowel signs. With this package's analyzer and tokenizer, Hindi gains the most of the three.
+
+With accent-free stems, Spanish questions typed without accents score 0.469 instead of 0.457 (p < 0.001). The table was measured just before those stems were added; for questions typed with accents they change it by 0.001 to 0.002, not significantly.
+
+Leaving stop words out of the question changed Spanish by -0.001 and French by +0.006, neither significant, and Hindi by -0.019 (p < 0.001).
+
+Two caveats apply. The corpora for Spanish and French are samples: Spanish kept every judged passage plus 1 in 10 of the others, French 1 in 15. That raises absolute scores and probably flatters changes that add matches, so compare columns within a language, not languages with each other. And the baseline is simple: the query is an OR of the question's words, so the percentages are gains over that, not over a tuned search engine.
+
+### The pilot
+
+The pilot (2026-12-04) covered six more languages, with an earlier analyzer and FTS5's default tokenizer. Exact words plus stems at equal weight, against exact words only: Persian +6.1%, Finnish +12.1%, Indonesian +7.1%, Arabic +10.9%, German (sampled) +13.3% and English (sampled) +5.7%, each p ≤ 0.001. FTS5's `porter` helped only English (+2.9%) and German (+7.6%). These languages are to be measured again with this package's analyzer.
+
+To reproduce, see [bench/miracl](bench/miracl); `node bench/miracl/compare.mjs` recomputes every comparison quoted here from the results files.
+
+## Languages
+
+Arabic, Armenian, Basque, Catalan, Czech, Danish, Dutch, English, Esperanto, Estonian, Finnish, French, German, Greek, Hindi, Hungarian, Indonesian, Irish, Italian, Lithuanian, Nepali, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Sesotho, Spanish, Swedish, Tamil, Turkish, Ukrainian and Yiddish.
+
+Still to come:
+
+- Chinese, Japanese and Thai, which need word splitting rather than stemming ([#2](https://github.com/mmcintosh/fts5-stem/issues/2)).
+- Slovene, and Lucene's stemmers for languages Snowball doesn't cover: Bulgarian, Bengali, Sorani Kurdish, Galician, Latvian, Telugu and Albanian ([#8](https://github.com/mmcintosh/fts5-stem/issues/8)). Each ships only after passing quality checks against a morphological dictionary.
+
+## Where it runs
+
+Anywhere JavaScript runs in front of SQLite with FTS5.
+
+In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and 26, `better-sqlite3`, `bun:sqlite` on Bun, `node:sqlite` on Deno, D1 and Durable Object SQLite in workerd through Miniflare, and a browser (Chrome, with SQLite's official WebAssembly build). Each runs the same checks: every language's output against Node's, and the table helpers from creating a table to rebuilding its stems and highlighting.
+
+On Cloudflare, the same checks run against a real D1 database, through the stage Worker in [examples/d1-demo](examples/d1-demo), which is also a working example of search on D1.
+
+The analyzer itself works with any database, so MySQL (whose FULLTEXT has no stemming), PostgreSQL, MongoDB and in-memory engines such as Orama and MiniSearch are planned too ([#9](https://github.com/mmcintosh/fts5-stem/issues/9)).
+
+## What's next
+
+The first alpha covers:
+
+- vendored, verified stemmers, and the analyzer;
+- the FTS5 helpers, with default weights from the second benchmark round;
+- search box syntax, search as you type, stop words and highlighting;
+- the runtime matrix, and test vectors for ports.
+
+Before 1.0, the pilot's other languages will be measured again with this analyzer ([#10](https://github.com/mmcintosh/fts5-stem/issues/10)).
+
+Potential future improvements, each tracked in an issue:
+
+- Compound splitting for German, Dutch, Swedish, Finnish and Norwegian ([#1](https://github.com/mmcintosh/fts5-stem/issues/1)).
+- Typo tolerance and "did you mean" ([#3](https://github.com/mmcintosh/fts5-stem/issues/3)).
+- Synonyms ([#4](https://github.com/mmcintosh/fts5-stem/issues/4)).
+- Language detection for untagged content and queries ([#5](https://github.com/mmcintosh/fts5-stem/issues/5)).
+- Migration templates for D1, Drizzle and Kysely ([#6](https://github.com/mmcintosh/fts5-stem/issues/6)).
+- Hybrid search, merging keyword and vector rankings ([#7](https://github.com/mmcintosh/fts5-stem/issues/7)).
+
+[All open issues](https://github.com/mmcintosh/fts5-stem/issues).
+
+## How it compares
+
+| | This package | FTS5 `porter` | `snowball-stemmers` (npm) | SQLite C extensions | PostgreSQL text search |
+|---|---|---|---|---|---|
+| Needs no SQLite extension (D1, Durable Objects) | ✓ | ✓ | ✓ | ✗ | ✗ |
+| Languages | 35 | English only | 23 | Snowball's | Snowball's |
+| Matches upstream Snowball 3.2.1 | ✓, verified | n/a | ✗, an older release (Dutch differs on 45.76% of words, Romanian on 15.18%) | depends on the build | depends on the version |
+| Languages kept apart in one table | ✓, tagged stems | ✗ | ✗ | ✗ | per configuration |
+
+## License
+
+MIT © Mark McIntosh.
+
+The Snowball stemmers are generated from [Snowball](https://snowballstem.org) and are under the BSD 3-Clause licence; their notice ships with them. This package is not affiliated with or endorsed by the Snowball project.

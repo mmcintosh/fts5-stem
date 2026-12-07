@@ -1,0 +1,4 @@
+== es: 1061397 passages on D1 (fts5-snowball-3+snowball-3.2.1), 648 questions, 2026-12-06, region ENAM
+all words, then any word, stop words left out   648  D1 ms: median   67.7, p90   152.2, p99   251.6, max   695.0  rows read: median   77702, p99   429238  round trip median 154 ms
+  all words found 10 or more                   127  D1 ms: median    8.9, p90    22.7, p99    36.0, max    52.7  rows read: median      66, p99     1666  round trip median 80 ms
+  widened to any word                          521  D1 ms: median   84.0, p90   168.9, p99   259.0, max   695.0  rows read: median  106383, p99   430385  round trip median 169 ms

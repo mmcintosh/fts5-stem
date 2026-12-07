@@ -1,0 +1,9 @@
+== hi: 350 dev questions, 506264 passages, table docs, fts5-snowball-2+snowball-3.2.1 hindi, package 7c1bbae
+any word                                         nDCG@10 0.414                                      R@100 0.826  found 350, a full page 350  ms median 2294.4, p99 6160.4
+all words                                        nDCG@10 0.005 (-0.409 vs any word, p <0.001)       R@100 0.004  found 25, a full page 2  ms median 21.5, p99 549.2
+all words, then any word                         nDCG@10 0.411 (-0.003 vs any word, p 0.028)        R@100 0.821  found 350, a full page 350, widened 348  ms median 2317.9, p99 6215.7
+all words, or else any word                      nDCG@10 0.413 (-0.001 vs any word, p 1.000)        R@100 0.821  found 350, a full page 350, widened 348  ms median 2317.9, p99 6215.7
+any word, stop words left out                    nDCG@10 0.394                                      R@100 0.832  found 350, a full page 350  ms median 261.1, p99 3184.5
+all words, stop words left out                   nDCG@10 0.032 (-0.363 vs any word, p <0.001)       R@100 0.045  found 74, a full page 17  ms median 8.2, p99 145.1
+all words, then any word, stop words left out    nDCG@10 0.389 (-0.005 vs any word, p 0.219)        R@100 0.816  found 350, a full page 350, widened 333  ms median 256.5, p99 3555.8
+all words, or else any word, stop words left out nDCG@10 0.394 (-0.001 vs any word, p 0.769)        R@100 0.816  found 350, a full page 350, widened 333  ms median 256.5, p99 3555.8

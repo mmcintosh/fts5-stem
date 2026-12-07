@@ -1,0 +1,65 @@
+name: Release
+# Publishes to npm when a version tag (for example v0.1.0-alpha.1) is pushed: the full checks
+# first, then npm publish with provenance, then a GitHub release with the changelog section and a
+# CycloneDX SBOM. A prerelease (0.1.0-alpha.1) goes to the npm dist-tag named after it (alpha),
+# so `npm install fts5-stem` keeps getting the last stable version.
+#
+# npm authentication: trusted publishing (OIDC), set up for the package on npmjs.com for this
+# repository and this workflow. No npm token is stored anywhere. A version already on npm (the
+# first, published by hand, since npm sets up trusted publishing only for a package that exists)
+# isn't published again; the GitHub release is still made.
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: read }
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    permissions: { contents: write, id-token: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm, registry-url: "https://registry.npmjs.org" } # npm 11.5+, for trusted publishing
+      - uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with: { mode: firewall-free }
+      - run: sfw pnpm install --frozen-lockfile
+      - name: The tag matches package.json, and the changelog has the version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "v$version" = "$GITHUB_REF_NAME" || { echo "::error::tag $GITHUB_REF_NAME, package.json $version"; exit 1; }
+          grep -q "^## $version " CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
+      - run: pnpm gen:check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm vectors:check
+      - run: pnpm test
+        env: { REQUIRE_DIST: "1" }
+      - run: node test/runtimes/smoke.mjs && node test/runtimes/smoke.mjs better-sqlite3
+      - run: pnpm test:workerd
+      - run: node test/runtimes/browser.mjs
+      - run: pnpm types:check
+      - run: pnpm pack:check
+      - name: SBOM
+        run: |
+          npm sbom --sbom-format cyclonedx --omit dev > sbom.json
+          node -e "const f='sbom.json',b=JSON.parse(require('fs').readFileSync(f));b.metadata.component.name=require('./package.json').name;require('fs').writeFileSync(f,JSON.stringify(b,null,1))"
+      - name: Publish to npm
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "fts5-stem@$version" version >/dev/null 2>&1; then
+            echo "fts5-stem@$version is already on npm: not publishing it again."
+            exit 0
+          fi
+          case "$version" in
+            *-*) tag=$(echo "${version#*-}" | sed 's/[.0-9]*$//') ;;
+            *) tag=latest ;;
+          esac
+          npm publish --provenance --access public --tag "$tag"
+      - name: GitHub release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          version=$(node -p "require('./package.json').version")
+          awk -v v="$version" '$0 ~ "^## " { if (found) exit; if (index($0, "## " v " ") == 1) { found = 1; next } } found' CHANGELOG.md > notes.md
+          prerelease=$(case "$version" in *-*) echo --prerelease ;; esac)
+          gh release create "$GITHUB_REF_NAME" --title "$version" --notes-file notes.md $prerelease sbom.json

@@ -1,0 +1,28 @@
+# Test vectors
+
+`vectors.json` holds inputs and this package's outputs for the whole pipeline. It lets a port to another language, such as PHP, Python, Go or Rust, prove that it produces exactly the same stems and queries. Snowball generates its stemmers for all of those languages, so a port needs only this package's own steps around them. An index built by one implementation then answers queries built by another.
+
+`tools/gen-vectors.mjs` writes the file from the built package (`pnpm build && pnpm vectors`). CI fails if it's out of date (`pnpm vectors:check`), so the file always matches the code. When the analyzer's output changes, `analyzerVersion` changes with it.
+
+## Format
+
+- **`analyzerVersion`, `snowballVersion`, `tokenizer`**: what the vectors were made with. A port should check the Snowball version of its own stemmers.
+- **`analyzer`**: per language code, a list of cases. Each has:
+  - `input`;
+  - `analyzeText`, with language tags (the stem column's value);
+  - `analyzeQuery`, the query's stems;
+  - `untagged`, `analyzeText` with `tag: false`;
+  - `stemWord`: each word of the input as `[start, end, stem]`, offsets in UTF-16 code units, as `tokenSpans` gives them.
+
+  The inputs are about 60 words from Snowball's own test vocabulary for the language, their decomposed (NFD) forms where those differ, five short sentences, and the same edge cases for every language: case, accents, every kind of apostrophe, joiners, other scripts, numbers, a word too long to stem, and empty input.
+- **`foldDiacritics`**: `[input, output]` pairs, FTS5's accent folding as the package reproduces it.
+- **`stopWordKey`**: `[word, key]` pairs, how stop words are compared.
+- **`stopWords`**: each list, by language code, as `fts5-stem/stopwords` exports it.
+- **`table`**: the helpers, for `defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] })`:
+  - `createSql`, `insertSql`, `fingerprint`;
+  - `rank`: the default, then `{ weights: { title: 5 }, stemWeight: 2 }`;
+  - `rows`: for a row's languages and values, the parameters `insertParams` gives (with rowid 1);
+  - `match`: a query, its language codes and options, what `parseQuery` reads, and the MATCH expression (null when there is nothing to search for). An option `stopWords: "es"` means the `es` list in `stopWords`;
+  - `highlight`: a query, its languages and options, a row's text (one case for each sample text in one of the query's languages, read as a row in that language), and the ranges `highlighter().ranges()` marks, in UTF-16 code units.
+
+Offsets are in UTF-16 code units, as JavaScript strings count them. A port in a language that counts bytes or code points converts them.

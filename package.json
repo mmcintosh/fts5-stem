@@ -1,0 +1,449 @@
+{
+  "name": "fts5-stem",
+  "version": "0.1.0-alpha.1",
+  "description": "Multilingual Snowball stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite",
+  "license": "MIT",
+  "author": "Mark McIntosh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mmcintosh/fts5-stem.git"
+  },
+  "homepage": "https://github.com/mmcintosh/fts5-stem#readme",
+  "bugs": "https://github.com/mmcintosh/fts5-stem/issues",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./all": {
+      "import": {
+        "types": "./dist/all.d.ts",
+        "default": "./dist/all.js"
+      },
+      "require": {
+        "types": "./dist/all.d.cts",
+        "default": "./dist/all.cjs"
+      }
+    },
+    "./stopwords": {
+      "import": {
+        "types": "./dist/stopwords.d.ts",
+        "default": "./dist/stopwords.js"
+      },
+      "require": {
+        "types": "./dist/stopwords.d.cts",
+        "default": "./dist/stopwords.cjs"
+      }
+    },
+    "./ar": {
+      "import": {
+        "types": "./dist/languages/ar.d.ts",
+        "default": "./dist/languages/ar.js"
+      },
+      "require": {
+        "types": "./dist/languages/ar.d.cts",
+        "default": "./dist/languages/ar.cjs"
+      }
+    },
+    "./hy": {
+      "import": {
+        "types": "./dist/languages/hy.d.ts",
+        "default": "./dist/languages/hy.js"
+      },
+      "require": {
+        "types": "./dist/languages/hy.d.cts",
+        "default": "./dist/languages/hy.cjs"
+      }
+    },
+    "./eu": {
+      "import": {
+        "types": "./dist/languages/eu.d.ts",
+        "default": "./dist/languages/eu.js"
+      },
+      "require": {
+        "types": "./dist/languages/eu.d.cts",
+        "default": "./dist/languages/eu.cjs"
+      }
+    },
+    "./ca": {
+      "import": {
+        "types": "./dist/languages/ca.d.ts",
+        "default": "./dist/languages/ca.js"
+      },
+      "require": {
+        "types": "./dist/languages/ca.d.cts",
+        "default": "./dist/languages/ca.cjs"
+      }
+    },
+    "./cs": {
+      "import": {
+        "types": "./dist/languages/cs.d.ts",
+        "default": "./dist/languages/cs.js"
+      },
+      "require": {
+        "types": "./dist/languages/cs.d.cts",
+        "default": "./dist/languages/cs.cjs"
+      }
+    },
+    "./da": {
+      "import": {
+        "types": "./dist/languages/da.d.ts",
+        "default": "./dist/languages/da.js"
+      },
+      "require": {
+        "types": "./dist/languages/da.d.cts",
+        "default": "./dist/languages/da.cjs"
+      }
+    },
+    "./nl": {
+      "import": {
+        "types": "./dist/languages/nl.d.ts",
+        "default": "./dist/languages/nl.js"
+      },
+      "require": {
+        "types": "./dist/languages/nl.d.cts",
+        "default": "./dist/languages/nl.cjs"
+      }
+    },
+    "./en": {
+      "import": {
+        "types": "./dist/languages/en.d.ts",
+        "default": "./dist/languages/en.js"
+      },
+      "require": {
+        "types": "./dist/languages/en.d.cts",
+        "default": "./dist/languages/en.cjs"
+      }
+    },
+    "./eo": {
+      "import": {
+        "types": "./dist/languages/eo.d.ts",
+        "default": "./dist/languages/eo.js"
+      },
+      "require": {
+        "types": "./dist/languages/eo.d.cts",
+        "default": "./dist/languages/eo.cjs"
+      }
+    },
+    "./et": {
+      "import": {
+        "types": "./dist/languages/et.d.ts",
+        "default": "./dist/languages/et.js"
+      },
+      "require": {
+        "types": "./dist/languages/et.d.cts",
+        "default": "./dist/languages/et.cjs"
+      }
+    },
+    "./fi": {
+      "import": {
+        "types": "./dist/languages/fi.d.ts",
+        "default": "./dist/languages/fi.js"
+      },
+      "require": {
+        "types": "./dist/languages/fi.d.cts",
+        "default": "./dist/languages/fi.cjs"
+      }
+    },
+    "./fr": {
+      "import": {
+        "types": "./dist/languages/fr.d.ts",
+        "default": "./dist/languages/fr.js"
+      },
+      "require": {
+        "types": "./dist/languages/fr.d.cts",
+        "default": "./dist/languages/fr.cjs"
+      }
+    },
+    "./de": {
+      "import": {
+        "types": "./dist/languages/de.d.ts",
+        "default": "./dist/languages/de.js"
+      },
+      "require": {
+        "types": "./dist/languages/de.d.cts",
+        "default": "./dist/languages/de.cjs"
+      }
+    },
+    "./el": {
+      "import": {
+        "types": "./dist/languages/el.d.ts",
+        "default": "./dist/languages/el.js"
+      },
+      "require": {
+        "types": "./dist/languages/el.d.cts",
+        "default": "./dist/languages/el.cjs"
+      }
+    },
+    "./hi": {
+      "import": {
+        "types": "./dist/languages/hi.d.ts",
+        "default": "./dist/languages/hi.js"
+      },
+      "require": {
+        "types": "./dist/languages/hi.d.cts",
+        "default": "./dist/languages/hi.cjs"
+      }
+    },
+    "./hu": {
+      "import": {
+        "types": "./dist/languages/hu.d.ts",
+        "default": "./dist/languages/hu.js"
+      },
+      "require": {
+        "types": "./dist/languages/hu.d.cts",
+        "default": "./dist/languages/hu.cjs"
+      }
+    },
+    "./id": {
+      "import": {
+        "types": "./dist/languages/id.d.ts",
+        "default": "./dist/languages/id.js"
+      },
+      "require": {
+        "types": "./dist/languages/id.d.cts",
+        "default": "./dist/languages/id.cjs"
+      }
+    },
+    "./ga": {
+      "import": {
+        "types": "./dist/languages/ga.d.ts",
+        "default": "./dist/languages/ga.js"
+      },
+      "require": {
+        "types": "./dist/languages/ga.d.cts",
+        "default": "./dist/languages/ga.cjs"
+      }
+    },
+    "./it": {
+      "import": {
+        "types": "./dist/languages/it.d.ts",
+        "default": "./dist/languages/it.js"
+      },
+      "require": {
+        "types": "./dist/languages/it.d.cts",
+        "default": "./dist/languages/it.cjs"
+      }
+    },
+    "./lt": {
+      "import": {
+        "types": "./dist/languages/lt.d.ts",
+        "default": "./dist/languages/lt.js"
+      },
+      "require": {
+        "types": "./dist/languages/lt.d.cts",
+        "default": "./dist/languages/lt.cjs"
+      }
+    },
+    "./ne": {
+      "import": {
+        "types": "./dist/languages/ne.d.ts",
+        "default": "./dist/languages/ne.js"
+      },
+      "require": {
+        "types": "./dist/languages/ne.d.cts",
+        "default": "./dist/languages/ne.cjs"
+      }
+    },
+    "./no": {
+      "import": {
+        "types": "./dist/languages/no.d.ts",
+        "default": "./dist/languages/no.js"
+      },
+      "require": {
+        "types": "./dist/languages/no.d.cts",
+        "default": "./dist/languages/no.cjs"
+      }
+    },
+    "./fa": {
+      "import": {
+        "types": "./dist/languages/fa.d.ts",
+        "default": "./dist/languages/fa.js"
+      },
+      "require": {
+        "types": "./dist/languages/fa.d.cts",
+        "default": "./dist/languages/fa.cjs"
+      }
+    },
+    "./pl": {
+      "import": {
+        "types": "./dist/languages/pl.d.ts",
+        "default": "./dist/languages/pl.js"
+      },
+      "require": {
+        "types": "./dist/languages/pl.d.cts",
+        "default": "./dist/languages/pl.cjs"
+      }
+    },
+    "./pt": {
+      "import": {
+        "types": "./dist/languages/pt.d.ts",
+        "default": "./dist/languages/pt.js"
+      },
+      "require": {
+        "types": "./dist/languages/pt.d.cts",
+        "default": "./dist/languages/pt.cjs"
+      }
+    },
+    "./ro": {
+      "import": {
+        "types": "./dist/languages/ro.d.ts",
+        "default": "./dist/languages/ro.js"
+      },
+      "require": {
+        "types": "./dist/languages/ro.d.cts",
+        "default": "./dist/languages/ro.cjs"
+      }
+    },
+    "./ru": {
+      "import": {
+        "types": "./dist/languages/ru.d.ts",
+        "default": "./dist/languages/ru.js"
+      },
+      "require": {
+        "types": "./dist/languages/ru.d.cts",
+        "default": "./dist/languages/ru.cjs"
+      }
+    },
+    "./sr": {
+      "import": {
+        "types": "./dist/languages/sr.d.ts",
+        "default": "./dist/languages/sr.js"
+      },
+      "require": {
+        "types": "./dist/languages/sr.d.cts",
+        "default": "./dist/languages/sr.cjs"
+      }
+    },
+    "./st": {
+      "import": {
+        "types": "./dist/languages/st.d.ts",
+        "default": "./dist/languages/st.js"
+      },
+      "require": {
+        "types": "./dist/languages/st.d.cts",
+        "default": "./dist/languages/st.cjs"
+      }
+    },
+    "./es": {
+      "import": {
+        "types": "./dist/languages/es.d.ts",
+        "default": "./dist/languages/es.js"
+      },
+      "require": {
+        "types": "./dist/languages/es.d.cts",
+        "default": "./dist/languages/es.cjs"
+      }
+    },
+    "./sv": {
+      "import": {
+        "types": "./dist/languages/sv.d.ts",
+        "default": "./dist/languages/sv.js"
+      },
+      "require": {
+        "types": "./dist/languages/sv.d.cts",
+        "default": "./dist/languages/sv.cjs"
+      }
+    },
+    "./ta": {
+      "import": {
+        "types": "./dist/languages/ta.d.ts",
+        "default": "./dist/languages/ta.js"
+      },
+      "require": {
+        "types": "./dist/languages/ta.d.cts",
+        "default": "./dist/languages/ta.cjs"
+      }
+    },
+    "./tr": {
+      "import": {
+        "types": "./dist/languages/tr.d.ts",
+        "default": "./dist/languages/tr.js"
+      },
+      "require": {
+        "types": "./dist/languages/tr.d.cts",
+        "default": "./dist/languages/tr.cjs"
+      }
+    },
+    "./uk": {
+      "import": {
+        "types": "./dist/languages/uk.d.ts",
+        "default": "./dist/languages/uk.js"
+      },
+      "require": {
+        "types": "./dist/languages/uk.d.cts",
+        "default": "./dist/languages/uk.cjs"
+      }
+    },
+    "./yi": {
+      "import": {
+        "types": "./dist/languages/yi.d.ts",
+        "default": "./dist/languages/yi.js"
+      },
+      "require": {
+        "types": "./dist/languages/yi.d.cts",
+        "default": "./dist/languages/yi.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "sideEffects": false,
+  "packageManager": "pnpm@10.34.6",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome lint --error-on-warnings",
+    "gen": "node tools/gen-languages.mjs",
+    "gen:check": "node tools/gen-languages.mjs --check",
+    "pack:check": "pnpm build && publint --strict && attw --pack . --profile node16",
+    "vendor": "tools/vendor-snowball.sh",
+    "vendor:check": "tools/vendor-snowball.sh --check",
+    "stopwords": "node tools/vendor-stopwords.mjs",
+    "stopwords:check": "node tools/vendor-stopwords.mjs --check",
+    "vectors": "node tools/gen-vectors.mjs",
+    "vectors:check": "node tools/gen-vectors.mjs --check",
+    "types:check": "tsc -p test/types/tsconfig.node16.json && tsc -p test/types/tsconfig.bundler.json && node node_modules/typescript-5/bin/tsc -p test/types/tsconfig.node16.json && node node_modules/typescript-5/bin/tsc -p test/types/tsconfig.bundler.json",
+    "test:workerd": "node test/runtimes/workerd.mjs",
+    "bench:smoke": "node bench/miracl/smoke.mjs"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@biomejs/biome": "^2.6.10",
+    "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
+    "@types/node": "^26.6.11",
+    "better-sqlite3": "^13.2.0",
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0",
+    "playwright-core": "^1.65.2",
+    "publint": "^0.3.25",
+    "typescript": "^7.0.2",
+    "typescript-5": "npm:typescript@5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "keywords": [
+    "sqlite",
+    "fts5",
+    "full-text-search",
+    "stemming",
+    "snowball",
+    "cloudflare-d1",
+    "durable-objects",
+    "multilingual",
+    "search"
+  ]
+}

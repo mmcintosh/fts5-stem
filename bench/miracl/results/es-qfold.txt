@@ -1,0 +1,64 @@
+== es (questions without accents): 648 dev and 600 train questions, 1061397 passages, fts5-snowball-2+snowball-3.2.1 spanish, package 7c1bbae, 20323 s
+Weights chosen on train; scores below are dev nDCG@10 and Recall@100.
+exact (best scale)           exact 2                0.423  R@100 0.786
+porter (best scale)          porter 2               0.457  R@100 0.854  +0.034 vs exact [0.022, 0.046], p <0.001
+stem only (best scale)       stem 2                 0.434  R@100 0.828  +0.011 vs exact [-0.008, 0.029], p 0.245
+exact + stem (best weights)  exact 0.5 + stem 8     0.455  R@100 0.866  +0.032 vs exact [0.019, 0.045], p <0.001
+fold (best weights)          fold exact 0.5 + stem 8 0.470  R@100 0.877  +0.047 vs exact [0.036, 0.059], p <0.001
+fold: fold exact 0.5 + stem 8 0.470 vs exact 0.5 + stem 8 0.455: +0.015 [0.010, 0.022], p <0.001
+Whole grid (train, dev):
+  exact 0.5                0.337  0.327
+  exact 1                  0.397  0.390
+  exact 2                  0.429  0.423
+  exact 4                  0.424  0.416
+  exact 8                  0.403  0.397
+  stem 0.5                 0.358  0.350
+  stem 1                   0.419  0.410
+  stem 2                   0.452  0.434
+  stem 4                   0.439  0.425
+  stem 8                   0.407  0.398
+  exact 0.5 + stem 0.5     0.372  0.363
+  exact 0.5 + stem 1       0.408  0.402
+  exact 0.5 + stem 2       0.439  0.431
+  exact 0.5 + stem 4       0.463  0.452
+  exact 0.5 + stem 8       0.473  0.455
+  exact 1 + stem 0.5       0.409  0.400
+  exact 1 + stem 1         0.434  0.426
+  exact 1 + stem 2         0.458  0.446
+  exact 1 + stem 4         0.471  0.457
+  exact 1 + stem 8         0.470  0.454
+  exact 2 + stem 0.5       0.436  0.426
+  exact 2 + stem 1         0.454  0.446
+  exact 2 + stem 2         0.467  0.455
+  exact 2 + stem 4         0.468  0.457
+  exact 2 + stem 8         0.462  0.451
+  exact 4 + stem 0.5       0.454  0.445
+  exact 4 + stem 1         0.462  0.453
+  exact 4 + stem 2         0.467  0.454
+  exact 4 + stem 4         0.461  0.449
+  exact 4 + stem 8         0.452  0.440
+  porter 0.5               0.365  0.363
+  porter 1                 0.432  0.428
+  porter 2                 0.466  0.457
+  porter 4                 0.454  0.443
+  porter 8                 0.427  0.423
+  fold exact 0.5 + stem 0.5 0.377  0.373
+  fold exact 0.5 + stem 1  0.416  0.415
+  fold exact 0.5 + stem 2  0.449  0.447
+  fold exact 0.5 + stem 4  0.477  0.468
+  fold exact 0.5 + stem 8  0.485  0.470
+  fold exact 1 + stem 0.5  0.412  0.406
+  fold exact 1 + stem 1    0.440  0.434
+  fold exact 1 + stem 2    0.466  0.458
+  fold exact 1 + stem 4    0.479  0.469
+  fold exact 1 + stem 8    0.480  0.468
+  fold exact 2 + stem 0.5  0.440  0.431
+  fold exact 2 + stem 1    0.459  0.453
+  fold exact 2 + stem 2    0.475  0.465
+  fold exact 2 + stem 4    0.476  0.467
+  fold exact 2 + stem 8    0.470  0.460
+  fold exact 4 + stem 0.5  0.456  0.451
+  fold exact 4 + stem 1    0.468  0.460
+  fold exact 4 + stem 2    0.472  0.463
+  fold exact 4 + stem 4    0.469  0.455
+  fold exact 4 + stem 8    0.457  0.448

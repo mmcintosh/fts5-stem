@@ -1,0 +1,79 @@
+name: CI
+# Runners are pinned to ubuntu-24.04, not ubuntu-latest, so the image changes only on purpose.
+on:
+  push: { branches: [main] }
+  pull_request:
+# Least privilege: jobs only read the repository.
+permissions: { contents: read }
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26] # oldest maintained LTS, active LTS, current
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "${{ matrix.node }}", cache: pnpm }
+      # Socket Firewall: blocks packages Socket has confirmed as malware before they download.
+      - uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with: { mode: firewall-free }
+      - run: sfw pnpm install --frozen-lockfile
+      - run: pnpm gen:check     # language entry points and package.json exports match tools/languages.mjs
+      - run: pnpm typecheck
+      - run: pnpm lint          # Biome
+      - run: pnpm build
+      - run: pnpm vectors:check # vectors/vectors.json matches the package (for ports: vectors/README.md)
+      - run: pnpm test          # includes the built package through import and require
+        env: { REQUIRE_DIST: "1" }
+      - run: node test/runtimes/smoke.mjs   # the built package with node:sqlite FTS5
+      - run: node test/runtimes/smoke.mjs better-sqlite3
+      - run: pnpm bench:smoke   # the MIRACL benchmark harness, on a tiny made-up corpus
+      - run: pnpm types:check   # the published declarations under TypeScript 7 and 5, ESM and CommonJS
+      - run: pnpm pack:check    # publint and Are the Types Wrong
+
+  # The built package on Bun, Deno, workerd and in a browser. Each brings its own Unicode data and
+  # SQLite, so each must analyze every fixture word in every language exactly as Node does
+  # (test/runtimes/hashes.mjs). workerd runs under Miniflare, with D1 and Durable Object SQLite;
+  # the browser is the runner's Chrome, with SQLite's WebAssembly build.
+  runtimes:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [bun, deno, workerd, browser]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with: { mode: firewall-free }
+      - run: sfw pnpm install --frozen-lockfile && pnpm build
+      - if: matrix.runtime == 'bun'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - if: matrix.runtime == 'bun'
+        run: |
+          bun --version && bun test/runtimes/smoke.mjs
+          bun test/runtimes/print-hashes.mjs > hashes.json && node test/runtimes/compare-hashes.mjs bun hashes.json
+      - if: matrix.runtime == 'deno'
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with: { deno-version: v2.x }
+      - if: matrix.runtime == 'deno'
+        run: |
+          deno --version && deno run -A test/runtimes/smoke.mjs
+          deno run -A test/runtimes/print-hashes.mjs > hashes.json && node test/runtimes/compare-hashes.mjs deno hashes.json
+      - if: matrix.runtime == 'workerd'
+        run: pnpm test:workerd
+      - if: matrix.runtime == 'browser'
+        run: google-chrome --version && node test/runtimes/browser.mjs
+
+  # Secret scan over the full git history.
+  secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 git /repo --no-banner --redact

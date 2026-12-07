@@ -1,0 +1,77 @@
+// compare.mjs: the comparisons the READMEs quote, from the results files (dev nDCG@10), with the
+// same paired randomization test as run.mjs.
+//   node bench/miracl/compare.mjs [RESULTS_DIR]
+//
+// - Default weights: stems at 4 times the weight of exact words, against equal weights (the
+//   earlier default) and against the weighting chosen on train.
+// - Accent-free stems: the fold table against the plain one, for questions as asked and
+//   typed without accents.
+// - Stop words: each weighting with and without the language's stop words. Runs of one
+//   language list the dev questions in the same order (the same WORKERS split it), which the
+//   paired test relies on; run.mjs records each run's question ids from round 2 on (devQids),
+//   and they are checked when both runs have them.
+import fs from 'node:fs';
+
+const DIR = process.argv[2] ?? new URL('results', import.meta.url).pathname;
+const read = (name) => (fs.existsSync(`${DIR}/${name}.json`) ? JSON.parse(fs.readFileSync(`${DIR}/${name}.json`, 'utf8')) : null);
+const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const compare = (a, b) => {
+  if (a.length !== b.length) throw new Error(`paired runs differ in length: ${a.length} and ${b.length}`);
+  const d = a.map((x, i) => x - b[i]);
+  const obs = Math.abs(mean(d));
+  const rnd = rng(7);
+  let hit = 0;
+  const N = 20000;
+  for (let t = 0; t < N; t++) {
+    let s = 0;
+    for (const x of d) s += rnd() < 0.5 ? x : -x;
+    if (Math.abs(s / d.length) >= obs - 1e-12) hit++;
+  }
+  return { diff: mean(d), p: (hit + 1) / (N + 1) };
+};
+const f3 = (x) => x.toFixed(3);
+const vs = (a, b) => {
+  const c = compare(a, b);
+  return `${c.diff >= 0 ? '+' : ''}${f3(c.diff)}, p ${c.p < 0.001 ? '<0.001' : f3(c.p)}`;
+};
+const ndcg = (r, name) => r.dev[name]?.ndcg;
+const LANGS = ['es', 'fr', 'hi'];
+
+console.log('Default weights: exact 1 + stem 4, against exact 1 + stem 1 and the weighting chosen on train');
+for (const name of LANGS.flatMap((l) => [l, `${l}-qfold`])) {
+  const r = read(name);
+  if (!r) continue;
+  const four = ndcg(r, 'exact 1 + stem 4');
+  const best = r.chosen['exact + stem (best weights)'];
+  console.log(`  ${name.padEnd(9)} ${f3(mean(four))} | vs stem 1 (${f3(mean(ndcg(r, 'exact 1 + stem 1')))}): ${vs(four, ndcg(r, 'exact 1 + stem 1'))} | vs ${best} (${f3(mean(ndcg(r, best)))}): ${vs(four, ndcg(r, best))}`);
+}
+
+console.log('\nAccent-free stems: fold exact 1 + stem 4 against exact 1 + stem 4');
+for (const name of LANGS.flatMap((l) => [l, `${l}-qfold`])) {
+  const r = read(name);
+  if (!r || !ndcg(r, 'fold exact 1 + stem 4')) continue;
+  const fold = ndcg(r, 'fold exact 1 + stem 4');
+  const plain = ndcg(r, 'exact 1 + stem 4');
+  console.log(`  ${name.padEnd(9)} ${f3(mean(plain))} to ${f3(mean(fold))}: ${vs(fold, plain)}`);
+}
+
+console.log('\nStop words: with them left out, against the same weighting without');
+for (const l of LANGS) {
+  const [base, stop] = [read(l), read(`${l}-stop`)];
+  if (!base || !stop) continue;
+  if (base.devQids && stop.devQids && base.devQids.join() !== stop.devQids.join()) throw new Error(`${l}: the runs' questions differ`);
+  for (const name of ['exact 2', 'exact 1 + stem 4', 'porter 2']) {
+    if (!ndcg(base, name) || !ndcg(stop, name)) continue;
+    console.log(`  ${l} ${name.padEnd(17)} ${f3(mean(ndcg(base, name)))} to ${f3(mean(ndcg(stop, name)))}: ${vs(ndcg(stop, name), ndcg(base, name))}`);
+  }
+}

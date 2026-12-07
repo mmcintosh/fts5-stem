@@ -1,0 +1,10 @@
+== es: 1061397 passages on D1 (fts5-snowball-3+snowball-3.2.1), 648 questions, 2026-12-06, region ENAM
+all words                                      648  D1 ms: median   53.2, p90   346.9, p99   575.5, max   703.8  rows read: median       1, p99      152  round trip median 174 ms
+all words, stop words left out                 648  D1 ms: median    6.9, p90    15.6, p99    31.5, max    54.4  rows read: median       2, p99      680  round trip median 86 ms
+any word                                       644  D1 ms: median 1810.1, p90  2884.5, p99  3911.3, max  4961.4  rows read: median 1933392, p99  2066078  round trip median 3788 ms  errors 4
+any word, stop words left out                  648  D1 ms: median   74.4, p90   145.4, p99   271.8, max   587.3  rows read: median  101268, p99   440040  round trip median 155 ms
+typing, all keystrokes                        1422  D1 ms: median   31.0, p90   202.6, p99   628.0, max  1002.6  rows read: median    8648, p99  1064292  round trip median 99 ms
+  last word 1-2 characters (whole word)        501  D1 ms: median   15.1, p90   102.9, p99   521.4, max   862.8  rows read: median    1852, p99   501942  round trip median 86 ms
+  last word 3 characters (prefix)              184  D1 ms: median   45.2, p90   294.5, p99   779.0, max  1002.6  rows read: median    4844, p99  1655484  round trip median 113 ms
+  last word 4 characters                       147  D1 ms: median   52.1, p90   538.7, p99   628.0, max   922.2  rows read: median   39628, p99  1064292  round trip median 120 ms
+  last word 5 or more                          355  D1 ms: median   35.3, p90    87.9, p99   289.1, max   379.6  rows read: median   14090, p99   609518  round trip median 100 ms

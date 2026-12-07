@@ -1,0 +1,13 @@
+// The D1 speed test (bench/d1-speed/README.md): npx wrangler deploy, from this folder, after pnpm build at the top.
+{
+  "name": "fts5-snowball-speed",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "fts5-snowball-speed", "database_id": "DATABASE_ID" }
+  ]
+  // Secret: ADMIN_TOKEN (npx wrangler secret put ADMIN_TOKEN < .admin-token). Every endpoint needs it.
+}
