@@ -6,7 +6,7 @@ Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Objec
 [![Snowball](https://img.shields.io/badge/Snowball-3.2.1-informational)](https://snowballstem.org)
 [![Languages](https://img.shields.io/badge/languages-35-informational)](#languages)
 
-> **Alpha.** 0.1.0-alpha.1 is the first release, and the API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)).
+> **Alpha.** The API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)).
 
 ```sh
 npm install fts5-stem@alpha
@@ -32,7 +32,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 
 ## How it works
 
-Each FTS5 table gets a stem column next to each text column. `defineSearchTable` describes the table and gives you the SQL. It runs none itself, so it works with D1, Durable Object storage, `node:sqlite`, Bun and any other SQLite client. For migrations and upgrades, see [docs/migrations.md](docs/migrations.md).
+Each FTS5 table gets a stem column next to each text column. `defineSearchTable` describes the table and gives you the SQL. It runs SQL only through a runner you pass to `upgrade()` or `rebuildStems()`, so it works with D1, Durable Object storage, `node:sqlite`, Bun and any other SQLite client. For migrations and upgrades, see [docs/migrations.md](docs/migrations.md).
 
 ```ts
 import { d1Runner, defineSearchTable } from 'fts5-stem';
@@ -184,7 +184,7 @@ Still to come:
 
 Anywhere JavaScript runs in front of SQLite with FTS5.
 
-In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and 26, `better-sqlite3`, `bun:sqlite` on Bun, `node:sqlite` on Deno, D1 and Durable Object SQLite in workerd through Miniflare, and a browser (Chrome, with SQLite's official WebAssembly build). Each runs the same checks: every language's output against Node's, and the table helpers from creating a table to rebuilding its stems and highlighting.
+In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and 26, `better-sqlite3`, `bun:sqlite` on Bun, `node:sqlite` on Deno, D1 and Durable Object SQLite in workerd through Miniflare, and a browser (Chrome, with SQLite's official WebAssembly build). Each runs the same checks: every language's output against Node's, and the table helpers, from a table created by a migration to upgrading its stems and highlighting.
 
 On Cloudflare, the same checks run against a real D1 database, through the stage Worker in [examples/d1-demo](examples/d1-demo), which is also a working example of search on D1.
 
@@ -192,11 +192,12 @@ The analyzer itself works with any database, so MySQL (whose FULLTEXT has no ste
 
 ## What's next
 
-The first alpha covers:
+The alphas so far cover:
 
 - vendored, verified stemmers, and the analyzer;
 - the FTS5 helpers, with default weights from the second benchmark round;
 - search box syntax, search as you type, stop words and highlighting;
+- migrations and upgrades, with ready-made runners;
 - the runtime matrix, and test vectors for ports.
 
 Before 1.0, the pilot's other languages will be measured again with this analyzer ([#10](https://github.com/mmcintosh/fts5-stem/issues/10)).
