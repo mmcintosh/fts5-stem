@@ -1,32 +1,44 @@
 name: Release
-# Publishes to npm when a version tag (for example v0.1.0-alpha.1) is pushed: the full checks
-# first, then npm publish with provenance, then a GitHub release with the changelog section and a
-# CycloneDX SBOM. A prerelease (0.1.0-alpha.1) goes to the npm dist-tag named after it (alpha),
-# so `npm install fts5-stem` keeps getting the last stable version.
+# Releases a version tag (for example v0.1.0-alpha.2): the full checks, then a tarball built once from
+# that commit, staged on npm with provenance, and a GitHub release with the changelog section, the
+# CycloneDX SBOM and the tarball's signed build provenance.
 #
-# npm authentication: trusted publishing (OIDC), set up for the package on npmjs.com for this
-# repository and this workflow. No npm token is stored anywhere. A version already on npm (the
-# first, published by hand, since npm sets up trusted publishing only for a package that exists)
-# isn't published again; the GitHub release is still made.
+# - The tag must match package.json's version, be on main, and have a section in CHANGELOG.md.
+# - Publishing waits for two approvals: the `npm` environment's on GitHub, then the staged version's
+#   on npmjs.com (or `npm stage approve`), with 2FA. The trusted publisher on npmjs.com (this
+#   repository, release.yml, environment `npm`) may only stage, so GitHub access alone can't publish.
+#   No npm token is stored anywhere.
+# - A prerelease (0.1.0-alpha.2) goes to the dist-tag named after it (alpha), so a plain
+#   `npm install fts5-stem` never gets one.
+# - A version already on npm (0.1.0-alpha.1, published by hand: npm sets up trusted publishing only
+#   for a package that exists) isn't staged again; the GitHub release is still made, with the SBOM.
+# - Run it by hand on main (Actions > Release > Run workflow) for a dry run: everything except
+#   staging and the GitHub release, with the tarball and SBOM kept as workflow artifacts.
 on:
   push: { tags: ["v*"] }
+  workflow_dispatch:
 permissions: { contents: read }
+concurrency: { group: release, cancel-in-progress: false }
 jobs:
-  publish:
+  verify:
     runs-on: ubuntu-24.04
-    permissions: { contents: write, id-token: write }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 0 }
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with: { node-version: 24, cache: pnpm, registry-url: "https://registry.npmjs.org" } # npm 11.5+, for trusted publishing
+        with: { node-version: 24, cache: pnpm }
       - uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
         with: { mode: firewall-free }
       - run: sfw pnpm install --frozen-lockfile
-      - name: The tag matches package.json, and the changelog has the version
+      - name: The tag matches package.json, is on main, and the changelog has the version
+        env: { REF: "${{ github.ref }}", REF_NAME: "${{ github.ref_name }}" }
         run: |
           version=$(node -p "require('./package.json').version")
-          test "v$version" = "$GITHUB_REF_NAME" || { echo "::error::tag $GITHUB_REF_NAME, package.json $version"; exit 1; }
+          case "$REF" in refs/tags/v*) ;; *) echo "Dry run on $REF_NAME: tag checks skipped."; exit 0 ;; esac
+          test "v$version" = "$REF_NAME" || { echo "::error::tag $REF_NAME, package.json $version"; exit 1; }
+          git fetch --quiet origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "::error::$REF_NAME is not on main"; exit 1; }
           grep -q "^## $version " CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $version"; exit 1; }
       - run: pnpm gen:check
       - run: pnpm typecheck
@@ -40,26 +52,84 @@ jobs:
       - run: node test/runtimes/browser.mjs
       - run: pnpm types:check
       - run: pnpm pack:check
+
+  # Build the tarball and its SBOM. No secrets and no write access here.
+  package:
+    needs: verify
+    runs-on: ubuntu-24.04
+    outputs: { version: "${{ steps.meta.outputs.version }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with: { mode: firewall-free }
+      - run: sfw pnpm install --frozen-lockfile
+      - id: meta
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - run: pnpm build && mkdir -p out && pnpm pack --pack-destination out
+      # The SBOM describes what a user installs: the package and its runtime dependencies.
       - name: SBOM
+        env: { VERSION: "${{ steps.meta.outputs.version }}" }
         run: |
           npm sbom --sbom-format cyclonedx --omit dev > sbom.json
-          node -e "const f='sbom.json',b=JSON.parse(require('fs').readFileSync(f));b.metadata.component.name=require('./package.json').name;require('fs').writeFileSync(f,JSON.stringify(b,null,1))"
-      - name: Publish to npm
+          node -e "const fs=require('fs'),b=JSON.parse(fs.readFileSync('sbom.json'));b.metadata.component.name=require('./package.json').name;fs.writeFileSync('out/fts5-stem-'+process.env.VERSION+'.cdx.json',JSON.stringify(b,null,1))"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: release, path: out/, retention-days: 30 }
+
+  # Stage the tested tarball on npm and make the GitHub release. Runs only for tags, in the `npm`
+  # environment, which requires a reviewer's approval.
+  publish:
+    needs: package
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions: { contents: write, id-token: write, attestations: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, registry-url: "https://registry.npmjs.org" }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: release, path: out }
+      # npm >= 11.15 for `npm stage`, pinned by integrity in .github/npm-cli/package-lock.json.
+      - uses: SocketDev/action@ba6de6cc0565af1f42295590380973573297e31f # v1.3.2
+        with: { mode: firewall-free }
+      - run: sfw npm ci --prefix .github/npm-cli --no-audit --no-fund && .github/npm-cli/node_modules/.bin/npm --version
+      - id: meta
+        env: { VERSION: "${{ needs.package.outputs.version }}" }
         run: |
-          version=$(node -p "require('./package.json').version")
-          if npm view "fts5-stem@$version" version >/dev/null 2>&1; then
-            echo "fts5-stem@$version is already on npm: not publishing it again."
-            exit 0
-          fi
-          case "$version" in
-            *-*) tag=$(echo "${version#*-}" | sed 's/[.0-9]*$//') ;;
-            *) tag=latest ;;
+          case "$VERSION" in
+            *-*) echo "tag=$(echo "${VERSION#*-}" | sed 's/[.0-9]*$//')" >> "$GITHUB_OUTPUT" ;;
+            *) echo "tag=latest" >> "$GITHUB_OUTPUT" ;;
           esac
-          npm publish --provenance --access public --tag "$tag"
+          if npm view "fts5-stem@$VERSION" version >/dev/null 2>&1; then
+            echo "fts5-stem@$VERSION is already on npm: not staging it again."
+            echo "on-npm=true" >> "$GITHUB_OUTPUT"
+          fi
+      # A signed SLSA provenance of the tarball, attached to the GitHub release as
+      # <tarball>.sigstore.json. Before staging: if it fails, nothing is staged and a re-run starts clean.
+      - id: attest
+        if: steps.meta.outputs.on-npm != 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: "out/*.tgz" }
+      # "./": without it, npm reads out/<file>.tgz as GitHub shorthand (user/repo) and tries git.
+      - if: steps.meta.outputs.on-npm != 'true'
+        run: ./.github/npm-cli/node_modules/.bin/npm stage publish ./out/*.tgz --provenance --access public --tag "$TAG"
+        env: { TAG: "${{ steps.meta.outputs.tag }}" }
+      - if: steps.meta.outputs.on-npm != 'true'
+        run: for t in out/*.tgz; do cp "$BUNDLE" "$t.sigstore.json"; done
+        env: { BUNDLE: "${{ steps.attest.outputs.bundle-path }}" }
+      # A version published elsewhere: the tarball built here isn't the one on npm, so only the SBOM
+      # is attached.
+      - if: steps.meta.outputs.on-npm == 'true'
+        run: rm -f out/*.tgz
       - name: GitHub release
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ github.token }}", VERSION: "${{ needs.package.outputs.version }}", TAG: "${{ steps.meta.outputs.tag }}" }
         run: |
-          version=$(node -p "require('./package.json').version")
-          awk -v v="$version" '$0 ~ "^## " { if (found) exit; if (index($0, "## " v " ") == 1) { found = 1; next } } found' CHANGELOG.md > notes.md
-          prerelease=$(case "$version" in *-*) echo --prerelease ;; esac)
-          gh release create "$GITHUB_REF_NAME" --title "$version" --notes-file notes.md $prerelease sbom.json
+          awk -v v="$VERSION" '$0 ~ "^## " { if (found) exit; if (index($0, "## " v " ") == 1) { found = 1; next } } found' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section for $VERSION"; exit 1; }
+          pre=""; [ "$TAG" = latest ] || pre="--prerelease"
+          gh release create "v$VERSION" out/* --title "$VERSION" --notes-file notes.md --verify-tag $pre --repo "$GITHUB_REPOSITORY"
