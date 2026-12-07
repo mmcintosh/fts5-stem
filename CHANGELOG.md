@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.2 (2026-12-06)
 
 - **Migrations**: `migrationSql()` gives the table as a migration, as literal SQL. [docs/migrations.md](docs/migrations.md) shows it with Wrangler (D1), Drizzle, Kysely and Durable Objects, each tested, and that `drizzle-kit push` drops the search table unless `tablesFilter` excludes it.
 - **`upgrade()`** reads the stored fingerprint and rebuilds stale stems in place, for after an upgrade of this package.
