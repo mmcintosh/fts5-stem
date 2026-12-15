@@ -2,8 +2,10 @@
 // same paired randomization test as run.mjs.
 //   node bench/miracl/compare.mjs [RESULTS_DIR]
 //
+// - The main table: the default weights (exact 1 + stem 4) against exact words only and porter, each
+//   at its best scale, chosen on train; and Recall@100.
 // - Default weights: stems at 4 times the weight of exact words, against equal weights (the
-//   earlier default) and against the weighting chosen on train.
+//   earlier default) and against the weighting chosen on train; and stems at 8 times.
 // - Accent-free stems: the fold table against the plain one, for questions as asked and
 //   typed without accents.
 // - Stop words: each weighting with and without the language's stop words. Runs of one
@@ -45,7 +47,18 @@ const vs = (a, b) => {
   return `${c.diff >= 0 ? '+' : ''}${f3(c.diff)}, p ${c.p < 0.001 ? '<0.001' : f3(c.p)}`;
 };
 const ndcg = (r, name) => r.dev[name]?.ndcg;
-const LANGS = ['es', 'fr', 'hi'];
+const LANGS = ['es', 'fr', 'hi', 'ar', 'de', 'en', 'fa', 'fi', 'id'];
+
+console.log('The default weights, exact 1 + stem 4, against exact words only and porter at their best scale');
+for (const l of LANGS) {
+  const r = read(l);
+  if (!r) continue;
+  const [exact, porter] = [r.chosen['exact (best scale)'], r.chosen['porter (best scale)']];
+  const [d, e, p] = ['exact 1 + stem 4', exact, porter].map((n) => ndcg(r, n));
+  const pct = (a) => `${mean(a) >= mean(e) ? '+' : ''}${((mean(a) / mean(e) - 1) * 100).toFixed(1)}%`;
+  console.log(`  ${l} ${r.info.passages} passages, ${d.length} questions | exact ${f3(mean(e))} | porter ${f3(mean(p))} (${pct(p)}; ${vs(p, e)}) | default ${f3(mean(d))} (${pct(d)}; ${vs(d, e)}; vs porter ${vs(d, p)}) | R@100 ${f3(mean(r.dev[exact].recall))} to ${f3(mean(r.dev['exact 1 + stem 4'].recall))}`);
+}
+console.log('');
 
 console.log('Default weights: exact 1 + stem 4, against exact 1 + stem 1 and the weighting chosen on train');
 for (const name of LANGS.flatMap((l) => [l, `${l}-qfold`])) {
@@ -55,6 +68,19 @@ for (const name of LANGS.flatMap((l) => [l, `${l}-qfold`])) {
   const best = r.chosen['exact + stem (best weights)'];
   console.log(`  ${name.padEnd(9)} ${f3(mean(four))} | vs stem 1 (${f3(mean(ndcg(r, 'exact 1 + stem 1')))}): ${vs(four, ndcg(r, 'exact 1 + stem 1'))} | vs ${best} (${f3(mean(ndcg(r, best)))}): ${vs(four, ndcg(r, best))}`);
 }
+
+console.log('\nStems at 8 times the weight of exact words, against the default 4');
+for (const l of LANGS) {
+  const r = read(l);
+  if (!r) continue;
+  const [four, eight] = ['exact 1 + stem 4', 'exact 1 + stem 8'].map((n) => ndcg(r, n));
+  console.log(`  ${l} ${f3(mean(four))} to ${f3(mean(eight))}: ${vs(eight, four)}`);
+}
+const runs = LANGS.map(read).filter(Boolean);
+const grid = Object.keys(runs[0]?.dev ?? {}).filter((n) => /^exact [0-9.]+ \+ stem/.test(n));
+const average = (n) => mean(runs.map((r) => mean(ndcg(r, n))));
+const top = grid.sort((x, y) => average(y) - average(x))[0];
+if (top) console.log(`  average of ${runs.length} languages: default ${f3(average('exact 1 + stem 4'))}, best weighting (${top}) ${f3(average(top))}`);
 
 console.log('\nAccent-free stems: fold exact 1 + stem 4 against exact 1 + stem 4');
 for (const name of LANGS.flatMap((l) => [l, `${l}-qfold`])) {

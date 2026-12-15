@@ -1,0 +1,42 @@
+== en: 799 dev and 600 train questions, 1061107 passages, fts5-stem-3+snowball-3.2.1 english, package 68c3c96, 7547 s
+Weights chosen on train; scores below are dev nDCG@10 and Recall@100.
+exact (best scale)           exact 2                0.489  R@100 0.895
+porter (best scale)          porter 2               0.500  R@100 0.922  +0.011 vs exact [-0.002, 0.024], p 0.095
+stem only (best scale)       stem 2                 0.510  R@100 0.937  +0.020 vs exact [0.007, 0.034], p 0.004
+exact + stem (best weights)  exact 0.5 + stem 8     0.517  R@100 0.935  +0.028 vs exact [0.017, 0.038], p <0.001
+Whole grid (train, dev):
+  exact 0.5                0.369  0.412
+  exact 1                  0.424  0.465
+  exact 2                  0.441  0.489
+  exact 4                  0.431  0.482
+  exact 8                  0.406  0.457
+  stem 0.5                 0.400  0.431
+  stem 1                   0.454  0.490
+  stem 2                   0.463  0.510
+  stem 4                   0.456  0.502
+  stem 8                   0.432  0.474
+  exact 0.5 + stem 0.5     0.395  0.431
+  exact 0.5 + stem 1       0.433  0.464
+  exact 0.5 + stem 2       0.450  0.492
+  exact 0.5 + stem 4       0.463  0.512
+  exact 0.5 + stem 8       0.465  0.517
+  exact 1 + stem 0.5       0.429  0.462
+  exact 1 + stem 1         0.447  0.488
+  exact 1 + stem 2         0.464  0.509
+  exact 1 + stem 4         0.464  0.516
+  exact 1 + stem 8         0.462  0.516
+  exact 2 + stem 0.5       0.445  0.488
+  exact 2 + stem 1         0.464  0.508
+  exact 2 + stem 2         0.464  0.511
+  exact 2 + stem 4         0.462  0.508
+  exact 2 + stem 8         0.457  0.510
+  exact 4 + stem 0.5       0.457  0.507
+  exact 4 + stem 1         0.464  0.512
+  exact 4 + stem 2         0.457  0.509
+  exact 4 + stem 4         0.451  0.506
+  exact 4 + stem 8         0.437  0.495
+  porter 0.5               0.395  0.420
+  porter 1                 0.447  0.479
+  porter 2                 0.454  0.500
+  porter 4                 0.447  0.495
+  porter 8                 0.421  0.466

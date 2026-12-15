@@ -62,23 +62,35 @@ Data and indexes go to `bench/miracl/work/`, which git ignores (`MIRACL_WORK` to
 
 ## Results
 
-Round 2, with this package's analyzer (`fts5-snowball-2`: until 0.1.0 the package was called fts5-snowball, and its analyzer versions with it; package commit 7c1bbae) and tokenizer, 2026-12-05 and 06. Each language's full output is in `results/`: `LANG.txt` and `LANG.json`, `-qfold` for questions typed without accents, and `-stop` with stop words left out. `node bench/miracl/compare.mjs` prints the comparisons below.
+Nine languages, with this package's analyzer and tokenizer, in two runs:
+- Spanish, French and Hindi on 2026-12-05 and 06, with analyzer `fts5-snowball-2` (until 0.1.0 the package was called fts5-snowball, and its analyzer versions with it), package commit 7c1bbae. That analyzer didn't yet index accent-free stems; the `fold` table stood in for them.
+- Arabic, German, English, Persian, Finnish and Indonesian on 2026-12-14 and 15, with analyzer `fts5-stem-3`, package commit 68c3c96. Their `docs` table holds the accent-free stems, so there is no `fold` table.
+
+Each language's full output is in `results/`: `LANG.txt` and `LANG.json`, `-qfold` for questions typed without accents, and `-stop` with stop words left out. `node bench/miracl/compare.mjs` prints the comparisons below.
 
 dev nDCG@10:
 
 | Language | Passages | Dev questions | Exact (best scale) | Exact + stems, chosen on train | Exact 1 + stem 4 (the default) |
 |---|---|---|---|---|---|
-| Spanish | 1,061,397 of 10.4M | 648 | 0.423 | 0.470 (exact 0.5 + stem 8) | 0.469 |
+| Arabic | 2,061,414, all | 2,896 | 0.376 | 0.420 (exact 0.5 + stem 8) | 0.423 |
+| English | 1,061,107 of 32.9M | 799 | 0.489 | 0.517 (exact 0.5 + stem 8) | 0.516 |
+| Finnish | 1,883,509, all | 1,271 | 0.440 | 0.487 (exact 1 + stem 8) | 0.481 |
 | French | 988,759 of 14.6M | 343 | 0.263 | 0.295 (exact 1 + stem 8) | 0.292 |
+| German | 1,060,684 of 15.9M | 305 | 0.310 | 0.355 (exact 0.5 + stem 8, chosen on dev) | 0.349 |
 | Hindi | 506,264, all | 350 | 0.364 | 0.409 (exact 1 + stem 8) | 0.418 |
+| Indonesian | 1,446,315, all | 960 | 0.321 | 0.356 (exact 1 + stem 8) | 0.346 |
+| Persian | 2,207,172, all | 632 | 0.277 | 0.285 (exact 4 + stem 0.5) | 0.281 |
+| Spanish | 1,061,397 of 10.4M | 648 | 0.423 | 0.470 (exact 0.5 + stem 8) | 0.469 |
 
-- **Default weights**. Exact 1 + stem 4 against equal weights (exact 1 + stem 1, the earlier default): Spanish +0.034, French +0.032, Hindi +0.032, each p < 0.001. Against the weighting chosen on train, it differs by -0.003 to +0.009, and only Hindi's difference (+0.009, p 0.026) is significant.
+- **Default weights**. Exact 1 + stem 4 against equal weights (exact 1 + stem 1, the earlier default): Spanish +0.034, French +0.032, Hindi +0.032, Arabic +0.036, English +0.028, Finnish +0.031, Indonesian +0.042, each p < 0.001; German +0.020 (p 0.003), Persian +0.012 (p 0.022). Against the weighting chosen on train, it is higher in Hindi (+0.009, p 0.026) and lower in Finnish (-0.006) and Indonesian (-0.009), both p < 0.001; the other six don't differ significantly.
+- **Stems at 4 or 8 times**. Exact 1 + stem 8 against the default: Indonesian +0.009, Arabic +0.007, Finnish +0.006 (each p < 0.001), Hindi -0.009 (p 0.026), Persian -0.008 (p 0.006), and no significant difference in the other four. Averaged over the nine languages, the default scores 0.397 and the best weighting in the grid 0.398, so one default for all of them stays at 4.
+- **Persian**. Stems make no significant difference at any weighting chosen here (the default +0.004, p 0.57), and stems alone score 0.263 against 0.277 for exact words (p 0.08). Leaving stop words out raises the default to 0.291, not significantly (p 0.13).
 - **Accent-free stems**. At the default weights, the `fold` table against `docs`: Spanish questions typed without accents rise from 0.457 to 0.469 (p < 0.001). French typed without accents: +0.003 (p 0.41), since French stems differ only by accents, which FTS5 already folds. Questions with accents: -0.001 and -0.002 (p 0.76, p 0.54). In Spanish, the `fold` table was 1.5% larger. Since `fts5-snowball-3` the analyzer itself indexes these stems, so with the current package `docs` already holds them; reproduce this comparison at commit 7c1bbae.
 - **Tokenizer**. Hindi exact words with the `categories` option against the default tokenizer: -0.006 (p 0.65). The option matters for stems, which it keeps whole, not for exact words.
-- **`porter`.** Spanish +0.034 over exact words (p < 0.001); French +0.009 (p 0.32); Hindi +0.002 (p 0.91), as it doesn't stem Hindi.
-- **Stop words**. Leaving them out of the question, at the default weights: Spanish -0.001 (p 0.91), French +0.006 (p 0.39), Hindi -0.019 (p < 0.001). Exact words alone and `porter` show the same pattern: Spanish -0.005 and -0.007, French +0.001 and +0.011, none significant; Hindi -0.012 and -0.013 (p 0.05 and 0.03). The runs with stop words left out took a half to a twentieth of the time, but on a shared machine; [#23](https://github.com/mmcintosh/fts5-stem/issues/23) measures speed properly.
+- **`porter`.** Against exact words: Spanish +0.034 (p < 0.001). No significant difference in French (+0.009, p 0.32), German (+0.011, p 0.17), English (+0.011, p 0.10) and Persian (+0.004, p 0.17), or in Hindi, Arabic, Finnish and Indonesian (0.002 or less).
+- **Stop words**. Leaving them out of the question, at the default weights: Hindi -0.019 and Arabic -0.014 (both p < 0.001), Finnish +0.006 (p 0.011). Not significant: Spanish -0.001 (p 0.91), French +0.006 (p 0.39), German +0.008 (p 0.30), English +0.006 (p 0.29), Persian +0.010 (p 0.13), Indonesian +0.002 (p 0.40). Exact words alone lose as much in Arabic (-0.014, p < 0.001) and somewhat less in Hindi (-0.012, p 0.05). The runs with stop words left out took a half to a twentieth of the time, but on a shared machine; [bench/d1-speed](../d1-speed) measures speed properly.
 
-**Query strategies**, 2026-12-06. `strategy.mjs` runs each dev question through the package's own `match()` and `rank()` (title weighted 5, default stem weight), in four ways:
+**Query strategies**, in Spanish, French and Hindi, 2026-12-06. `strategy.mjs` runs each dev question through the package's own `match()` and `rank()` (title weighted 5, default stem weight), in four ways:
 - any word;
 - all words;
 - all words, then any word: when all words finds fewer than 10, the any-word results it didn't find follow its own;
@@ -102,4 +114,4 @@ Each runs with and without stop words. dev nDCG@10, and in brackets the differen
 - **Any word with stop words left out is the strategy for questions on large tables** in Spanish and French: as good as with every word, and on D1 24 times faster. In Hindi, leave the stop words in: 0.414 against 0.394.
 - `run.mjs` builds its own query rather than calling `match()`, so its scores differ slightly: 0.468 in Spanish for the same table and weights, against 0.464 here.
 
-The first round (pilot, 2026-12-04) used a different analyzer and the default tokenizer; its results are in the main README.
+An earlier pilot (2026-12-04) used a different analyzer and the default tokenizer. The results above replace it.

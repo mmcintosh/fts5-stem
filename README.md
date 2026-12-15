@@ -121,7 +121,7 @@ Pass a list for a query whose language you don't know (`docs.match(q, [spanish, 
 
 `match()` can leave very common words out, which makes "any word" queries on large tables much faster. Lists for 20 languages are in `fts5-stem/stopwords`, one export each, so a bundle holds only the lists it imports: `docs.match(q, spanish, { stopWords: spanishStopWords })`.
 
-They are opt-in, and for speed, not quality. In the second benchmark round, leaving them out changed Spanish by -0.001 nDCG@10 and French by +0.006, neither significant, and lowered Hindi from 0.418 to 0.399 (p < 0.001); in the pilot they hurt Arabic. Measure before using them in Hindi or Arabic.
+They are opt-in, and for speed, not quality. Measured on MIRACL in nine languages, leaving them out lowered Hindi by 0.019 nDCG@10 and Arabic by 0.014 (both p < 0.001), raised Finnish by 0.006 (p 0.011), and made no significant difference in Spanish, French, German, English, Persian or Indonesian. Keep stop words in for Hindi and Arabic.
 
 Words are compared after case and accent folding, so "MAS" and "más" both match. A query made only of stop words keeps them all. Only plain words are left out, never words in a phrase, joined by `OR`, excluded, or being typed.
 
@@ -135,39 +135,41 @@ Stems are matched in the row's languages. Pass them when they differ from the qu
 
 ### Weights
 
-`rank()` lists a weight for every column. Stem columns weigh 4 times their text columns by default (`stemWeight`). In the second benchmark round, on Spanish, French and Hindi, that beat equal weights by about 0.03 nDCG@10 in each language (p < 0.001), and was as good as the best weighting found for each.
+`rank()` lists a weight for every column. Stem columns weigh 4 times their text columns by default (`stemWeight`). On MIRACL, that beat equal weights in all nine languages measured, by 0.012 to 0.042 nDCG@10 (p < 0.001 in seven, p 0.003 in German, p 0.022 in Persian).
+
+No single weight is best everywhere. A `stemWeight` of 8 scored higher in Indonesian (+0.009), Arabic (+0.007) and Finnish (+0.006), each p < 0.001, and lower in Hindi (-0.009, p 0.026) and Persian (-0.008, p 0.006); in the other four it made no significant difference.
 
 ## Measured on MIRACL
 
 [MIRACL](https://github.com/project-miracl/miracl) is a retrieval benchmark of real questions with human relevance judgments over Wikipedia.
 
-The second round (2026-12-05 and 06) measured this package's analyzer and tokenizer in `node:sqlite`, with the harness in [bench/miracl](bench/miracl). Weights were chosen on MIRACL's train questions; the scores are on its dev questions, which the choice never saw. nDCG@10:
+Nine languages were measured in December 2026 with this package's analyzer and tokenizer in `node:sqlite`, with the harness in [bench/miracl](bench/miracl). nDCG@10 on MIRACL's dev questions:
 
 | Language | Passages | Dev questions | Exact words only | FTS5 `porter` | This package, default weights |
 |---|---|---|---|---|---|
-| Spanish | 1.06M, sampled from 10.4M | 648 | 0.423 | 0.457 (+8.0%) | **0.469** (+10.8%) |
+| Arabic | 2.06M, all | 2,896 | 0.376 | 0.376 (no change) | **0.423** (+12.3%) |
+| English | 1.06M, sampled from 32.9M | 799 | 0.489 | 0.500 (+2.2%, not significant) | **0.516** (+5.5%) |
+| Finnish | 1.88M, all | 1,271 | 0.440 | 0.440 (no change) | **0.481** (+9.2%) |
 | French | 0.99M, sampled from 14.6M | 343 | 0.263 | 0.272 (+3.5%, not significant) | **0.292** (+11.2%) |
+| German | 1.06M, sampled from 15.9M | 305 | 0.310 | 0.321 (+3.5%, not significant) | **0.349** (+12.7%) |
 | Hindi | 0.51M, all | 350 | 0.364 | 0.366 (+0.5%, not significant) | **0.418** (+14.7%) |
+| Indonesian | 1.45M, all | 960 | 0.321 | 0.320 (no change) | **0.346** (+8.0%) |
+| Persian | 2.21M, all | 632 | 0.277 | 0.282 (+1.6%, not significant) | 0.281 (+1.3%, not significant) |
+| Spanish | 1.06M, sampled from 10.4M | 648 | 0.423 | 0.457 (+8.0%) | **0.469** (+10.8%) |
 
-This package's gains are significant against exact words only (p < 0.001) and against `porter` (Spanish p 0.046, French p 0.022, Hindi p < 0.001), in a paired randomization test.
+In every language but Persian, this package's gain over exact words only is significant (p < 0.001), and so is its gain over `porter` (p < 0.001 in Arabic, English, Finnish, Hindi and Indonesian; German p 0.001, French p 0.022, Spanish p 0.045), in a paired randomization test.
+
+**Persian gains nothing measurable.** Stems neither help nor hurt there (p 0.57). Snowball's Persian stemmer leaves many words of these questions as they are, and cuts some that it shouldn't: the name برهان becomes بره.
 
 ### How to read it
 
-Exact words only and `porter` are each at their best scale, chosen on train, with the title weighted 5 times the body throughout. The last column is `rank()`'s default: stems at 4 times the weight of exact words. It is within 0.003 of the best weighting found for each language.
+Exact words only and `porter` are each at their best scale, with the title weighted 5 times the body throughout. The scale was chosen on MIRACL's train questions, and the scores are on its dev questions, which the choice never saw. MIRACL has no German train questions, so for German it was chosen on the dev questions, which favours the two baselines. The last column is `rank()`'s default, the same for every language: stems at 4 times the weight of exact words.
 
-Recall@100 rises too: Spanish from 0.786 to 0.867, French from 0.710 to 0.812, Hindi from 0.755 to 0.828.
+Recall@100 rises too, except in Persian (0.695 to 0.703): for example, Arabic from 0.753 to 0.836, German from 0.673 to 0.761, French from 0.710 to 0.812.
 
-In the pilot, stems made Hindi worse (-9.0%), because that analyzer and FTS5's default tokenizer split Hindi words at vowel signs. With this package's analyzer and tokenizer, Hindi gains the most of the three.
+With accent-free stems, Spanish questions typed without accents score 0.469 instead of 0.457 (p < 0.001). The Spanish, French and Hindi rows were measured just before those stems were added; for Spanish and French questions typed with accents they change the score by 0.001 to 0.002, not significantly.
 
-With accent-free stems, Spanish questions typed without accents score 0.469 instead of 0.457 (p < 0.001). The table was measured just before those stems were added; for questions typed with accents they change it by 0.001 to 0.002, not significantly.
-
-Leaving stop words out of the question changed Spanish by -0.001 and French by +0.006, neither significant, and Hindi by -0.019 (p < 0.001).
-
-Two caveats apply. The corpora for Spanish and French are samples: Spanish kept every judged passage plus 1 in 10 of the others, French 1 in 15. That raises absolute scores and probably flatters changes that add matches, so compare columns within a language, not languages with each other. And the baseline is simple: the query is an OR of the question's words, so the percentages are gains over that, not over a tuned search engine.
-
-### The pilot
-
-The pilot (2026-12-04) covered six more languages, with an earlier analyzer and FTS5's default tokenizer. Exact words plus stems at equal weight, against exact words only: Persian +6.1%, Finnish +12.1%, Indonesian +7.1%, Arabic +10.9%, German (sampled) +13.3% and English (sampled) +5.7%, each p ≤ 0.001. FTS5's `porter` helped only English (+2.9%) and German (+7.6%). These languages are to be measured again with this package's analyzer.
+Two caveats apply. The corpora for Spanish, French, German and English are samples: every judged passage plus 1 in 10 of the others for Spanish, 1 in 15 for French and German, 1 in 32 for English. That raises absolute scores and probably flatters changes that add matches, so compare columns within a language, not languages with each other. And the baseline is simple: the query is an OR of the question's words, so the percentages are gains over that, not over a tuned search engine.
 
 To reproduce, see [bench/miracl](bench/miracl); `node bench/miracl/compare.mjs` recomputes every comparison quoted here from the results files.
 
@@ -195,12 +197,10 @@ The analyzer itself works with any database, so MySQL (whose FULLTEXT has no ste
 The alphas so far cover:
 
 - vendored, verified stemmers, and the analyzer;
-- the FTS5 helpers, with default weights from the second benchmark round;
+- the FTS5 helpers, with default weights measured in nine languages;
 - search box syntax, search as you type, stop words and highlighting;
 - migrations and upgrades, with ready-made runners;
 - the runtime matrix, and test vectors for ports.
-
-Before 1.0, the pilot's other languages will be measured again with this analyzer ([#10](https://github.com/mmcintosh/fts5-stem/issues/10)).
 
 Potential future improvements, each tracked in an issue:
 
