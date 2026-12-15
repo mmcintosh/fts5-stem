@@ -1,6 +1,6 @@
 // The built package in workerd, through Miniflare: D1 and Durable Object SQLite, and the same
 // analyzer output as Node. Run after `pnpm build`: node test/runtimes/workerd.mjs
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'esbuild';
@@ -15,12 +15,23 @@ await build({
   bundle: true, format: 'esm', platform: 'neutral', outfile: script, logLevel: 'warning',
 });
 const mf = new Miniflare({
-  modules: true,
-  scriptPath: script,
-  modulesRoot: dir,
-  compatibilityDate: '2026-07-01',
-  d1Databases: ['DB'],
-  durableObjects: { SEARCH: { className: 'Search', useSQLite: true } },
+  telemetry: { enabled: false },
+  workers: [{
+    config: {
+      name: 'search',
+      compatibilityDate: '2026-07-01',
+      manifest: {
+        mainModule: 'worker.js',
+        modulesRoot: dir,
+        modules: { 'worker.js': { type: 'esm', contents: readFileSync(script, 'utf8') } },
+      },
+      env: {
+        DB: { type: 'd1', id: 'DB' },
+        SEARCH: { type: 'durable-object', worker: 'search', exportName: 'Search' },
+      },
+      exports: { Search: { type: 'durable-object', storage: 'sqlite' } },
+    },
+  }],
 });
 let failed = 0;
 const check = (name, got, want) => {
