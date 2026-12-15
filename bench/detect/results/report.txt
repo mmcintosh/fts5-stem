@@ -1,0 +1,23 @@
+== question: 1554 queries, nDCG@10
+the query's own language    0.513
+every language              0.491  -0.023 (p < 0.001) vs own
+no language (exact words)   0.453  -0.061 (p < 0.001) vs own
+pickLanguages, margin 0     0.511  -0.002 (p 0.016) vs own, +0.020 (p < 0.001) vs every language; one language for 100.0%, right for 99.5% of those
+pickLanguages, margin 0.05  0.512  -0.001 (p 0.032) vs own, +0.021 (p < 0.001) vs every language; one language for 98.8%, right for 99.9% of those
+pickLanguages, margin 0.1   0.513  -0.001 (p < 0.001) vs own, +0.022 (p < 0.001) vs every language; one language for 95.5%, right for 100.0% of those
+pickLanguages, margin 0.15  0.510  -0.003 (p < 0.001) vs own, +0.020 (p < 0.001) vs every language; one language for 87.5%, right for 100.0% of those
+pickLanguages, margin 0.2   0.506  -0.007 (p < 0.001) vs own, +0.016 (p < 0.001) vs every language; one language for 73.8%, right for 100.0% of those
+pickLanguages, margin 0.3   0.498  -0.015 (p < 0.001) vs own, +0.008 (p < 0.001) vs every language; one language for 39.7%, right for 100.0% of those
+margin 0.1 against 0: +0.002 (p 0.066)
+
+== two words: 1554 queries, nDCG@10
+the query's own language    0.299
+every language              0.269  -0.031 (p < 0.001) vs own
+no language (exact words)   0.238  -0.061 (p < 0.001) vs own
+pickLanguages, margin 0     0.271  -0.029 (p < 0.001) vs own, +0.002 (p 0.558) vs every language; one language for 99.0%, right for 92.2% of those
+pickLanguages, margin 0.05  0.274  -0.025 (p < 0.001) vs own, +0.006 (p 0.084) vs every language; one language for 89.0%, right for 95.5% of those
+pickLanguages, margin 0.1   0.273  -0.026 (p < 0.001) vs own, +0.005 (p 0.137) vs every language; one language for 77.7%, right for 96.0% of those
+pickLanguages, margin 0.15  0.275  -0.024 (p < 0.001) vs own, +0.007 (p 0.008) vs every language; one language for 65.0%, right for 96.8% of those
+pickLanguages, margin 0.2   0.276  -0.024 (p < 0.001) vs own, +0.007 (p < 0.001) vs every language; one language for 54.4%, right for 97.8% of those
+pickLanguages, margin 0.3   0.274  -0.026 (p < 0.001) vs own, +0.005 (p 0.002) vs every language; one language for 36.6%, right for 97.7% of those
+margin 0.1 against 0: +0.002 (p 0.191)
