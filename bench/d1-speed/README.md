@@ -59,7 +59,7 @@ Typed one keystroke at a time (1,422 searches, stop words left out, `prefix: tru
 
 What it shows:
 - **"Any word" with every word is too heavy for D1 at this size.** Each question read about 1.9 million rows and took 1.8 s of D1's time. 443 of the 648 questions needed more than one try, and the 4 that failed all three were refused as overloaded ("Too many resources consumed within a 10 second window"), though the questions were sent one at a time. The other modes needed a second try for 3% of their searches or fewer.
-- **Leaving stop words out makes it 24 times faster** and reads 19 times fewer rows. On MIRACL it cost no quality in Spanish (-0.001 nDCG@10) or French (+0.006), but lowered Hindi by 0.019 ([bench/miracl](../miracl)).
+- **Leaving stop words out makes it 24 times faster** and reads 19 times fewer rows. On MIRACL it cost no quality in Spanish (-0.001 nDCG@10) or French (+0.006), but lowered Hindi by 0.019 and Arabic by 0.014 ([bench/miracl](../miracl)).
 - **"All words" is fast but finds little for a whole question**: a third of the questions found anything, and 45 a full page of 10. Search box queries are usually shorter than these questions.
 - **Search as you type stays interactive**: half the keystrokes took under 31 ms of D1's time, 99% under 630 ms. A 3-character prefix is the slowest; from 5 characters it's quicker again.
 - **The round trip** from the machine running the test added about 80 ms to D1's time: a median of 86 ms for "all words, stop words left out" and 155 ms for "any word, stop words left out".

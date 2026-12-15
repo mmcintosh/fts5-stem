@@ -29,7 +29,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the core with the analyzer is 0.7 KB and a typical language adds 2 to 3 KB. Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian together are 11.5 KB. Serbian, the largest, is 12.4 KB alone, and all 35 are 63 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.2 KB, or 5.2 KB with the table helpers, and a typical language adds 1.6 to 3 KB. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 11.7 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 35 is 63 KB.
 
 ## How it works
 
@@ -96,7 +96,7 @@ On D1, with a million Wikipedia passages, "any word" for a whole question took a
 
 Trying all words first, then any word when that finds less than a page, was no better. On MIRACL it scored up to 0.027 nDCG@10 lower than any word alone, and on D1 it saved little time, because all words rarely filled a page.
 
-For questions, or any long query, on a large table, use any word with stop words left out. That scored as well as with every word in Spanish and French. In Hindi, keep the stop words (0.414 against 0.394).
+For questions, or any long query, on a large table, use any word with stop words left out. That scored as well as with every word in Spanish and French. In Hindi (0.414 against 0.394) and Arabic, [keep the stop words](#stop-words).
 
 ### What people type
 
