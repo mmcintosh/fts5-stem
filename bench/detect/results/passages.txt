@@ -1,0 +1,2 @@
+passages, margin 0: one language for 99.8%, right for 99.3% of those
+passages, margin 0.1: one language for 98.2%, right for 99.7% of those

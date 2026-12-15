@@ -22,6 +22,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Exact and stemmed matching together. The original words stay searchable next to the stems, in one FTS5 table, ranked by one `bm25()`, and an exact match outranks a stem-only one.
 - Searches typed without accents find accented words through their stems too. A word with accents is also indexed with the stem of the word without them, where that differs: `había` is indexed as `eshab` and also as `eshabi`, the stem of `habia`, so a search for `habia` or `habian` finds it. On MIRACL Spanish questions typed without accents, that raised nDCG@10 from 0.457 to 0.469 (p < 0.001), the score of the questions with accents. It made no difference to questions typed with accents, and made the index 1.5% larger.
 - Highlighting and snippets that mark what the search matched: `noche` marks "Noches", `habia` marks "había", and a phrase is marked only where its words come in order. A fuzz test checks the marks against FTS5: a row has a mark exactly when the query matched it.
+- Rows and queries with no language. `pickLanguages()` turns a language detector's scores into the languages to index or search in: the best one when it's clearly ahead, or else all of yours. You bring the detector.
 - Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
 - Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. `upgrade()` does both, after an upgrade of this package. The tests run it in D1 and Durable Object SQLite.
 - Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3` and `bun:sqlite` run the rebuild.
@@ -117,6 +118,39 @@ Short prefixes are slow and, on D1, costly. On a million Wikipedia passages, ran
 
 Pass a list for a query whose language you don't know (`docs.match(q, [spanish, german])`), or for a row with text in several languages.
 
+### When the language isn't known
+
+If you know the searcher's language, for example from the page they are on, use it: nothing measured did better. When you don't, a language detector can help, and `pickLanguages()` reads its scores. The package doesn't include a detector, so use any that scores languages, higher for more likely. With [ELD](https://www.npmjs.com/package/eld):
+
+```ts
+import { eld } from 'eld/medium';
+import { pickLanguages } from 'fts5-stem';
+
+const languages = [english, spanish, german]; // the languages your rows are in
+
+// A query: the detected language, or all of them when the detector isn't sure.
+const chosen = pickLanguages(eld.detect(q).getScores(), { languages });
+const match = docs.match(q, chosen);
+
+// A row with no language: the detected one, or your main language.
+const rowLanguages = pickLanguages(eld.detect(body).getScores(), { languages, fallback: english });
+const params = docs.insertParams(id, rowLanguages, [title, body]);
+```
+
+The best language is used alone when its score is at least 0.1 ahead of the second (`margin`). That default was measured with ELD, so check it with another detector.
+
+On a table of a million Wikipedia passages in five languages ([bench/detect](bench/detect)), in nDCG@10:
+
+| Languages searched | Questions | Two-word searches |
+|---|---|---|
+| The query's own, known | 0.513 | 0.299 |
+| `pickLanguages()` with ELD | 0.513 | 0.273 |
+| All five | 0.491 | 0.269 |
+
+For whole questions, detecting is within 0.001 of knowing. For one or two words, there is little for a detector to go on, and it was no better than searching all five (p 0.14), so on a site with short searches you can leave the detector out and pass every language. For rows, it chose one language for 98.2% of passages, and was right for 99.7% of those.
+
+ELD's medium database adds about 570 KB gzipped to a Worker. It doesn't know Esperanto, Irish, Nepali, Sesotho or Yiddish, and reports Indonesian as Malay (`ms`), so rename that score to `id` if you use Indonesian.
+
 ### Stop words
 
 `match()` can leave very common words out, which makes "any word" queries on large tables much faster. Lists for 20 languages are in `fts5-stem/stopwords`, one export each, so a bundle holds only the lists it imports: `docs.match(q, spanish, { stopWords: spanishStopWords })`.
@@ -200,6 +234,7 @@ The alphas so far cover:
 - the FTS5 helpers, with default weights measured in nine languages;
 - search box syntax, search as you type, stop words and highlighting;
 - migrations and upgrades, with ready-made runners;
+- choosing the language of untagged rows and queries, from a detector's scores;
 - the runtime matrix, and test vectors for ports.
 
 Potential future improvements, each tracked in an issue:
@@ -207,7 +242,6 @@ Potential future improvements, each tracked in an issue:
 - Compound splitting for German, Dutch, Swedish, Finnish and Norwegian ([#1](https://github.com/mmcintosh/fts5-stem/issues/1)).
 - Typo tolerance and "did you mean" ([#3](https://github.com/mmcintosh/fts5-stem/issues/3)).
 - Synonyms ([#4](https://github.com/mmcintosh/fts5-stem/issues/4)).
-- Language detection for untagged content and queries ([#5](https://github.com/mmcintosh/fts5-stem/issues/5)).
 - Hybrid search, merging keyword and vector rankings ([#7](https://github.com/mmcintosh/fts5-stem/issues/7)).
 
 [All open issues](https://github.com/mmcintosh/fts5-stem/issues).

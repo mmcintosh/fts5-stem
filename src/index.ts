@@ -9,6 +9,7 @@ export {
   type TextInput,
   type TokenSpan,
 } from './analyzer';
+export { pickLanguages, type PickLanguagesOptions } from './detect';
 export {
   defineSearchTable,
   type IndexStatus,
