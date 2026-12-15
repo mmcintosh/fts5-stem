@@ -1,0 +1,42 @@
+== id: 960 dev and 600 train questions, 1446315 passages, fts5-stem-3+snowball-3.2.1 indonesian, package 68c3c96, 4282 s
+Weights chosen on train; scores below are dev nDCG@10 and Recall@100.
+exact (best scale)           exact 4                0.321  R@100 0.779
+porter (best scale)          porter 4               0.320  R@100 0.777  -0.001 vs exact [-0.002, 0.001], p 0.415
+stem only (best scale)       stem 2                 0.335  R@100 0.821  +0.014 vs exact [0.002, 0.027], p 0.024
+exact + stem (best weights)  exact 1 + stem 8       0.356  R@100 0.846  +0.035 vs exact [0.025, 0.045], p <0.001
+Whole grid (train, dev):
+  exact 0.5                0.239  0.231
+  exact 1                  0.293  0.285
+  exact 2                  0.324  0.320
+  exact 4                  0.331  0.321
+  exact 8                  0.323  0.306
+  stem 0.5                 0.247  0.245
+  stem 1                   0.311  0.302
+  stem 2                   0.353  0.335
+  stem 4                   0.348  0.338
+  stem 8                   0.332  0.316
+  exact 0.5 + stem 0.5     0.246  0.241
+  exact 0.5 + stem 1       0.282  0.278
+  exact 0.5 + stem 2       0.315  0.308
+  exact 0.5 + stem 4       0.343  0.333
+  exact 0.5 + stem 8       0.357  0.349
+  exact 1 + stem 0.5       0.281  0.274
+  exact 1 + stem 1         0.310  0.304
+  exact 1 + stem 2         0.340  0.332
+  exact 1 + stem 4         0.355  0.346
+  exact 1 + stem 8         0.367  0.356
+  exact 2 + stem 0.5       0.308  0.304
+  exact 2 + stem 1         0.336  0.329
+  exact 2 + stem 2         0.352  0.346
+  exact 2 + stem 4         0.363  0.356
+  exact 2 + stem 8         0.364  0.357
+  exact 4 + stem 0.5       0.333  0.329
+  exact 4 + stem 1         0.346  0.345
+  exact 4 + stem 2         0.356  0.355
+  exact 4 + stem 4         0.359  0.356
+  exact 4 + stem 8         0.357  0.348
+  porter 0.5               0.237  0.230
+  porter 1                 0.292  0.284
+  porter 2                 0.324  0.319
+  porter 4                 0.329  0.320
+  porter 8                 0.321  0.305

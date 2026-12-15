@@ -1,0 +1,42 @@
+== de (stop words left out): 305 dev and 0 train questions, 1060684 passages, fts5-stem-3+snowball-3.2.1 german, package 68c3c96, 113 s
+Weights chosen on DEV (no train split: optimistic); scores below are dev nDCG@10 and Recall@100.
+exact (best scale)           exact 2                0.312  R@100 0.684
+porter (best scale)          porter 2               0.332  R@100 0.736  +0.020 vs exact [0.006, 0.036], p 0.009
+stem only (best scale)       stem 2                 0.360  R@100 0.769  +0.049 vs exact [0.023, 0.075], p <0.001
+exact + stem (best weights)  exact 0.5 + stem 8     0.364  R@100 0.771  +0.052 vs exact [0.034, 0.073], p <0.001
+Whole grid (train, dev):
+  exact 0.5                  -    0.270
+  exact 1                    -    0.304
+  exact 2                    -    0.312
+  exact 4                    -    0.309
+  exact 8                    -    0.301
+  stem 0.5                   -    0.290
+  stem 1                     -    0.343
+  stem 2                     -    0.360
+  stem 4                     -    0.355
+  stem 8                     -    0.343
+  exact 0.5 + stem 0.5       -    0.283
+  exact 0.5 + stem 1         -    0.318
+  exact 0.5 + stem 2         -    0.344
+  exact 0.5 + stem 4         -    0.362
+  exact 0.5 + stem 8         -    0.364
+  exact 1 + stem 0.5         -    0.312
+  exact 1 + stem 1           -    0.331
+  exact 1 + stem 2           -    0.354
+  exact 1 + stem 4           -    0.357
+  exact 1 + stem 8           -    0.363
+  exact 2 + stem 0.5         -    0.324
+  exact 2 + stem 1           -    0.345
+  exact 2 + stem 2           -    0.357
+  exact 2 + stem 4           -    0.361
+  exact 2 + stem 8           -    0.360
+  exact 4 + stem 0.5         -    0.337
+  exact 4 + stem 1           -    0.349
+  exact 4 + stem 2           -    0.352
+  exact 4 + stem 4           -    0.354
+  exact 4 + stem 8           -    0.353
+  porter 0.5                 -    0.289
+  porter 1                   -    0.328
+  porter 2                   -    0.332
+  porter 4                   -    0.324
+  porter 8                   -    0.319

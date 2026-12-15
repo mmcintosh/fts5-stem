@@ -1,0 +1,42 @@
+== fi (stop words left out): 1271 dev and 600 train questions, 1883509 passages, fts5-stem-3+snowball-3.2.1 finnish, package 68c3c96, 1940 s
+Weights chosen on train; scores below are dev nDCG@10 and Recall@100.
+exact (best scale)           exact 4                0.442  R@100 0.781
+porter (best scale)          porter 4               0.441  R@100 0.778  -0.001 vs exact [-0.002, 0.000], p 0.203
+stem only (best scale)       stem 2                 0.487  R@100 0.869  +0.046 vs exact [0.033, 0.059], p <0.001
+exact + stem (best weights)  exact 0.5 + stem 8     0.490  R@100 0.864  +0.049 vs exact [0.038, 0.059], p <0.001
+Whole grid (train, dev):
+  exact 0.5                0.331  0.347
+  exact 1                  0.374  0.406
+  exact 2                  0.401  0.437
+  exact 4                  0.402  0.442
+  exact 8                  0.400  0.440
+  stem 0.5                 0.380  0.400
+  stem 1                   0.433  0.459
+  stem 2                   0.454  0.487
+  stem 4                   0.449  0.487
+  stem 8                   0.439  0.477
+  exact 0.5 + stem 0.5     0.368  0.391
+  exact 0.5 + stem 1       0.400  0.430
+  exact 0.5 + stem 2       0.425  0.465
+  exact 0.5 + stem 4       0.444  0.480
+  exact 0.5 + stem 8       0.454  0.490
+  exact 1 + stem 0.5       0.393  0.425
+  exact 1 + stem 1         0.419  0.455
+  exact 1 + stem 2         0.438  0.474
+  exact 1 + stem 4         0.450  0.486
+  exact 1 + stem 8         0.451  0.492
+  exact 2 + stem 0.5       0.418  0.453
+  exact 2 + stem 1         0.436  0.469
+  exact 2 + stem 2         0.447  0.485
+  exact 2 + stem 4         0.447  0.487
+  exact 2 + stem 8         0.444  0.489
+  exact 4 + stem 0.5       0.437  0.468
+  exact 4 + stem 1         0.445  0.479
+  exact 4 + stem 2         0.447  0.486
+  exact 4 + stem 4         0.443  0.486
+  exact 4 + stem 8         0.442  0.485
+  porter 0.5               0.329  0.346
+  porter 1                 0.371  0.405
+  porter 2                 0.397  0.436
+  porter 4                 0.400  0.441
+  porter 8                 0.397  0.440

@@ -1,0 +1,42 @@
+== fi: 1271 dev and 600 train questions, 1883509 passages, fts5-stem-3+snowball-3.2.1 finnish, package 68c3c96, 5513 s
+Weights chosen on train; scores below are dev nDCG@10 and Recall@100.
+exact (best scale)           exact 4                0.440  R@100 0.780
+porter (best scale)          porter 4               0.440  R@100 0.778  -0.000 vs exact [-0.002, 0.001], p 0.737
+stem only (best scale)       stem 2                 0.485  R@100 0.866  +0.045 vs exact [0.032, 0.059], p <0.001
+exact + stem (best weights)  exact 1 + stem 8       0.487  R@100 0.848  +0.047 vs exact [0.037, 0.057], p <0.001
+Whole grid (train, dev):
+  exact 0.5                0.330  0.343
+  exact 1                  0.375  0.405
+  exact 2                  0.405  0.434
+  exact 4                  0.405  0.440
+  exact 8                  0.403  0.437
+  stem 0.5                 0.382  0.397
+  stem 1                   0.432  0.456
+  stem 2                   0.457  0.485
+  stem 4                   0.447  0.482
+  stem 8                   0.434  0.468
+  exact 0.5 + stem 0.5     0.367  0.386
+  exact 0.5 + stem 1       0.399  0.425
+  exact 0.5 + stem 2       0.423  0.459
+  exact 0.5 + stem 4       0.441  0.474
+  exact 0.5 + stem 8       0.450  0.484
+  exact 1 + stem 0.5       0.391  0.420
+  exact 1 + stem 1         0.416  0.449
+  exact 1 + stem 2         0.436  0.468
+  exact 1 + stem 4         0.449  0.481
+  exact 1 + stem 8         0.452  0.487
+  exact 2 + stem 0.5       0.418  0.448
+  exact 2 + stem 1         0.434  0.464
+  exact 2 + stem 2         0.447  0.480
+  exact 2 + stem 4         0.448  0.483
+  exact 2 + stem 8         0.443  0.485
+  exact 4 + stem 0.5       0.436  0.464
+  exact 4 + stem 1         0.445  0.474
+  exact 4 + stem 2         0.447  0.482
+  exact 4 + stem 4         0.443  0.483
+  exact 4 + stem 8         0.442  0.482
+  porter 0.5               0.328  0.343
+  porter 1                 0.373  0.404
+  porter 2                 0.400  0.434
+  porter 4                 0.400  0.440
+  porter 8                 0.398  0.437

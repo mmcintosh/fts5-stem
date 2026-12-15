@@ -105,8 +105,8 @@ export interface RankOptions {
   weights?: Readonly<Record<string, number>>;
   /**
    * The stem columns' weight, as a multiple of their text columns' weights. Default 4: on MIRACL
-   * (Spanish, French, Hindi) it beat 1 by 0.03 nDCG@10 in each language (p < 0.001), and
-   * was as good as the best weighting found for each.
+   * it beat 1 in all nine languages measured, by 0.012 to 0.042 nDCG@10. 8 scored slightly higher
+   * in Indonesian, Arabic and Finnish, and lower in Hindi and Persian.
    */
   stemWeight?: number;
 }

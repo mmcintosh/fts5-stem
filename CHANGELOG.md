@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Measured in six more languages** on MIRACL: at the default weights, nDCG@10 rises over exact words alone by 12.7% in German, 12.3% in Arabic, 9.2% in Finnish, 8.0% in Indonesian and 5.5% in English. Persian doesn't gain measurably. Leaving stop words out lowers scores in Arabic, as in Hindi.
+
 ## 0.1.0-alpha.2 (2026-12-06)
 
 - **Migrations**: `migrationSql()` gives the table as a migration, as literal SQL. [docs/migrations.md](docs/migrations.md) shows it with Wrangler (D1), Drizzle, Kysely and Durable Objects, each tested, and that `drizzle-kit push` drops the search table unless `tablesFilter` excludes it.
