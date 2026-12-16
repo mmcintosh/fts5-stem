@@ -5,11 +5,14 @@
 //                      → { match, ms (D1's SQL time), rowsRead, region, queries, results: [rowid] }
 //                      all-then-any runs all words, then any word when that found fewer than 10;
 //                      ms and rowsRead are then the two queries' sums.
+//   POST /api/correct  { q } → { query, corrections, ms, rowsRead, region, queries }: correct(), with
+//                      stop words left out
+//   POST /api/words    creates the word list and fills it → { words, seconds, statements: [{ ms, rowsRead, rowsWritten, changes }] }
 //   GET  /api/status   passages, and whether the index is current
-import { ANALYZER_VERSION } from 'fts5-stem';
+import { ANALYZER_VERSION, d1Runner } from 'fts5-stem';
 import { spanish } from 'fts5-stem/es';
 import { spanishStopWords } from 'fts5-stem/stopwords';
-import { passages } from './table.js';
+import { passages, words } from './table.js';
 
 const json = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
 
@@ -51,6 +54,39 @@ async function query(request, env) {
   });
 }
 
+async function correct(request, env) {
+  const { q = '' } = await request.json();
+  const cost = { ms: 0, rowsRead: 0, region: null, queries: 0 };
+  const runner = {
+    ...d1Runner(env.DB),
+    all: async (sql, params) => {
+      const { results, meta } = await env.DB.prepare(sql).bind(...params).all();
+      cost.ms += meta.duration;
+      cost.rowsRead += meta.rows_read;
+      cost.region = meta.served_by_region ?? null;
+      cost.queries++;
+      return results;
+    },
+  };
+  return json({ ...(await words.correct(runner, q, spanish, { stopWords: spanishStopWords })), ...cost });
+}
+
+async function fillWords(env) {
+  const started = Date.now();
+  await env.DB.batch(words.createSql().map((sql) => env.DB.prepare(sql)));
+  let statements = [];
+  const runner = {
+    ...d1Runner(env.DB),
+    batch: async (list) => {
+      const done = await env.DB.batch(list.map((s) => env.DB.prepare(s.sql).bind(...s.params)));
+      statements = done.map(({ meta }) => ({ ms: meta.duration, rowsRead: meta.rows_read, rowsWritten: meta.rows_written, changes: meta.changes }));
+    },
+  };
+  await words.refresh(runner);
+  // Not counted with a query: right after filling a large list, D1 refuses some as overloaded.
+  return json({ words: statements[2].changes, seconds: (Date.now() - started) / 1000, statements });
+}
+
 async function status(env) {
   const [count, stored] = await env.DB.batch([
     env.DB.prepare('SELECT count(*) AS n FROM passages_fts'),
@@ -66,6 +102,8 @@ export default {
     try {
       if (!(await isAdmin(request, env))) return json({ error: 'not allowed' }, 403);
       if (request.method === 'POST' && url.pathname === '/api/query') return await query(request, env);
+      if (request.method === 'POST' && url.pathname === '/api/correct') return await correct(request, env);
+      if (request.method === 'POST' && url.pathname === '/api/words') return await fillWords(env);
       if (request.method === 'GET' && url.pathname === '/api/status') return await status(env);
       return json({ error: 'not found' }, 404);
     } catch (error) {

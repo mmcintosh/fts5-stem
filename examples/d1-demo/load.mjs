@@ -3,7 +3,7 @@
 // topics-dev.tsv, qrels-dev.tsv. Each language gets the relevant passages of its first 100 dev
 // questions, then other passages up to PER_LANGUAGE (default 3000), and 6 of those questions as
 // examples. The admin token is read from .admin-token next to this file. Rows are replaced by id,
-// so running it again is safe.
+// so running it again is safe. It ends by filling the word list, which typos are corrected from.
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 
@@ -31,11 +31,11 @@ async function* lines(stream) {
   }
   if (buf) yield buf;
 }
-async function post(body) {
+async function post(body, path = '/api/load') {
   for (let attempt = 1; ; attempt++) {
-    const r = await fetch(new URL('/api/load', url), { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+    const r = await fetch(new URL(path, url), { method: 'POST', headers: { authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
     if (r.ok) return r.json();
-    if (attempt === 3) throw new Error(`load: ${r.status} ${await r.text()}`);
+    if (attempt === 3) throw new Error(`${path}: ${r.status} ${await r.text()}`);
   }
 }
 
@@ -72,4 +72,5 @@ for (const lang of Object.keys(OFFSET)) {
   };
   await Promise.all(Array.from({ length: 4 }, work));
 }
-console.log('loaded');
+const { words, seconds } = await post({}, '/api/words');
+console.log(`loaded; word list of ${words} words, filled in ${seconds} s`);

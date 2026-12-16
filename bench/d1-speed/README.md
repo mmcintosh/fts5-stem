@@ -35,6 +35,13 @@ node run.mjs https://fts5-snowball-speed.<your-subdomain>.workers.dev ../miracl/
 npx wrangler delete && npx wrangler d1 delete fts5-snowball-speed     # afterwards
 ```
 
+For typo correction, with [bench/typos](../typos)' results in place, fill the word list and run `correct.mjs` before deleting the database:
+
+```sh
+curl -X POST -H "Authorization: Bearer $(cat .admin-token)" https://fts5-snowball-speed.<your-subdomain>.workers.dev/api/words
+node correct.mjs https://fts5-snowball-speed.<your-subdomain>.workers.dev ../miracl/work/data/es
+```
+
 Git ignores `.admin-token`, `.dev.vars`, `.wrangler/` and `sql/`. The results go to `results/LANG.json` (every query) and `results/LANG.txt` (the summary).
 
 ## Results
@@ -73,5 +80,16 @@ What it shows:
 | Widened to any word | 521 | 84 | 169 | 259 | 106,383 |
 
 Against any word alone with stop words left out (74 ms, 101,268 rows), that saves little, because all words rarely fills a page for a whole question. It doesn't help quality either ([bench/miracl](../miracl)).
+
+**Typo correction.** On 2026-12-16, on the same database, `correct()` ran on 300 of the questions, one at a time, with stop words left out (`results/es-correct.*`). The word list has the 285,866 words found in at least 3 passages (`minRows: 3`).
+
+| | D1 ms: median | p90 | p99 | max | Rows read: median | p99 | Queries: median |
+|---|---|---|---|---|---|---|---|
+| Question, spelled right | 2.6 | 4.3 | 31 | 62 | 36 | 269 | 1 |
+| Question, with one typo | 20 | 45 | 61 | 97 | 217 | 433 | 3 |
+| The misspelled word alone | 17 | 44 | 60 | 65 | 199 | 207 | 3 |
+
+- **The suggestions** were the same as `node:sqlite`'s for all 300 typos, and no request failed. Two of the 900 had slow round trips (29 s and 8 s), though D1 reported at most 97 ms for any of them.
+- **Filling the list is heavy at this size.** `refresh()` ran three times with searches sent one after another at the same time. Two runs took 7 s, 6 of them reading every word's positions from the index; the other failed after 11 s as overloaded ("Too many resources consumed within a 10 second window"). The searches sent meanwhile waited and then failed, as did some for up to about 6 s afterwards. Each run reads 2.6 million rows and writes 860,000, and the first made the database 16 MB larger.
 
 **Cost.** Importing the passages wrote about 1.06 million rows (12 files, about 15 minutes; one file hit a transient D1 error and was imported again). The first run read 1.37 billion rows, 1.17 billion of them in "any word" with every word: 5.5% of the 25 billion rows a Workers Paid plan includes each month, or $1.37 beyond it.

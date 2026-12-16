@@ -2,14 +2,16 @@
 // package as an application would. Also runs the package's runtime checks against real D1.
 //
 //   GET  /                  the search page
-//   GET  /api/search        ?q=…&lang=es|fr|hi|all&mode=all|any&stop=1|0&prefix=1|0
-//                           (stop words left out, default 1; the last word as a prefix, default 0)
-//   GET  /api/status        passages per language, and whether the index is current
+//   GET  /api/search        ?q=…&lang=es|fr|hi|all&mode=all|any&stop=1|0&prefix=1|0&fix=1|0
+//                           (stop words left out, default 1; the last word as a prefix, default 0;
+//                           typos corrected, default 1)
+//   GET  /api/status        passages per language, words in the word list, and whether the index is current
 //   GET  /api/examples      sample questions (from MIRACL) for the page
 //   POST /api/load          (admin) passages and sample questions, from load.mjs
+//   POST /api/words         (admin) fill the word list again from the passages, after a load
 //   POST /api/check         (admin) the runtime checks, from check.mjs
 //   POST /api/rebuild       (admin) rebuild the stems in place when /api/status says 'stems'
-import { ANALYZER_VERSION, d1Runner, defineSearchTable, findLanguage } from 'fts5-stem';
+import { ANALYZER_VERSION, d1Runner, defineSearchTable, defineWordList, findLanguage } from 'fts5-stem';
 import { spanish } from 'fts5-stem/es';
 import { french } from 'fts5-stem/fr';
 import { hindi } from 'fts5-stem/hi';
@@ -22,6 +24,7 @@ const LANGUAGES = [spanish, french, hindi];
 const STOP_WORDS = { es: spanishStopWords, fr: frenchStopWords, hi: hindiStopWords };
 STOP_WORDS.all = new Set(Object.values(STOP_WORDS).flatMap((s) => [...s]));
 const passages = defineSearchTable({ name: 'passages_fts', columns: ['title', 'body'] });
+const words = defineWordList(passages);
 const EXAMPLES_SQL = 'CREATE TABLE IF NOT EXISTS examples (lang TEXT NOT NULL, question TEXT NOT NULL)';
 const RESULTS = 10;
 const SNIPPET = 280;
@@ -38,11 +41,23 @@ async function isAdmin(request, env) {
 
 /** Creates the tables, if they don't exist. */
 async function setUp(db) {
-  await db.batch([...passages.createSql(), EXAMPLES_SQL].map((sql) => db.prepare(sql)));
+  await db.batch([...passages.createSql(), ...words.createSql(), EXAMPLES_SQL].map((sql) => db.prepare(sql)));
+}
+
+/** d1Runner(), also adding up D1's time and the rows it read, to show them. An application needs only d1Runner(). */
+function meteredRunner(db) {
+  const cost = { ms: 0, rowsRead: 0 };
+  const all = async (sql, params) => {
+    const { results, meta } = await db.prepare(sql).bind(...params).all();
+    cost.ms += meta.duration;
+    cost.rowsRead += meta.rows_read;
+    return results;
+  };
+  return { cost, runner: { ...d1Runner(db), all } };
 }
 
 async function search(url, env) {
-  const q = (url.searchParams.get('q') ?? '').slice(0, 500);
+  const typed = (url.searchParams.get('q') ?? '').slice(0, 500);
   const code = url.searchParams.get('lang') ?? 'all';
   const mode = url.searchParams.get('mode') === 'any' ? 'any' : 'all';
   const stop = url.searchParams.get('stop') !== '0';
@@ -50,8 +65,11 @@ async function search(url, env) {
   const languages = code === 'all' ? LANGUAGES : [findLanguage(code, LANGUAGES)].filter(Boolean);
   if (!languages.length) return json({ error: `unknown language "${code}"` }, 400);
   const options = { mode, prefix, ...(stop && { stopWords: STOP_WORDS[code] }) };
+  const { runner, cost } = meteredRunner(env.DB);
+  const fix = url.searchParams.get('fix') !== '0';
+  const { query: q, corrections } = fix ? await words.correct(runner, typed, languages, options) : { query: typed, corrections: [] };
   const match = passages.match(q, languages, options);
-  if (!match) return json({ q, match: null, results: [] });
+  if (!match) return json({ typed, q, corrections, match: null, results: [] });
   const marks = passages.highlighter(q, languages, options);
   const { results, meta } = await env.DB.prepare(
     `SELECT rowid AS id, title, body, lang FROM passages_fts WHERE passages_fts MATCH ? ORDER BY ${passages.rank({ weights: { title: 2 } })} LIMIT ${RESULTS}`,
@@ -59,7 +77,10 @@ async function search(url, env) {
     .bind(match)
     .all();
   return json({
+    typed,
     q,
+    corrections,
+    correcting: cost,
     match,
     ms: meta.duration,
     rowsRead: meta.rows_read,
@@ -79,14 +100,16 @@ async function search(url, env) {
 
 async function status(env) {
   await setUp(env.DB);
-  const [counts, stored] = await env.DB.batch([
+  const [counts, listed, stored] = await env.DB.batch([
     env.DB.prepare('SELECT lang, count(*) AS n FROM passages_fts GROUP BY lang'),
+    env.DB.prepare(`SELECT count(*) AS n FROM ${words.name}`),
     env.DB.prepare(passages.readFingerprint().sql).bind(...passages.readFingerprint().params),
   ]);
   const value = stored.results[0]?.value;
   return json({
     analyzer: ANALYZER_VERSION,
     passages: Object.fromEntries(counts.results.map((r) => [r.lang, r.n])),
+    words: listed.results[0].n,
     index: value === undefined ? 'empty' : passages.status(value),
   });
 }
@@ -109,6 +132,15 @@ async function load(request, env) {
   statements.push(env.DB.prepare(passages.writeFingerprint().sql).bind(...passages.writeFingerprint().params));
   await env.DB.batch(statements);
   return json({ loaded: rows.length, examples: examples.length });
+}
+
+/** Fills the word list again. It doesn't follow the passages by itself. */
+async function refreshWords(env) {
+  await setUp(env.DB);
+  const started = Date.now();
+  await words.refresh(d1Runner(env.DB));
+  const { n } = await env.DB.prepare(`SELECT count(*) AS n FROM ${words.name}`).first();
+  return json({ words: n, seconds: (Date.now() - started) / 1000 });
 }
 
 /** Recomputes every passage's stems with this analyzer, in place, as an application would after an upgrade. */
@@ -140,7 +172,7 @@ export default {
           return json((await env.DB.prepare('SELECT lang, question FROM examples ORDER BY rowid').all()).results);
         }
       }
-      const admin = { '/api/load': () => load(request, env), '/api/check': () => runChecks(env), '/api/rebuild': () => rebuild(env) };
+      const admin = { '/api/load': () => load(request, env), '/api/words': () => refreshWords(env), '/api/check': () => runChecks(env), '/api/rebuild': () => rebuild(env) };
       if (request.method === 'POST' && Object.hasOwn(admin, url.pathname)) {
         if (!(await isAdmin(request, env))) return json({ error: 'not allowed' }, 403);
         return await admin[url.pathname]();

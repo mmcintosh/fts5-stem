@@ -149,9 +149,13 @@ With both words required, 86% of the misspelled searches found nothing, and 13% 
 
 Always offer the search as typed as well. A small table lacks many correct words, and the closest word it has may be another one: with 10,000 passages, 2 to 9% of correctly spelled words from the questions got a suggestion, depending on the language, and with 100,000, 0.4 to 4.4%.
 
-For 100,000 passages the list adds 10 to 36 MB, about 7% of the table's size in English and 25% in Finnish, and took 1 to 3 seconds to fill. Correcting a query took a median 4 to 38 ms in `node:sqlite`, and a query with nothing to correct needs one quick lookup. On larger tables, `{ minRows: 3 }` keeps the list to words found in at least three rows, which made it about three times smaller and faster with no loss of accuracy.
+For 100,000 passages the list adds 10 to 36 MB, about 7% of the table's size in English and 25% in Finnish, and took 1 to 3 seconds to fill. Correcting a query took a median 4 to 38 ms in `node:sqlite`, and a query with nothing to correct needs one quick lookup.
 
-A word is corrected if no row has it, exactly or through its stems, or if fewer than 10 do and the closest word is in at least 100 times as many. It must have 4 letters or more, and the suggestion must be one edit away, or up to two from 8 letters: a letter added, left out or changed, or two neighbours swapped. At most 3 words are corrected per query (`maxCorrections`). Words in a phrase, excluded words, stop words you leave out and the word being typed are left alone. Chinese, Japanese and Thai aren't corrected.
+On D1, with a million passages ([bench/d1-speed](bench/d1-speed)), correcting a question with a typo took a median 20 ms of D1's time, 99% under 62 ms, and read about 220 rows. A question spelled right took 2.6 ms and read 36. Filling the list is the heavy part at that size: it took 7 seconds, in which D1 answered no searches, and one of three runs failed as overloaded. Run `refresh()` at a quiet time, and try again if it fails: D1 runs it as one transaction, so the old list stays. For 9,000 passages it took under a second.
+
+On larger tables, `{ minRows: 3 }` keeps the list to words found in at least three rows, which made it about three times smaller and faster with no loss of accuracy.
+
+A word is corrected if no row has it, exactly or through its stems, or if fewer than 10 do and the closest word is in at least 100 times as many. It must have 4 letters or more, and the suggestion must be one edit away, or up to two from 8 letters: a letter added, left out or changed, or two neighbours swapped. At most 3 words are corrected per query (`maxCorrections`). With `prefix: true`, the word being typed is left alone, so once the user submits the search, correct it without `prefix`. Words in a phrase, excluded words, and stop words you leave out are never corrected. Chinese, Japanese and Thai aren't corrected.
 
 ### Several languages
 

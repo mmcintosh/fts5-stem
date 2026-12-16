@@ -48,6 +48,9 @@ export interface WordList {
    * `batch`. The list doesn't follow changes to the search table by itself: run this after a bulk
    * load, and then from time to time. Until then new words aren't suggested; words that are gone
    * never are.
+   *
+   * It reads the whole index. On D1 with a million rows that took 7 seconds, during which D1
+   * answered no searches, and it can fail as overloaded: run it at a quiet time, and try again.
    */
   refresh(runner: SqlRunner): Promise<void>;
   /**
