@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.4 (2026-12-16)
 
 The analyzer and the search table are unchanged since 0.1.0-alpha.3, so an existing index stays current.
 
