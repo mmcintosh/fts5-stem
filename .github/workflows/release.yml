@@ -8,8 +8,9 @@ name: Release
 #   on npmjs.com (or `npm stage approve`), with 2FA. The trusted publisher on npmjs.com (this
 #   repository, release.yml, environment `npm`) may only stage, so GitHub access alone can't publish.
 #   No npm token is stored anywhere.
-# - A prerelease (0.1.0-alpha.2) goes to the dist-tag named after it (alpha), so a plain
-#   `npm install fts5-stem` never gets one.
+# - A prerelease (0.1.0-alpha.2) goes to the dist-tag named after it (alpha), not to
+#   latest. `npm install fts5-stem` gets whatever latest points to: a plain
+#   version moves it there, and until there is one it's moved by hand.
 # - A version already on npm (0.1.0-alpha.1, published by hand: npm sets up trusted publishing only
 #   for a package that exists) isn't staged again; the GitHub release is still made, with the SBOM.
 # - Run it by hand on main (Actions > Release > Run workflow) for a dry run: everything except

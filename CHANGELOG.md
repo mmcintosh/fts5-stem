@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+The analyzer and the table are unchanged since 0.1.0-alpha.2, so an existing index stays current.
+
 - **`pickLanguages()`** chooses the languages to index a row or search a query in, from a language detector's scores: the best one if it's clearly ahead, or else all of yours, or a fallback you give. The package has no detector; the README shows it with ELD. [bench/detect](bench/detect) measures it against knowing the language and against searching every language.
 - **Measured in six more languages** on MIRACL: at the default weights, nDCG@10 rises over exact words alone by 12.7% in German, 12.3% in Arabic, 9.2% in Finnish, 8.0% in Indonesian and 5.5% in English. Persian doesn't gain measurably. Leaving stop words out lowers scores in Arabic, as in Hindi.
 
