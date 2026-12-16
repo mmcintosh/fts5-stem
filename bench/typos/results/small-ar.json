@@ -1,4 +1,4 @@
 [
-{"passages":10000,"words":89374,"tableMB":20.4,"listMB":5.1,"refreshSeconds":0.28,"spelledRight":1500,"suggestedAnyway":92,"msMedian":1.81,"msP99":28},
-{"passages":100000,"words":376398,"tableMB":198.3,"listMB":21.7,"refreshSeconds":1.89,"spelledRight":1500,"suggestedAnyway":32,"msMedian":4.1,"msP99":116.56}
+{"passages":10000,"words":89374,"tableMB":20.4,"listMB":7.2,"refreshSeconds":0.95,"spelledRight":1500,"suggestedAnyway":92,"msMedian":1.76,"msP99":28.5},
+{"passages":100000,"words":376398,"tableMB":198.3,"listMB":31.1,"refreshSeconds":5.34,"spelledRight":1500,"suggestedAnyway":32,"msMedian":4.22,"msP99":116.93}
 ]

@@ -30,7 +30,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.2 KB, or 5.2 KB with the table helpers and 7.2 KB with typo correction too, and a typical language adds 1.6 to 3 KB. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 11.7 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 35 is 63 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.2 KB, or 5.2 KB with the table helpers and 7.5 KB with typo correction too, and a typical language adds 1.6 to 3 KB. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 11.7 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 35 is 63 KB.
 
 ## How it works
 
@@ -149,9 +149,9 @@ With both words required, 86% of the misspelled searches found nothing, and 13% 
 
 Always offer the search as typed as well. A small table lacks many correct words, and the closest word it has may be another one: with 10,000 passages, 2 to 9% of correctly spelled words from the questions got a suggestion, depending on the language, and with 100,000, 0.4 to 4.4%.
 
-For 100,000 passages the list adds 10 to 36 MB, about 7% of the table's size in English and 25% in Finnish, and took 1 to 3 seconds to fill. Correcting a query took a median 4 to 38 ms in `node:sqlite`, and a query with nothing to correct needs one quick lookup.
+For 100,000 passages the list adds 14 to 49 MB, about 9% of the table's size in English and 33% in Finnish, and took 3 to 9 seconds to fill. Correcting a query took a median 4 to 38 ms in `node:sqlite`, and a query with nothing to correct needs one quick lookup.
 
-On D1, with a million passages ([bench/d1-speed](bench/d1-speed)), correcting a question with a typo took a median 20 ms of D1's time, 99% under 62 ms, and read about 220 rows. A question spelled right took 2.6 ms and read 36. Filling the list is the heavy part at that size: it took 7 seconds, in which D1 answered no searches, and one of three runs failed as overloaded. Run `refresh()` at a quiet time, and try again if it fails: D1 runs it as one transaction, so the old list stays. For 9,000 passages it took under a second.
+On D1, with a million passages ([bench/d1-speed](bench/d1-speed)), correcting a question with a typo took a median 20 ms of D1's time, 99% under 62 ms, and read about 220 rows. A question spelled right took 2.6 ms and read 36. `refresh()` works in short steps and rests after each, so searches carry on: at that size it took 18 to 44 seconds, and none of the 690 searches sent meanwhile failed. It writes only what changed, and if it's interrupted, the list stays usable: run it again. The Workers Free plan allows 50 queries per request, enough to refresh the list of about 100,000 such passages in English or Spanish, or 50,000 in Finnish.
 
 On larger tables, `{ minRows: 3 }` keeps the list to words found in at least three rows, which made it about three times smaller and faster with no loss of accuracy.
 

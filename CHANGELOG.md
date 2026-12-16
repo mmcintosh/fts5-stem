@@ -4,7 +4,7 @@
 
 The analyzer and the search table are unchanged since 0.1.0-alpha.3, so an existing index stays current.
 
-- **Typo correction**: `defineWordList()` keeps a list of a search table's own words, in three tables of its own, and `correct()` replaces a query's misspelled words with the closest of them. No SQLite extension is needed. [bench/typos](bench/typos) measures it in eight languages: with one typo per question, nDCG@10 falls from 0.407 to 0.258, and correcting brings it back to 0.357. On D1 with a million passages, correcting a question takes a median 20 ms ([bench/d1-speed](bench/d1-speed)).
+- **Typo correction**: `defineWordList()` keeps a list of a search table's own words, in three tables of its own, and `correct()` replaces a query's misspelled words with the closest of them. No SQLite extension is needed. [bench/typos](bench/typos) measures it in eight languages: with one typo per question, nDCG@10 falls from 0.407 to 0.258, and correcting brings it back to 0.357. On D1 with a million passages, correcting a question takes a median 20 ms, and `refresh()` updates the list in steps, while searches carry on ([bench/d1-speed](bench/d1-speed)).
 
 ## 0.1.0-alpha.3 (2026-12-15)
 

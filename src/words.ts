@@ -44,13 +44,12 @@ export interface WordList {
   /** SQL to drop them. Run each in order. */
   dropSql(): string[];
   /**
-   * Fills the list again from the words in the search table, in one transaction if the runner has
-   * `batch`. The list doesn't follow changes to the search table by itself: run this after a bulk
-   * load, and then from time to time. Until then new words aren't suggested; words that are gone
-   * never are.
+   * Brings the list up to date with the words in the search table. The list doesn't follow changes
+   * to the search table by itself: run this after a bulk load, and then from time to time. Until
+   * then new words aren't suggested; words that are gone never are.
    *
-   * It reads the whole index. On D1 with a million rows that took 7 seconds, during which D1
-   * answered no searches, and it can fail as overloaded: run it at a quiet time, and try again.
+   * It reads the whole index, in steps with a rest after each, so that searches can run in between,
+   * and writes only what changed. On D1 a million rows took about 40 seconds. If it fails part way, the list stays usable: run it again.
    */
   refresh(runner: SqlRunner): Promise<void>;
   /**
@@ -74,6 +73,9 @@ export interface WordList {
   correct(runner: SqlRunner, query: TextInput, languages: Languages, options?: CorrectOptions): Promise<CorrectedQuery>;
 }
 
+/** In every runtime, but not in the JavaScript standard, so the package's build has no type for it. */
+declare const setTimeout: (callback: () => void, ms: number) => unknown;
+
 /** Candidates read per word: the words sharing the most three-letter pieces with it. */
 const CANDIDATES = 100;
 /**
@@ -84,6 +86,11 @@ const CANDIDATES = 100;
  */
 const RARE = 10;
 const COMMONER = 100;
+/**
+ * Entries of the index's vocabulary that refresh() reads at a time. On D1, which runs one query at a
+ * time, searches run between the steps. Also keeps a step's words under D1's 2 MB a value.
+ */
+const STEP = 25_000;
 /** The longest word in the list, in letters. */
 const LONGEST = 40;
 /** The parts of a word that FTS5 makes tokens of: it splits at apostrophes and joiners. */
@@ -217,7 +224,7 @@ export function defineWordList(table: SearchTable, options: WordListOptions = {}
   return {
     name,
     createSql: () => [
-      `CREATE TABLE IF NOT EXISTS ${name} (id INTEGER PRIMARY KEY, word TEXT NOT NULL, row_count INTEGER NOT NULL)`,
+      `CREATE TABLE IF NOT EXISTS ${name} (id INTEGER PRIMARY KEY, word TEXT NOT NULL UNIQUE, row_count INTEGER NOT NULL)`,
       // Contentless, with positions (FTS5's default detail): without them bm25() finds nothing to count.
       `CREATE VIRTUAL TABLE IF NOT EXISTS ${index} USING fts5(word, content = '', tokenize = 'trigram')`,
       `CREATE VIRTUAL TABLE IF NOT EXISTS ${vocab} USING fts5vocab(${table.name}, 'col')`,
@@ -225,15 +232,42 @@ export function defineWordList(table: SearchTable, options: WordListOptions = {}
     dropSql: () => [vocab, index, name].map((t) => `DROP TABLE IF EXISTS ${t}`),
     refresh: async (runner) => {
       const columns = table.columns.map((c) => `'${c}'`).join(', ');
-      const statements = [
-        // Naming the column makes this fail, not empty the table, if the name is another table's.
-        `DELETE FROM ${name} WHERE row_count > 0`,
-        `INSERT INTO ${index} (${index}) VALUES ('delete-all')`,
-        `INSERT INTO ${name} (word, row_count) SELECT term, max(doc) FROM ${vocab} WHERE col IN (${columns}) AND length(term) BETWEEN 3 AND ${LONGEST} AND term NOT GLOB '*[0-9]*' GROUP BY term HAVING max(doc) >= ${minRows}`,
-        `INSERT INTO ${index} (rowid, word) SELECT id, ' ' || word || ' ' FROM ${name}`,
-      ].map((sql) => ({ sql, params: [] }));
-      if (runner.batch) await runner.batch(statements);
-      else for (const s of statements) await runner.run(s.sql, s.params);
+      // One pass over the next STEP entries. The vocabulary lists terms in order, once per column.
+      const scan = `SELECT count(*) AS n, max(term) AS last, json_group_array(json_array(term, doc)) FILTER (WHERE col IN (${columns}) AND doc >= ${minRows} AND length(term) BETWEEN 3 AND ${LONGEST} AND term NOT GLOB '*[0-9]*') AS found FROM (SELECT term, col, doc FROM ${vocab} WHERE term >= ? ORDER BY term LIMIT ${STEP})`;
+      for (let from = '', done = false; !done; ) {
+        const started = Date.now();
+        const row = (await runner.all(scan, [from]))[0];
+        const last = String(row?.last ?? '');
+        done = Number(row?.n ?? 0) < STEP;
+        // The last term may have more columns to come: leave it for the next step.
+        const counts = new Map<string, number>();
+        for (const [word, n] of JSON.parse(String(row?.found ?? '[]')) as [string, number][]) {
+          if (done || word !== last) counts.set(word, Math.max(n, counts.get(word) ?? 0));
+        }
+        const list = JSON.stringify([...counts]);
+        // Naming row_count makes this fail, not empty the table, if the name is another table's.
+        const gone = `FROM ${name} WHERE row_count > 0 AND word >= ?${done ? '' : ' AND word < ?'} AND word NOT IN (SELECT json_extract(value, '$[0]') FROM json_each(?))`;
+        const goneParams = [from, ...(done ? [] : [last]), list];
+        const changes = [
+          { sql: `INSERT INTO ${index} (${index}, rowid, word) SELECT 'delete', id, ' ' || word || ' ' ${gone}`, params: goneParams },
+          { sql: `DELETE ${gone}`, params: goneParams },
+          {
+            sql: `INSERT INTO ${name} (word, row_count) SELECT json_extract(value, '$[0]'), json_extract(value, '$[1]') FROM json_each(?) WHERE true ON CONFLICT (word) DO UPDATE SET row_count = excluded.row_count WHERE row_count <> excluded.row_count`,
+            params: [list],
+          },
+          // The words just added: new ids come after those in the index.
+          { sql: `INSERT INTO ${index} (rowid, word) SELECT id, ' ' || word || ' ' FROM ${name} WHERE id > coalesce((SELECT rowid FROM ${index} ORDER BY rowid DESC LIMIT 1), 0)`, params: [] },
+        ];
+        if (runner.batch) await runner.batch(changes);
+        else for (const s of changes.slice(1, 3)) await runner.run(s.sql, s.params);
+        from = last;
+        // Rest as long as the step took: D1 refuses queries after too much work in ten seconds.
+        if (!done) await new Promise<void>((resolve) => setTimeout(resolve, Date.now() - started));
+      }
+      if (runner.batch) return;
+      // Without transactions the list and its index could come apart, so fill the index again.
+      await runner.run(`INSERT INTO ${index} (${index}) VALUES ('delete-all')`, []);
+      await runner.run(`INSERT INTO ${index} (rowid, word) SELECT id, ' ' || word || ' ' FROM ${name}`, []);
     },
     correct: async (runner, query, languages, { maxCorrections = 3, ...options } = {}) => {
       if (!Number.isInteger(maxCorrections) || maxCorrections < 0) {
