@@ -114,6 +114,21 @@ constructor(ctx, env) {
 }
 ```
 
+## The word list
+
+If you [correct typos](../README.md#typos), the word list needs three more tables, created after the search table. `createSql()` gives their statements, also with no parameters, so add them to the script above:
+
+```js
+import { defineSearchTable, defineWordList } from 'fts5-stem';
+
+const words = defineWordList(docs);
+const statements = [...docs.migrationSql(), ...words.createSql()];
+```
+
+Like the others, they create only what is missing. With the default names the tables are `docs_fts_words`, `docs_fts_words_fts` and `docs_fts_words_vocab`, which the `tablesFilter` above already covers. The list starts empty: fill it with `refresh()` once the rows are in, and then from time to time, for example from a scheduled handler.
+
+`dropSql()` removes them. If you drop the search table and create it again, the word list can stay: call `refresh()` after refilling the table.
+
 ## After an upgrade of this package
 
 ```ts

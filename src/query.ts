@@ -66,31 +66,34 @@ const MINUS = new Set('-−－');
 /** What FTS5 splits a word at, inside the words WORDS finds: apostrophes, joiners, soft hyphen. */
 const NOT_TOKEN = /[^\p{L}\p{N}\p{M}]/u;
 
-interface Item {
+export interface Item {
   kind: 'term' | 'or';
   words: string[];
   phrase: boolean;
   negated: boolean;
   /** Its last word ends the input, with nothing after it (not even a closing quote). */
   open: boolean;
+  /** A plain word's start and end in the input. */
+  at?: readonly [number, number];
 }
 
 const wordsIn = (text: string, offset: number, end: number) => {
-  const out: { word: string; last: boolean }[] = [];
+  const out: { word: string; last: boolean; at: readonly [number, number] }[] = [];
   for (const m of text.matchAll(WORDS)) {
     if (!HAS_TOKEN.test(m[0])) continue;
-    out.push({ word: m[0].normalize('NFC'), last: offset + m.index + m[0].length === end });
+    const at = [offset + m.index, offset + m.index + m[0].length] as const;
+    out.push({ word: m[0].normalize('NFC'), last: at[1] === end, at });
   }
   return out;
 };
 
 /** Splits the input into terms and OR markers, in order. */
-function scan(text: string, syntax: 'web' | 'words'): Item[] {
+export function scan(text: string, syntax: 'web' | 'words'): Item[] {
   const items: Item[] = [];
   const end = text.length;
   const plain = (s: string, offset: number) => {
-    for (const { word, last } of wordsIn(s, offset, end)) {
-      items.push({ kind: 'term', words: [word], phrase: false, negated: false, open: last });
+    for (const { word, last, at } of wordsIn(s, offset, end)) {
+      items.push({ kind: 'term', words: [word], phrase: false, negated: false, open: last, at });
     }
   };
   if (syntax === 'words') {

@@ -192,7 +192,7 @@ const toArray = (languages: Languages): readonly Language[] =>
 const toStored = (value: TextInput) => (typeof value === 'string' ? value.normalize('NFC') : (value ?? null));
 /** Each stop word set's words as stopWordKey gives them, worked out once per set. */
 const stopKeyCache = new WeakMap<ReadonlySet<string>, ReadonlySet<string>>();
-const stopKeys = (set: ReadonlySet<string>) => {
+export const stopKeys = (set: ReadonlySet<string>) => {
   let keys = stopKeyCache.get(set);
   if (!keys) {
     keys = new Set([...set].map(stopWordKey));
@@ -204,7 +204,7 @@ const stopKeys = (set: ReadonlySet<string>) => {
 const sqlString = (s: string) => `'${s.replaceAll("'", "''")}'`;
 
 /** An FTS5 string: double quotes doubled, NUL removed (it ends the string early in FTS5). */
-const quote = (text: string) => `"${text.replaceAll('\u0000', '').replaceAll('"', '""')}"`;
+export const quote = (text: string) => `"${text.replaceAll('\u0000', '').replaceAll('"', '""')}"`;
 
 /**
  * The groups and exclusions match() searches for: a word required twice is required once, and stop

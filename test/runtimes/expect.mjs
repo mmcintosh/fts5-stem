@@ -9,5 +9,11 @@ export const expectations = (db) => [
   ['the highlighter marks stemmed words', db.highlight, ['noches', 'किताबें']],
   ['an empty index is stale, a recorded one is current', [db.staleBefore, db.staleAfter], [true, false]],
   ['an analyzer upgrade is detected, and upgrade() rebuilds the stems', db.rebuild, ['stems', 'stems', 4, 'current']],
+  ['the word list corrects typos, in the spelling of the rows', db.corrected, [
+    'noches verano largas xxxxxx yyyyyy किताबें',
+    'sommer',
+    [],
+    ['Die Nächte im Sommer'],
+  ]],
   ['a table created by a migration is current', db.migration, { status: 'current', rows: 0 }],
 ];

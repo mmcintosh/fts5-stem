@@ -49,3 +49,11 @@ export {
 } from './runners';
 export { type ParsedQuery, type ParseOptions, parseQuery, type QueryTerm } from './query';
 export { SNOWBALL_VERSION } from './version';
+export {
+  type CorrectedQuery,
+  type Correction,
+  type CorrectOptions,
+  defineWordList,
+  type WordList,
+  type WordListOptions,
+} from './words';

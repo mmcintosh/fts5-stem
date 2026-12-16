@@ -1,0 +1,64 @@
+== question, any word: nDCG@10, and searches that found nothing
+all  2396 | spelled right 0.407 0.0% | typo 0.258 1.1% | corrected 0.357 0.2%, +0.099 (p < 0.001) | spelled right, then correct() 0.407, +0.000 (p 0.609), changed 1.2%
+ar    299 | spelled right 0.422 0.0% | typo 0.251 3.7% | corrected 0.311 0.7%, +0.060 (p < 0.001) | spelled right, then correct() 0.422, -0.001 (p 1.000), changed 0.3%
+de    300 | spelled right 0.357 0.0% | typo 0.205 0.3% | corrected 0.325 0.0%, +0.120 (p < 0.001) | spelled right, then correct() 0.356, -0.001 (p 1.000), changed 0.3%
+en    299 | spelled right 0.544 0.0% | typo 0.351 0.3% | corrected 0.511 0.0%, +0.160 (p < 0.001) | spelled right, then correct() 0.544, +0.000 (p 1.000), changed 0.0%
+es    300 | spelled right 0.468 0.0% | typo 0.313 0.7% | corrected 0.422 0.0%, +0.109 (p < 0.001) | spelled right, then correct() 0.468, +0.000 (p 1.000), changed 0.0%
+fa    300 | spelled right 0.322 0.0% | typo 0.201 0.0% | corrected 0.250 0.0%, +0.050 (p < 0.001) | spelled right, then correct() 0.320, -0.003 (p 0.392), changed 6.7%
+fi    299 | spelled right 0.481 0.0% | typo 0.340 2.0% | corrected 0.432 0.7%, +0.092 (p < 0.001) | spelled right, then correct() 0.485, +0.004 (p 0.501), changed 1.7%
+fr    299 | spelled right 0.302 0.0% | typo 0.150 0.7% | corrected 0.269 0.0%, +0.118 (p < 0.001) | spelled right, then correct() 0.305, +0.003 (p 1.000), changed 0.3%
+id    300 | spelled right 0.360 0.0% | typo 0.255 1.0% | corrected 0.336 0.0%, +0.081 (p < 0.001) | spelled right, then correct() 0.360, +0.000 (p 1.000), changed 0.3%
+== two words, any word: nDCG@10, and searches that found nothing
+all  2396 | spelled right 0.195 0.0% | typo 0.039 2.7% | corrected 0.164 0.2%, +0.124 (p < 0.001) | spelled right, then correct() 0.196, +0.001 (p 0.248), changed 0.6%
+ar    299 | spelled right 0.274 0.0% | typo 0.044 5.4% | corrected 0.151 0.7%, +0.107 (p < 0.001) | spelled right, then correct() 0.274, +0.000 (p 1.000), changed 0.3%
+de    300 | spelled right 0.199 0.0% | typo 0.033 0.7% | corrected 0.186 0.0%, +0.153 (p < 0.001) | spelled right, then correct() 0.199, +0.000 (p 1.000), changed 0.0%
+en    299 | spelled right 0.287 0.0% | typo 0.038 3.0% | corrected 0.259 0.0%, +0.221 (p < 0.001) | spelled right, then correct() 0.287, +0.000 (p 1.000), changed 0.0%
+es    300 | spelled right 0.193 0.0% | typo 0.038 2.0% | corrected 0.181 0.0%, +0.143 (p < 0.001) | spelled right, then correct() 0.193, +0.000 (p 1.000), changed 0.0%
+fa    300 | spelled right 0.105 0.0% | typo 0.021 2.7% | corrected 0.081 0.0%, +0.060 (p < 0.001) | spelled right, then correct() 0.106, +0.001 (p 1.000), changed 3.0%
+fi    299 | spelled right 0.260 0.0% | typo 0.091 2.7% | corrected 0.232 0.7%, +0.140 (p < 0.001) | spelled right, then correct() 0.262, +0.001 (p 1.000), changed 1.0%
+fr    299 | spelled right 0.148 0.3% | typo 0.030 4.3% | corrected 0.130 0.0%, +0.099 (p < 0.001) | spelled right, then correct() 0.152, +0.003 (p 1.000), changed 0.3%
+id    300 | spelled right 0.096 0.0% | typo 0.020 1.0% | corrected 0.091 0.0%, +0.071 (p < 0.001) | spelled right, then correct() 0.096, +0.000 (p 1.000), changed 0.0%
+== two words, all words: nDCG@10, and searches that found nothing
+all  2396 | spelled right 0.184 5.4% | typo 0.009 86.3% | corrected 0.150 12.8%, +0.141 (p < 0.001) | spelled right, then correct() 0.185, +0.001 (p 0.498), changed 0.6%
+ar    299 | spelled right 0.269 1.7% | typo 0.012 66.2% | corrected 0.131 14.7%, +0.119 (p < 0.001) | spelled right, then correct() 0.269, +0.000 (p 1.000), changed 0.3%
+de    300 | spelled right 0.186 8.0% | typo 0.004 95.7% | corrected 0.174 10.7%, +0.170 (p < 0.001) | spelled right, then correct() 0.186, +0.000 (p 1.000), changed 0.0%
+en    299 | spelled right 0.289 2.0% | typo 0.004 94.6% | corrected 0.259 8.0%, +0.255 (p < 0.001) | spelled right, then correct() 0.289, +0.000 (p 1.000), changed 0.0%
+es    300 | spelled right 0.181 1.3% | typo 0.008 90.7% | corrected 0.163 5.7%, +0.156 (p < 0.001) | spelled right, then correct() 0.181, +0.000 (p 1.000), changed 0.0%
+fa    300 | spelled right 0.096 10.7% | typo 0.005 80.7% | corrected 0.076 23.3%, +0.072 (p < 0.001) | spelled right, then correct() 0.099, +0.003 (p 1.000), changed 3.0%
+fi    299 | spelled right 0.229 11.4% | typo 0.029 86.0% | corrected 0.194 19.4%, +0.165 (p < 0.001) | spelled right, then correct() 0.229, +0.000 (p 1.000), changed 1.0%
+fr    299 | spelled right 0.140 4.0% | typo 0.012 86.0% | corrected 0.122 8.0%, +0.110 (p < 0.001) | spelled right, then correct() 0.144, +0.003 (p 1.000), changed 0.3%
+id    300 | spelled right 0.085 4.3% | typo 0.000 90.3% | corrected 0.082 12.7%, +0.082 (p < 0.001) | spelled right, then correct() 0.085, +0.000 (p 1.000), changed 0.0%
+== the misspelled word: suggestion right, other, none; ms for correct()
+all  4792 | 67.6% 7.3% 25.1% | median 15.26 p99 288.22
+ar    598 | 39.3% 10.9% 49.8% | median 4.86 p99 192.35
+de    600 | 82.3% 4.8% 12.8% | median 43.15 p99 237.24
+en    598 | 81.6% 6.7% 11.7% | median 10.9 p99 42.62
+es    600 | 74.3% 6.8% 18.8% | median 20.28 p99 66.75
+fa    600 | 47.7% 13.0% 39.3% | median 5.67 p99 37.36
+fi    598 | 65.7% 6.2% 28.1% | median 83.26 p99 551
+fr    598 | 74.7% 6.2% 19.1% | median 15.99 p99 59.61
+id    600 | 74.8% 4.2% 21.0% | median 16.89 p99 71.76
+== real misspellings (Wikipedia) whose right word is in the list
+en  10000 passages, 1714 pairs | right 76.1% other 8.6% none 15.2% | ms median 4.55 p99 10.98
+en 100000 passages, 1971 pairs | right 73.7% other 8.6% none 17.7% | ms median 14.14 p99 34.4
+en    all passages, 2004 pairs | right 68.5% other 9.1% none 22.4% | ms median 17.21 p99 43.55
+es  10000 passages, 2066 pairs | right 80.1% other 8.4% none 11.5% | ms median 7.8 p99 18.43
+es 100000 passages, 1792 pairs | right 70.5% other 9.7% none 19.8% | ms median 21.69 p99 49.4
+es    all passages, 1913 pairs | right 61.7% other 9.3% none 29.0% | ms median 28.2 p99 64.3
+== small tables: the list, and correctly spelled question words that get a suggestion
+ar  10000 passages | 89374 words, 5.1 MB beside a table of 20.4 MB, refresh 0.28 s | suggested 6.1% of 1500 | ms median 1.81 p99 28
+ar 100000 passages | 376398 words, 21.7 MB beside a table of 198.3 MB, refresh 1.89 s | suggested 2.1% of 1500 | ms median 4.1 p99 116.56
+de  10000 passages | 88044 words, 5.8 MB beside a table of 18.4 MB, refresh 0.39 s | suggested 3.5% of 749 | ms median 6.96 p99 42.04
+de 100000 passages | 419582 words, 28.3 MB beside a table of 176.2 MB, refresh 2.43 s | suggested 1.7% of 749 | ms median 29.68 p99 196.36
+en  10000 passages | 53675 words, 3 MB beside a table of 18 MB, refresh 0.19 s | suggested 4.7% of 1500 | ms median 2.26 p99 8.54
+en 100000 passages | 215008 words, 11.9 MB beside a table of 175.1 MB, refresh 1.32 s | suggested 1.1% of 1500 | ms median 8.42 p99 30.73
+es  10000 passages | 61230 words, 3.5 MB beside a table of 17.6 MB, refresh 0.24 s | suggested 2.6% of 1500 | ms median 4.51 p99 15.24
+es 100000 passages | 240017 words, 13.7 MB beside a table of 174.3 MB, refresh 1.4 s | suggested 0.6% of 1500 | ms median 14.28 p99 53.89
+fa  10000 passages | 42938 words, 2.4 MB beside a table of 17.9 MB, refresh 0.17 s | suggested 8.8% of 1450 | ms median 1.58 p99 5.35
+fa 100000 passages | 179211 words, 10.1 MB beside a table of 171.7 MB, refresh 1.04 s | suggested 4.4% of 1450 | ms median 3.8 p99 17.79
+fi  10000 passages | 107917 words, 7.1 MB beside a table of 15 MB, refresh 0.42 s | suggested 8.3% of 1500 | ms median 8.84 p99 44.87
+fi 100000 passages | 527683 words, 36.3 MB beside a table of 144.9 MB, refresh 2.83 s | suggested 2.4% of 1500 | ms median 37.79 p99 236.36
+fr  10000 passages | 53798 words, 3 MB beside a table of 15.3 MB, refresh 0.22 s | suggested 2.2% of 717 | ms median 3.87 p99 14.04
+fr 100000 passages | 215404 words, 12.1 MB beside a table of 149.8 MB, refresh 1.29 s | suggested 0.4% of 717 | ms median 12.23 p99 48.59
+id  10000 passages | 48416 words, 2.7 MB beside a table of 14.4 MB, refresh 0.19 s | suggested 8.1% of 1500 | ms median 3.01 p99 13.42
+id 100000 passages | 199149 words, 11.2 MB beside a table of 139.5 MB, refresh 1.15 s | suggested 2.5% of 1500 | ms median 10.03 p99 44.72

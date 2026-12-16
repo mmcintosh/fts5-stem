@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+The analyzer and the search table are unchanged since 0.1.0-alpha.3, so an existing index stays current.
+
+- **Typo correction**: `defineWordList()` keeps a list of a search table's own words, in three tables of its own, and `correct()` replaces a query's misspelled words with the closest of them. No SQLite extension is needed. [bench/typos](bench/typos) measures it in eight languages: with one typo per question, nDCG@10 falls from 0.407 to 0.258, and correcting brings it back to 0.357.
+
 ## 0.1.0-alpha.3 (2026-12-15)
 
 The analyzer and the table are unchanged since 0.1.0-alpha.2, so an existing index stays current.
