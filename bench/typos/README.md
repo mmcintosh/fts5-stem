@@ -24,7 +24,7 @@ Queries run with the language's stop words left out, the title weighted 5 and th
 - **Every language gains** (p < 0.001 in each). On questions, correcting wins back 70 to 83% of what the typo cost in English, French, German, Indonesian and Spanish, 65% in Finnish, 41% in Persian and 35% in Arabic.
 - **The misspelled word** was put right in 68% of the queries, changed to another word in 7% and left alone in 25%. It's left alone when the table has the typo too often, when the typo is another real word, or when its stem is one the table has.
 - **Correctly spelled queries**: `correct()` changed 1.2% of the questions, with no measurable effect on their scores (p 0.61). Persian's change most often, at 6.7%.
-- **Time**: a median 15 ms per query in `node:sqlite`, from 5 ms in Arabic to 83 ms in Finnish. Long words take longest.
+- **Time**: a median 15 ms per query in `node:sqlite`, from 5 ms in Arabic to 83 ms in Finnish. Long words take longest. [bench/d1-speed](../d1-speed) has the times on Cloudflare D1.
 
 **Real misspellings**, from the same Wikipedia lists, whose right word the table has:
 

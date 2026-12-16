@@ -5,6 +5,7 @@ A Worker that searches Wikipedia passages in Spanish, French and Hindi, stored i
 - `defineSearchTable` for the table, inserts, `match` and `rank`;
 - `highlighter()` to mark the words that matched, in the title and a snippet of the body;
 - the stop word lists, for faster questions;
+- `defineWordList()` to correct typos, with a link to search as typed;
 - a fingerprint, so the page can say whether the index is current.
 
 It also runs the package's runtime checks against real D1, which the Miniflare test in CI can't do.
@@ -13,16 +14,16 @@ It also runs the package's runtime checks against real D1, which the Miniflare t
 
 | File | What it does |
 |---|---|
-| `src/worker.js` | The search page, the search API, and two admin endpoints: loading passages and running the checks |
+| `src/worker.js` | The search page, the search API, and the admin endpoints: loading passages, filling the word list, running the checks and rebuilding the stems |
 | `src/page.js` | The search page. Results go into the page as text, never as HTML |
 | `load.mjs` | Loads passages and sample questions from MIRACL data |
 | `check.mjs` | Runs the checks on the deployed Worker and compares its analyzer output with Node's |
 | `wrangler.jsonc` | The Worker and its D1 database |
 
 **API:**
-- `GET /api/search?q=…&lang=es|fr|hi|all&mode=all|any&stop=1|0&prefix=1|0`: the top 10 passages, with the language's stop words left out unless `stop=0`, and the last word read as a prefix with `prefix=1` (the page sends it while you type). It returns highlighted pieces, the MATCH expression used, and D1's time and rows read. The query reads phrases, exclusions and OR (see the package README).
-- `GET /api/status`: passages per language, and whether the index is current.
-- `POST /api/load`, `POST /api/check` and `POST /api/rebuild`: admin only. They need `Authorization: Bearer <ADMIN_TOKEN>`, and are off when no token is set. `/api/rebuild` recomputes every passage's stems in place with `rebuildStems()`, for when `/api/status` reports `stems` after an analyzer upgrade.
+- `GET /api/search?q=…&lang=es|fr|hi|all&mode=all|any&stop=1|0&prefix=1|0&fix=1|0`: the top 10 passages, with the language's stop words left out unless `stop=0`, and the last word read as a prefix with `prefix=1` (the page sends it while you type). Typos are corrected unless `fix=0`: `typed` is the query as sent, `q` the one searched for, and `correcting` what the correction cost. It returns highlighted pieces, the MATCH expression used, and D1's time and rows read. The query reads phrases, exclusions and OR (see the package README).
+- `GET /api/status`: passages per language, words in the word list, and whether the index is current.
+- `POST /api/load`, `POST /api/words`, `POST /api/check` and `POST /api/rebuild`: admin only. `/api/words` fills the word list again, which `load.mjs` does after loading. They need `Authorization: Bearer <ADMIN_TOKEN>`, and are off when no token is set. `/api/rebuild` recomputes every passage's stems in place with `rebuildStems()`, for when `/api/status` reports `stems` after an analyzer upgrade.
 
 ## Running it
 
@@ -58,6 +59,10 @@ curl -X POST -H "Authorization: Bearer $(cat .admin-token)" URL/api/rebuild   # 
 ```
 
 `.admin-token`, `.dev.vars` and `.wrangler/` are ignored by git.
+
+## Typos
+
+On 2026-12-16, with 9,000 passages, filling the word list (79,966 words) took 0.7 seconds and added 4.8 MB to the database's 33.3 MB. Correcting one word took 3 to 24 ms of D1's time and read about 200 rows. [bench/d1-speed](../../bench/d1-speed) has the figures for a million passages.
 
 ## The data
 
