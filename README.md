@@ -34,7 +34,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 
 ## How it works
 
-Each FTS5 table gets a stem column next to each text column. `defineSearchTable` describes the table and gives you the SQL. It runs SQL only through a runner you pass to `upgrade()` or `rebuildStems()`, so it works with D1, Durable Object storage, `node:sqlite`, Bun and any other SQLite client. For migrations and upgrades, see [docs/migrations.md](docs/migrations.md).
+Each FTS5 table gets a stem column next to each text column. `defineSearchTable` describes the table and gives you the SQL. It runs SQL only through a runner you pass it, to rebuild stems or [correct typos](#typos), so it works with D1, Durable Object storage, `node:sqlite`, Bun and any other SQLite client. For migrations and upgrades, see [docs/migrations.md](docs/migrations.md).
 
 ```ts
 import { d1Runner, defineSearchTable } from 'fts5-stem';
@@ -149,13 +149,15 @@ With both words required, 86% of the misspelled searches found nothing, and 13% 
 
 Always offer the search as typed as well. A small table lacks many correct words, and the closest word it has may be another one: with 10,000 passages, 2 to 9% of correctly spelled words from the questions got a suggestion, depending on the language, and with 100,000, 0.4 to 4.4%.
 
-For 100,000 passages the list adds 14 to 49 MB, about 9% of the table's size in English and 33% in Finnish, and took 3 to 9 seconds to fill. Correcting a query took a median 4 to 38 ms in `node:sqlite`, and a query with nothing to correct needs one quick lookup.
+For 100,000 passages the list adds 14 to 49 MB, about 9% of the table's size in English and 33% in Finnish, and took 3 to 9 seconds to fill. Correcting a query took a median 4 to 29 ms in `node:sqlite`, and a query with nothing to correct needs one quick lookup.
 
-On D1, with a million passages ([bench/d1-speed](bench/d1-speed)), correcting a question with a typo took a median 20 ms of D1's time, 99% under 62 ms, and read about 220 rows. A question spelled right took 2.6 ms and read 36. `refresh()` works in short steps and rests after each, so searches carry on: at that size it took 18 to 44 seconds, and none of the 690 searches sent meanwhile failed. It writes only what changed, and if it's interrupted, the list stays usable: run it again. The Workers Free plan allows 50 queries per request, enough to refresh the list of about 100,000 such passages in English or Spanish, or 50,000 in Finnish.
+On D1, with a million passages ([bench/d1-speed](bench/d1-speed)), correcting a question with a typo took a median 20 ms of D1's time, 99% under 62 ms, and read about 220 rows. A question spelled right took 2.6 ms and read 36. `refresh()` works in short steps and rests after each, so searches carry on: at that size it took 18 to 44 seconds, and none of the 690 searches sent meanwhile failed. It writes only what changed, and if it's interrupted, the list stays usable: run it again. The Workers Free plan allows 50 queries per request, enough to refresh the list of about 100,000 such passages in English or Spanish, or 40,000 in Finnish.
 
 On larger tables, `{ minRows: 3 }` keeps the list to words found in at least three rows, which made it about three times smaller and faster with no loss of accuracy.
 
 A word is corrected if no row has it, exactly or through its stems, or if fewer than 10 do and the closest word is in at least 100 times as many. It must have 4 letters or more, and the suggestion must be one edit away, or up to two from 8 letters: a letter added, left out or changed, or two neighbours swapped. At most 3 words are corrected per query (`maxCorrections`). With `prefix: true`, the word being typed is left alone, so once the user submits the search, correct it without `prefix`. Words in a phrase, excluded words, and stop words you leave out are never corrected. Chinese, Japanese and Thai aren't corrected.
+
+Word lists need SQLite 3.38 or later, for FTS5's trigram tokenizer and the JSON functions. D1 and Durable Objects have both.
 
 ### Several languages
 
@@ -263,9 +265,9 @@ Still to come:
 
 Anywhere JavaScript runs in front of SQLite with FTS5.
 
-In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and 26, `better-sqlite3`, `bun:sqlite` on Bun, `node:sqlite` on Deno, D1 and Durable Object SQLite in workerd through Miniflare, and a browser (Chrome, with SQLite's official WebAssembly build). Each runs the same checks: every language's output against Node's, and the table helpers, from a table created by a migration to upgrading its stems and highlighting.
+In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and 26, `better-sqlite3`, `bun:sqlite` on Bun, `node:sqlite` on Deno, D1 and Durable Object SQLite in workerd through Miniflare, and a browser (Chrome, with SQLite's official WebAssembly build). Each runs the same checks: every language's output against Node's, and the table helpers, from a table created by a migration to upgrading its stems, highlighting and correcting typos.
 
-On Cloudflare, the same checks run against a real D1 database, through the stage Worker in [examples/d1-demo](examples/d1-demo), which is also a working example of search on D1.
+On Cloudflare, the same checks run against a real D1 database, through the stage Worker in [examples/d1-demo](examples/d1-demo), which is also a working example of search on D1, with search as you type and "Showing results for …".
 
 The analyzer itself works with any database, so MySQL (whose FULLTEXT has no stemming), PostgreSQL, MongoDB and in-memory engines such as Orama and MiniSearch are planned too ([#9](https://github.com/mmcintosh/fts5-stem/issues/9)).
 
