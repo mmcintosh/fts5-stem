@@ -105,6 +105,6 @@ It reads the index's vocabulary 25,000 entries at a time, 83 steps here, and res
 - **In steps without rests**, searches got through, but all four runs failed as overloaded.
 - **Resting half as long, or twice as long**, also worked, with no failures in three runs.
 
-Each step is two queries from the Worker, as D1 counts a batch as one: 166 here, of the 1,000 that the Workers Paid plan allows per request. The Free plan allows 50, enough for about 600,000 entries (an entry is a word or stem in one column): about 100,000 passages like these in Spanish or English, or 50,000 in Finnish.
+Each step is two queries from the Worker, as D1 counts a batch as one: 166 here, of the 1,000 that the Workers Paid plan allows per request. The Free plan allows 50, enough for about 600,000 entries (an entry is a word or stem in one column): about 100,000 passages like these in Spanish or English, or 40,000 in Finnish.
 
 **Cost.** Importing the passages wrote about 1.06 million rows (12 files, about 15 minutes; one file hit a transient D1 error and was imported again). The first run read 1.37 billion rows, 1.17 billion of them in "any word" with every word: 5.5% of the 25 billion rows a Workers Paid plan includes each month, or $1.37 beyond it.

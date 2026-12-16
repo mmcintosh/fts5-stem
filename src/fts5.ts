@@ -62,8 +62,8 @@ export interface MatchOptions extends ParseOptions {
 export type IndexStatus = 'current' | 'stems' | 'table';
 
 /**
- * Runs SQL for {@link SearchTable.rebuildStems} and {@link SearchTable.upgrade}, over whichever
- * SQLite client you use. `d1Runner`, `durableObjectRunner` and `sqliteRunner` make one for D1,
+ * Runs SQL for {@link SearchTable.rebuildStems}, {@link SearchTable.upgrade} and a word list, over
+ * whichever SQLite client you use. `d1Runner`, `durableObjectRunner` and `sqliteRunner` make one for D1,
  * Durable Objects and `node:sqlite`, `better-sqlite3` or `bun:sqlite`; for another client:
  *
  * ```ts
