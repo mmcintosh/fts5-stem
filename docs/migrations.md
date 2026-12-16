@@ -125,7 +125,7 @@ const words = defineWordList(docs);
 const statements = [...docs.migrationSql(), ...words.createSql()];
 ```
 
-Like the others, they create only what is missing. With the default names the tables are `docs_fts_words`, `docs_fts_words_fts` and `docs_fts_words_vocab`, which the `tablesFilter` above already covers. The list starts empty: fill it with `refresh()` once the rows are in, and then from time to time, for example from a scheduled handler. On a very large table, do that at a quiet time: [D1 answers no searches while it runs](../README.md#typos).
+Like the others, they create only what is missing. With the default names the tables are `docs_fts_words`, `docs_fts_words_fts` and `docs_fts_words_vocab`, which the `tablesFilter` above already covers. The list starts empty: fill it with `refresh()` once the rows are in, and then from time to time, for example from a scheduled handler. Searches can run while it works.
 
 `dropSql()` removes them. If you drop the search table and create it again, the word list can stay: call `refresh()` after refilling the table.
 

@@ -40,6 +40,7 @@ For typo correction, with [bench/typos](../typos)' results in place, fill the wo
 ```sh
 curl -X POST -H "Authorization: Bearer $(cat .admin-token)" https://fts5-snowball-speed.<your-subdomain>.workers.dev/api/words
 node correct.mjs https://fts5-snowball-speed.<your-subdomain>.workers.dev ../miracl/work/data/es
+node refresh.mjs https://fts5-snowball-speed.<your-subdomain>.workers.dev
 ```
 
 Git ignores `.admin-token`, `.dev.vars`, `.wrangler/` and `sql/`. The results go to `results/LANG.json` (every query) and `results/LANG.txt` (the summary).
@@ -90,6 +91,20 @@ Against any word alone with stop words left out (74 ms, 101,268 rows), that save
 | The misspelled word alone | 17 | 44 | 60 | 65 | 199 | 207 | 3 |
 
 - **The suggestions** were the same as `node:sqlite`'s for all 300 typos, and no request failed. Two of the 900 had slow round trips (29 s and 8 s), though D1 reported at most 97 ms for any of them.
-- **Filling the list is heavy at this size.** `refresh()` ran three times with searches sent one after another at the same time. Two runs took 7 s, 6 of them reading every word's positions from the index; the other failed after 11 s as overloaded ("Too many resources consumed within a 10 second window"). The searches sent meanwhile waited and then failed, as did some for up to about 6 s afterwards. Each run reads 2.6 million rows and writes 860,000, and the first made the database 16 MB larger.
+
+**Refreshing the word list.** `refresh.mjs` runs `refresh()` while it sends searches one after another, and for 10 seconds more (`results/es-refresh.txt`, 2026-12-16):
+
+| | Time | D1 ms per query: median | max | Rows read | Rows written | Searches: failed | round trip: median | p99 |
+|---|---|---|---|---|---|---|---|---|
+| No refresh running | | | | | | 0 of 59 | 118 ms | 391 ms |
+| From nothing | 28 s | 22 | 327 | 2.9 million | 857,598 | 0 of 202 | 124 ms | 367 ms |
+| Nothing changed, three runs | 18 to 44 s | 22 to 27 | 222 to 319 | 4.3 million | 0 | 0 of 488 | 110 to 213 ms | 458 to 622 ms |
+
+It reads the index's vocabulary 25,000 entries at a time, 83 steps here, and rests after each step for as long as the step took. Both matter:
+- **In one transaction**, as `refresh()` first worked, it took 7 s. D1 runs one query at a time, so searches waited and then failed, and one of three runs failed as overloaded ("Too many resources consumed within a 10 second window").
+- **In steps without rests**, searches got through, but all four runs failed as overloaded.
+- **Resting half as long, or twice as long**, also worked, with no failures in three runs.
+
+Each step is two queries from the Worker, as D1 counts a batch as one: 166 here, of the 1,000 that the Workers Paid plan allows per request. The Free plan allows 50, enough for about 600,000 entries (an entry is a word or stem in one column): about 100,000 passages like these in Spanish or English, or 50,000 in Finnish.
 
 **Cost.** Importing the passages wrote about 1.06 million rows (12 files, about 15 minutes; one file hit a transient D1 error and was imported again). The first run read 1.37 billion rows, 1.17 billion of them in "any word" with every word: 5.5% of the 25 billion rows a Workers Paid plan includes each month, or $1.37 beyond it.

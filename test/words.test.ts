@@ -250,6 +250,112 @@ describe('the list', () => {
     for (const sql of list.dropSql()) db2.exec(sql);
     expect(db2.prepare("SELECT name FROM sqlite_master WHERE name LIKE 'w2%'").all()).toEqual([]);
   });
+  describe('in steps, on a table with more words than one step reads', { timeout: 60_000 }, () => {
+    // Made-up words, in two scripts so that they sort far apart: 40 to a row.
+    const word = (n: number) => [...Array(5)].map((_, i) => String.fromCodePoint((n % 3 ? 97 : 0x3b1) + (Math.floor(n / 16 ** i) % 16))).join('');
+    const text = (row: number) => Array.from({ length: 40 }, (_, i) => word(row * 37 + i * (1 + (row % 5)) * 211)).join(' ');
+    const big = () => {
+      const d = new DatabaseSync(':memory:');
+      for (const sql of [...docs.createSql(), ...words.createSql()]) d.exec(sql);
+      const insert = d.prepare(docs.insertSql());
+      d.exec('BEGIN');
+      for (let i = 1; i <= 1200; i++) insert.run(...docs.insertParams(i, i % 2 ? spanish : english, [text(i).slice(0, 23), text(i)]));
+      d.exec('COMMIT');
+      return d;
+    };
+    /** Rows 100 to 600 change, so some words go, some are new and some become rarer. */
+    const change = (d: DatabaseSync) => {
+      d.exec('DELETE FROM docs_fts WHERE rowid BETWEEN 100 AND 600');
+      const insert = d.prepare(docs.insertSql());
+      for (let i = 5000; i < 5300; i++) insert.run(...docs.insertParams(i, spanish, ['', text(i * 31)]));
+    };
+    const listOf = (d: DatabaseSync) => d.prepare('SELECT word, row_count AS n FROM docs_fts_words ORDER BY word').all().map((r) => `${r.word} ${r.n}`);
+    /** The list made in one statement, to compare. */
+    const expected = (d: DatabaseSync) =>
+      d.prepare("SELECT term, max(doc) AS n FROM docs_fts_words_vocab WHERE col IN ('title', 'body') AND length(term) >= 3 GROUP BY term ORDER BY term").all().map((r) => `${r.term} ${r.n}`);
+    /** Each word is in the trigram index once, and no other is. */
+    const checkIndex = (d: DatabaseSync) => {
+      const ids = (sql: string) => d.prepare(sql).all().map((r) => r.id).join();
+      expect(ids('SELECT rowid AS id FROM docs_fts_words_fts ORDER BY rowid')).toBe(ids('SELECT id FROM docs_fts_words ORDER BY id'));
+      const first = (w: string) => `"${[...` ${w}`].slice(0, 3).join('')}"`;
+      for (const w of d.prepare('SELECT id, word FROM docs_fts_words WHERE id % 2003 = 0').all()) {
+        const found = d.prepare('SELECT rowid AS id FROM docs_fts_words_fts WHERE docs_fts_words_fts MATCH ?').all(first(String(w.word))).map((r) => r.id);
+        const want = d.prepare("SELECT id FROM docs_fts_words WHERE word LIKE substr(?, 1, 2) || '%' ORDER BY id").all(String(w.word)).map((r) => r.id);
+        expect(found).toEqual(want);
+      }
+      d.exec("INSERT INTO docs_fts_words_fts (docs_fts_words_fts) VALUES ('integrity-check')");
+    };
+    const changes = (d: DatabaseSync) => Number(d.prepare('SELECT total_changes() AS n').get()?.n);
+
+    it('makes the same list as one statement would, and again after changes', async () => {
+      const d = big();
+      const run = sqliteRunner(d);
+      let reads = 0;
+      const counted = { ...run, all: (...args: Parameters<typeof run.all>) => {
+        reads++;
+        return run.all(...args);
+      } };
+      await words.refresh(counted);
+      expect(reads).toBeGreaterThan(2);
+      expect(listOf(d)).toEqual(expected(d));
+      checkIndex(d);
+      change(d);
+      await words.refresh(run);
+      expect(listOf(d)).toEqual(expected(d));
+      checkIndex(d);
+    });
+    it('writes nothing when nothing changed', async () => {
+      const d = big();
+      await words.refresh(sqliteRunner(d));
+      const before = changes(d);
+      await words.refresh(sqliteRunner(d));
+      expect(changes(d)).toBe(before);
+    });
+    it('can fail part way, and be run again', async () => {
+      const d = big();
+      const run = sqliteRunner(d);
+      await words.refresh(run);
+      change(d);
+      let batches = 0;
+      const failing = {
+        ...run,
+        batch: (list: Parameters<NonNullable<typeof run.batch>>[0]) => {
+          if (++batches === 2) throw new Error('overloaded');
+          return run.batch?.(list);
+        },
+      };
+      await expect(words.refresh(failing)).rejects.toThrow('overloaded');
+      checkIndex(d);
+      await words.refresh(run);
+      expect(listOf(d)).toEqual(expected(d));
+      checkIndex(d);
+    });
+    it('works without transactions, after failing at any statement', async () => {
+      const d = big();
+      const { all, run } = sqliteRunner(d);
+      await words.refresh({ all, run });
+      for (const stop of [1, 2, 3, 5, 6]) {
+        d.exec(`DELETE FROM docs_fts WHERE rowid BETWEEN ${stop * 150} AND ${stop * 150 + 100}`);
+        let n = 0;
+        const failing = { all, run: (...args: Parameters<typeof run>) => {
+          if (++n === stop) throw new Error('lost');
+          return run(...args);
+        } };
+        await expect(words.refresh(failing)).rejects.toThrow('lost');
+      }
+      await words.refresh({ all, run });
+      expect(listOf(d)).toEqual(expected(d));
+      checkIndex(d);
+    });
+    it('empties the list when the table is emptied', async () => {
+      const d = big();
+      await words.refresh(sqliteRunner(d));
+      d.exec('DELETE FROM docs_fts');
+      await words.refresh(sqliteRunner(d));
+      expect(listOf(d)).toEqual([]);
+      checkIndex(d);
+    });
+  });
   it("never empties a table that isn't its own", async () => {
     const d = new DatabaseSync(':memory:');
     const list = defineWordList(docs, { name: 'terms' });
@@ -257,6 +363,7 @@ describe('the list', () => {
     for (const sql of [...docs.createSql(), ...list.createSql()]) d.exec(sql);
     const { all, run } = sqliteRunner(d);
     await expect(list.refresh({ all, run })).rejects.toThrow(/row_count/);
+    await expect(list.refresh(sqliteRunner(d))).rejects.toThrow(/row_count/);
     expect(d.prepare('SELECT word FROM terms').all()).toHaveLength(1);
   });
   it('checks its options', () => {

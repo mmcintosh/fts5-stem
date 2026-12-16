@@ -40,22 +40,24 @@ The larger the table, the more typos it has of its own.
 
 | | Passages | Words | List, beside the table | Filled in | Suggested | Median time |
 |---|---|---|---|---|---|---|
-| Arabic | 10,000 | 89,374 | 5.1 MB, 20.4 MB | 0.3 s | 6.1% | 2 ms |
-| Arabic | 100,000 | 376,398 | 21.7 MB, 198.3 MB | 1.9 s | 2.1% | 4 ms |
-| English | 10,000 | 53,675 | 3 MB, 18 MB | 0.2 s | 4.7% | 2 ms |
-| English | 100,000 | 215,008 | 11.9 MB, 175.1 MB | 1.3 s | 1.1% | 8 ms |
-| Finnish | 10,000 | 107,917 | 7.1 MB, 15 MB | 0.4 s | 8.3% | 9 ms |
-| Finnish | 100,000 | 527,683 | 36.3 MB, 144.9 MB | 2.8 s | 2.4% | 38 ms |
-| French | 10,000 | 53,798 | 3 MB, 15.3 MB | 0.2 s | 2.2% | 4 ms |
-| French | 100,000 | 215,404 | 12.1 MB, 149.8 MB | 1.3 s | 0.4% | 12 ms |
-| German | 10,000 | 88,044 | 5.8 MB, 18.4 MB | 0.4 s | 3.5% | 7 ms |
-| German | 100,000 | 419,582 | 28.3 MB, 176.2 MB | 2.4 s | 1.7% | 30 ms |
-| Indonesian | 10,000 | 48,416 | 2.7 MB, 14.4 MB | 0.2 s | 8.1% | 3 ms |
-| Indonesian | 100,000 | 199,149 | 11.2 MB, 139.5 MB | 1.1 s | 2.5% | 10 ms |
-| Persian | 10,000 | 42,938 | 2.4 MB, 17.9 MB | 0.2 s | 8.8% | 2 ms |
-| Persian | 100,000 | 179,211 | 10.1 MB, 171.7 MB | 1.0 s | 4.4% | 4 ms |
-| Spanish | 10,000 | 61,230 | 3.5 MB, 17.6 MB | 0.2 s | 2.6% | 5 ms |
-| Spanish | 100,000 | 240,017 | 13.7 MB, 174.3 MB | 1.4 s | 0.6% | 14 ms |
+| Arabic | 10,000 | 89,374 | 7.2 MB, 20.4 MB | 0.9 s | 6.1% | 2 ms |
+| Arabic | 100,000 | 376,398 | 31.1 MB, 198.3 MB | 5.3 s | 2.1% | 4 ms |
+| English | 10,000 | 53,675 | 3.9 MB, 18 MB | 0.7 s | 4.7% | 3 ms |
+| English | 100,000 | 215,008 | 16.1 MB, 175.1 MB | 4.5 s | 1.1% | 10 ms |
+| Finnish | 10,000 | 107,917 | 9.5 MB, 15 MB | 1.5 s | 8.3% | 7 ms |
+| Finnish | 100,000 | 527,683 | 48.5 MB, 144.9 MB | 9.1 s | 2.4% | 29 ms |
+| French | 10,000 | 53,798 | 4 MB, 15.3 MB | 0.6 s | 2.2% | 4 ms |
+| French | 100,000 | 215,404 | 16.3 MB, 149.8 MB | 4.3 s | 0.4% | 13 ms |
+| German | 10,000 | 88,044 | 7.7 MB, 18.4 MB | 1.0 s | 3.5% | 6 ms |
+| German | 100,000 | 419,582 | 37.7 MB, 176.2 MB | 6.5 s | 1.7% | 28 ms |
+| Indonesian | 10,000 | 48,416 | 3.6 MB, 14.4 MB | 0.6 s | 8.1% | 4 ms |
+| Indonesian | 100,000 | 199,149 | 15 MB, 139.5 MB | 3.6 s | 2.5% | 10 ms |
+| Persian | 10,000 | 42,938 | 3.3 MB, 17.9 MB | 0.5 s | 8.8% | 1 ms |
+| Persian | 100,000 | 179,211 | 14.3 MB, 171.7 MB | 2.8 s | 4.4% | 4 ms |
+| Spanish | 10,000 | 61,230 | 4.6 MB, 17.6 MB | 0.9 s | 2.6% | 5 ms |
+| Spanish | 100,000 | 240,017 | 18.5 MB, 174.3 MB | 4.4 s | 0.6% | 16 ms |
+
+`refresh()` rests after each step for as long as the step took, so about half of these times is rest.
 
 ## The rule
 

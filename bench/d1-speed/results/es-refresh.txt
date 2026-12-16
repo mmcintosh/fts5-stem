@@ -1,0 +1,10 @@
+== es: refresh() on D1 while searching, 2026-12-16. Median / p90 / p99 / max
+no refresh running: 59 searches, 0 failed, round trip ms 118 / 154 / 391 / 391
+from nothing: 285866 words, 27.6 s in 166 queries, D1 ms 22 / 114 / 269 / 327, rows read 2907805, written 857598
+  meanwhile and 10 s after: 202 searches, 0 failed, round trip ms 124 / 213 / 367 / 450
+nothing changed: 285866 words, 24.4 s in 166 queries, D1 ms 27 / 95 / 272 / 280, rows read 4337297, written 0
+  meanwhile and 10 s after: 146 searches, 0 failed, round trip ms 151 / 305 / 458 / 490
+nothing changed: 285866 words, 43.8 s in 166 queries, D1 ms 22 / 158 / 317 / 319, rows read 4337297, written 0
+  meanwhile and 10 s after: 206 searches, 0 failed, round trip ms 213 / 357 / 496 / 564
+nothing changed: 285866 words, 17.5 s in 166 queries, D1 ms 22 / 86 / 175 / 222, rows read 4337297, written 0
+  meanwhile and 10 s after: 136 searches, 0 failed, round trip ms 110 / 291 / 622 / 1959

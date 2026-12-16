@@ -46,19 +46,19 @@ es  10000 passages, 2066 pairs | right 80.1% other 8.4% none 11.5% | ms median 7
 es 100000 passages, 1792 pairs | right 70.5% other 9.7% none 19.8% | ms median 21.69 p99 49.4
 es    all passages, 1913 pairs | right 61.7% other 9.3% none 29.0% | ms median 28.2 p99 64.3
 == small tables: the list, and correctly spelled question words that get a suggestion
-ar  10000 passages | 89374 words, 5.1 MB beside a table of 20.4 MB, refresh 0.28 s | suggested 6.1% of 1500 | ms median 1.81 p99 28
-ar 100000 passages | 376398 words, 21.7 MB beside a table of 198.3 MB, refresh 1.89 s | suggested 2.1% of 1500 | ms median 4.1 p99 116.56
-de  10000 passages | 88044 words, 5.8 MB beside a table of 18.4 MB, refresh 0.39 s | suggested 3.5% of 749 | ms median 6.96 p99 42.04
-de 100000 passages | 419582 words, 28.3 MB beside a table of 176.2 MB, refresh 2.43 s | suggested 1.7% of 749 | ms median 29.68 p99 196.36
-en  10000 passages | 53675 words, 3 MB beside a table of 18 MB, refresh 0.19 s | suggested 4.7% of 1500 | ms median 2.26 p99 8.54
-en 100000 passages | 215008 words, 11.9 MB beside a table of 175.1 MB, refresh 1.32 s | suggested 1.1% of 1500 | ms median 8.42 p99 30.73
-es  10000 passages | 61230 words, 3.5 MB beside a table of 17.6 MB, refresh 0.24 s | suggested 2.6% of 1500 | ms median 4.51 p99 15.24
-es 100000 passages | 240017 words, 13.7 MB beside a table of 174.3 MB, refresh 1.4 s | suggested 0.6% of 1500 | ms median 14.28 p99 53.89
-fa  10000 passages | 42938 words, 2.4 MB beside a table of 17.9 MB, refresh 0.17 s | suggested 8.8% of 1450 | ms median 1.58 p99 5.35
-fa 100000 passages | 179211 words, 10.1 MB beside a table of 171.7 MB, refresh 1.04 s | suggested 4.4% of 1450 | ms median 3.8 p99 17.79
-fi  10000 passages | 107917 words, 7.1 MB beside a table of 15 MB, refresh 0.42 s | suggested 8.3% of 1500 | ms median 8.84 p99 44.87
-fi 100000 passages | 527683 words, 36.3 MB beside a table of 144.9 MB, refresh 2.83 s | suggested 2.4% of 1500 | ms median 37.79 p99 236.36
-fr  10000 passages | 53798 words, 3 MB beside a table of 15.3 MB, refresh 0.22 s | suggested 2.2% of 717 | ms median 3.87 p99 14.04
-fr 100000 passages | 215404 words, 12.1 MB beside a table of 149.8 MB, refresh 1.29 s | suggested 0.4% of 717 | ms median 12.23 p99 48.59
-id  10000 passages | 48416 words, 2.7 MB beside a table of 14.4 MB, refresh 0.19 s | suggested 8.1% of 1500 | ms median 3.01 p99 13.42
-id 100000 passages | 199149 words, 11.2 MB beside a table of 139.5 MB, refresh 1.15 s | suggested 2.5% of 1500 | ms median 10.03 p99 44.72
+ar  10000 passages | 89374 words, 7.2 MB beside a table of 20.4 MB, refresh 0.95 s | suggested 6.1% of 1500 | ms median 1.76 p99 28.5
+ar 100000 passages | 376398 words, 31.1 MB beside a table of 198.3 MB, refresh 5.34 s | suggested 2.1% of 1500 | ms median 4.22 p99 116.93
+de  10000 passages | 88044 words, 7.7 MB beside a table of 18.4 MB, refresh 1 s | suggested 3.5% of 749 | ms median 5.79 p99 34.66
+de 100000 passages | 419582 words, 37.7 MB beside a table of 176.2 MB, refresh 6.46 s | suggested 1.7% of 749 | ms median 28.12 p99 192.77
+en  10000 passages | 53675 words, 3.9 MB beside a table of 18 MB, refresh 0.67 s | suggested 4.7% of 1500 | ms median 2.65 p99 9.27
+en 100000 passages | 215008 words, 16.1 MB beside a table of 175.1 MB, refresh 4.5 s | suggested 1.1% of 1500 | ms median 9.59 p99 35.14
+es  10000 passages | 61230 words, 4.6 MB beside a table of 17.6 MB, refresh 0.95 s | suggested 2.6% of 1500 | ms median 5.32 p99 16.94
+es 100000 passages | 240017 words, 18.5 MB beside a table of 174.3 MB, refresh 4.4 s | suggested 0.6% of 1500 | ms median 15.88 p99 59.62
+fa  10000 passages | 42938 words, 3.3 MB beside a table of 17.9 MB, refresh 0.5 s | suggested 8.8% of 1450 | ms median 1.26 p99 3.99
+fa 100000 passages | 179211 words, 14.3 MB beside a table of 171.7 MB, refresh 2.77 s | suggested 4.4% of 1450 | ms median 3.56 p99 17.36
+fi  10000 passages | 107917 words, 9.5 MB beside a table of 15 MB, refresh 1.51 s | suggested 8.3% of 1500 | ms median 6.82 p99 35.97
+fi 100000 passages | 527683 words, 48.5 MB beside a table of 144.9 MB, refresh 9.14 s | suggested 2.4% of 1500 | ms median 29.01 p99 179.26
+fr  10000 passages | 53798 words, 4 MB beside a table of 15.3 MB, refresh 0.59 s | suggested 2.2% of 717 | ms median 3.73 p99 15.02
+fr 100000 passages | 215404 words, 16.3 MB beside a table of 149.8 MB, refresh 4.33 s | suggested 0.4% of 717 | ms median 12.62 p99 53.72
+id  10000 passages | 48416 words, 3.6 MB beside a table of 14.4 MB, refresh 0.62 s | suggested 8.1% of 1500 | ms median 4.49 p99 20.94
+id 100000 passages | 199149 words, 15 MB beside a table of 139.5 MB, refresh 3.6 s | suggested 2.5% of 1500 | ms median 10.25 p99 55.46

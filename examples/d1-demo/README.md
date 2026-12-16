@@ -62,7 +62,7 @@ curl -X POST -H "Authorization: Bearer $(cat .admin-token)" URL/api/rebuild   # 
 
 ## Typos
 
-On 2026-12-16, with 9,000 passages, filling the word list (79,966 words) took 0.7 seconds and added 4.8 MB to the database's 33.3 MB. Correcting one word took 3 to 24 ms of D1's time and read about 200 rows. [bench/d1-speed](../../bench/d1-speed) has the figures for a million passages.
+The word list of the 9,000 passages has 79,966 words. On 2026-12-16, correcting one word took 3 to 24 ms of D1's time and read about 200 rows. [bench/d1-speed](../../bench/d1-speed) has the figures for a million passages.
 
 ## The data
 
