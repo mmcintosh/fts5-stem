@@ -23,13 +23,14 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Searches typed without accents find accented words through their stems too. A word with accents is also indexed with the stem of the word without them, where that differs: `había` is indexed as `eshab` and also as `eshabi`, the stem of `habia`, so a search for `habia` or `habian` finds it. On MIRACL Spanish questions typed without accents, that raised nDCG@10 from 0.457 to 0.469 (p < 0.001), the score of the questions with accents. It made no difference to questions typed with accents, and made the index 1.5% larger.
 - Highlighting and snippets that mark what the search matched: `noche` marks "Noches", `habia` marks "había", and a phrase is marked only where its words come in order. A fuzz test checks the marks against FTS5: a row has a mark exactly when the query matched it.
 - Rows and queries with no language. `pickLanguages()` turns a language detector's scores into the languages to index or search in: the best one when it's clearly ahead, or else all of yours. You bring the detector.
+- Typo correction, from a list of your table's own words. `defineWordList()` needs no SQLite extension, so it works on D1.
 - Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
 - Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. `upgrade()` does both, after an upgrade of this package. The tests run it in D1 and Durable Object SQLite.
 - Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3` and `bun:sqlite` run the rebuild.
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.2 KB, or 5.2 KB with the table helpers, and a typical language adds 1.6 to 3 KB. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 11.7 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 35 is 63 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.2 KB, or 5.2 KB with the table helpers and 7.2 KB with typo correction too, and a typical language adds 1.6 to 3 KB. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 11.7 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 35 is 63 KB.
 
 ## How it works
 
@@ -113,6 +114,44 @@ With `{ prefix: true }`, the last word counts as a prefix while it's being typed
 A prefix needs at least 3 characters (`minPrefixLength`), counted after any apostrophe, where FTS5 splits the word (`l'av` is 2). A shorter last word is searched as a whole word.
 
 Short prefixes are slow and, on D1, costly. On a million Wikipedia passages, ranking the matches for a 3-letter prefix took 50 to 220 ms, for 2 letters 1 to 1.6 s, and for 1 letter up to 5 s. FTS5's own `prefix` index option didn't help: it made the table 38% larger and ranked queries barely faster. On D1, with a million passages, searches sent at every keystroke took a median 31 ms of D1's time, and 99% under 630 ms.
+
+### Typos
+
+`defineWordList()` keeps a list of the table's own words, and corrects a query's words that find nothing, or next to nothing: `cancoin` becomes `canción`, spelled as your rows spell it.
+
+```ts
+import { d1Runner, defineWordList } from 'fts5-stem';
+
+const words = defineWordList(docs);
+const runner = d1Runner(env.DB);
+
+// Once, or in a migration, after the search table.
+for (const sql of words.createSql()) await env.DB.exec(sql);
+
+// After loading the rows, and then from time to time: the list doesn't follow the table by itself.
+await words.refresh(runner);
+
+// Searching: correct, then search as usual, with the same languages and options.
+const { query, corrections } = await words.correct(runner, userInput, spanish);
+const match = docs.match(query, spanish);
+if (corrections.length) showMessage(`Showing results for ${query}`); // with a link to search for userInput as typed
+```
+
+With one typo put into each of 2,396 MIRACL questions in eight languages ([bench/typos](bench/typos)), in nDCG@10:
+
+| | Spelled right | With a typo | Corrected |
+|---|---|---|---|
+| Questions | 0.407 | 0.258 | 0.357 |
+| Two-word searches | 0.195 | 0.039 | 0.164 |
+| Two-word searches, both words required | 0.184 | 0.009 | 0.150 |
+
+With both words required, 86% of the misspelled searches found nothing, and 13% once corrected (5% when spelled right). Correct queries kept their scores: 1.2% of the questions were changed, with no measurable difference. Arabic and Persian gain least, because their words are short and a typo often makes another real word.
+
+Always offer the search as typed as well. A small table lacks many correct words, and the closest word it has may be another one: with 10,000 passages, 2 to 9% of correctly spelled words from the questions got a suggestion, depending on the language, and with 100,000, 0.4 to 4.4%.
+
+For 100,000 passages the list adds 10 to 36 MB, about 7% of the table's size in English and 25% in Finnish, and took 1 to 3 seconds to fill. Correcting a query took a median 4 to 38 ms in `node:sqlite`, and a query with nothing to correct needs one quick lookup. On larger tables, `{ minRows: 3 }` keeps the list to words found in at least three rows, which made it about three times smaller and faster with no loss of accuracy.
+
+A word is corrected if no row has it, exactly or through its stems, or if fewer than 10 do and the closest word is in at least 100 times as many. It must have 4 letters or more, and the suggestion must be one edit away, or up to two from 8 letters: a letter added, left out or changed, or two neighbours swapped. At most 3 words are corrected per query (`maxCorrections`). Words in a phrase, excluded words, stop words you leave out and the word being typed are left alone. Chinese, Japanese and Thai aren't corrected.
 
 ### Several languages
 
@@ -235,12 +274,12 @@ The alphas so far cover:
 - search box syntax, search as you type, stop words and highlighting;
 - migrations and upgrades, with ready-made runners;
 - choosing the language of untagged rows and queries, from a detector's scores;
+- correcting typos, from a list of the table's own words;
 - the runtime matrix, and test vectors for ports.
 
 Potential future improvements, each tracked in an issue:
 
 - Compound splitting for German, Dutch, Swedish, Finnish and Norwegian ([#1](https://github.com/mmcintosh/fts5-stem/issues/1)).
-- Typo tolerance and "did you mean" ([#3](https://github.com/mmcintosh/fts5-stem/issues/3)).
 - Synonyms ([#4](https://github.com/mmcintosh/fts5-stem/issues/4)).
 - Hybrid search, merging keyword and vector rankings ([#7](https://github.com/mmcintosh/fts5-stem/issues/7)).
 

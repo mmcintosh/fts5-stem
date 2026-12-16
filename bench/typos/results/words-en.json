@@ -1,0 +1,5 @@
+[
+{"passages":10000,"pairs":1714,"right":1305,"other":148,"none":261,"msMedian":4.55,"msP99":10.98},
+{"passages":100000,"pairs":1971,"right":1452,"other":170,"none":349,"msMedian":14.14,"msP99":34.4},
+{"passages":"all","pairs":2004,"right":1372,"other":183,"none":449,"msMedian":17.21,"msP99":43.55}
+]

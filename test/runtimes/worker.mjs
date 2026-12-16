@@ -4,6 +4,7 @@ import {
   createAnalyzer,
   d1Runner,
   defineSearchTable,
+  defineWordList,
   durableObjectRunner,
   findLanguage,
   META_TABLE,
@@ -22,6 +23,7 @@ const lang = (code) => findLanguage(code, languages);
 const docs = defineSearchTable({ name: 'docs_fts', columns: ['body'] });
 // A table created the way a migration creates it (migrationSql).
 const migrated = defineSearchTable({ name: 'migrated_fts', columns: ['body'] });
+const words = defineWordList(docs);
 
 /**
  * The checks, given a function that runs SQL and returns rows, and the package's runner for the
@@ -51,8 +53,15 @@ export async function check(sql, runner) {
     const m = docs.match(q, lang(code), options);
     return m ? (await sql(`SELECT body FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank()}`, m)).map((r) => r.body) : [];
   };
+  for (const statement of words.createSql()) await sql(statement);
+  await words.refresh(runner);
+  await words.refresh(runner); // again, over a filled list
+  // Six words not in the table: more than D1 joins in one query.
+  const corrected = await words.correct(runner, 'nohces verrano largsa xxxxxx yyyyyy किताबेें', [lang('es'), lang('hi')], { maxCorrections: 6 });
+  const typo = await words.correct(runner, 'sommre', lang('de'));
   return {
     tokenizer: TOKENIZER,
+    corrected: [corrected.query, typo.query, await match('de', 'sommre'), await match('de', typo.query)],
     staleBefore: docs.isStale(stale[0]?.value),
     staleAfter: docs.isStale(stored),
     rebuild: [upgraded, found, rebuilt, afterRebuild],
@@ -76,6 +85,7 @@ export async function check(sql, runner) {
 export async function reset(sql) {
   await sql(docs.createSql()[0]);
   await sql('DROP TABLE IF EXISTS v');
+  for (const statement of words.dropSql()) await sql(statement);
   for (const table of [docs, migrated]) {
     await sql(table.dropSql());
     await sql(`DELETE FROM ${META_TABLE} WHERE name = ?`, table.name);

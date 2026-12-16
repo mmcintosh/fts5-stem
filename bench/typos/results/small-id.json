@@ -1,0 +1,4 @@
+[
+{"passages":10000,"words":48416,"tableMB":14.4,"listMB":2.7,"refreshSeconds":0.19,"spelledRight":1500,"suggestedAnyway":121,"msMedian":3.01,"msP99":13.42},
+{"passages":100000,"words":199149,"tableMB":139.5,"listMB":11.2,"refreshSeconds":1.15,"spelledRight":1500,"suggestedAnyway":37,"msMedian":10.03,"msP99":44.72}
+]
