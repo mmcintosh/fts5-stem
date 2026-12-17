@@ -1,10 +1,10 @@
 # fts5-stem
 
-Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite, which have no Snowball tokenizer and can't load extensions. Stemming happens in your code. When you index a row, its text is stemmed in the row's language; when you query, the search terms are stemmed in the searcher's language; FTS5 matches the two. The stemmers are the official [Snowball](https://snowballstem.org) algorithms, generated from upstream source and verified word for word against upstream's test vocabularies. The package is plain JavaScript with no native code and no runtime dependencies.
+Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite, which have no Snowball tokenizer and can't load extensions. Stemming happens in your code. When you index a row, its text is stemmed in the row's language; when you query, the search terms are stemmed in the searcher's language; FTS5 matches the two. Chinese, Japanese and Thai, which are written without spaces, are split into words instead. The stemmers are the official [Snowball](https://snowballstem.org) algorithms, generated from upstream source and verified word for word against upstream's test vocabularies. The package is plain JavaScript with no native code and no runtime dependencies.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Snowball](https://img.shields.io/badge/Snowball-3.2.1-informational)](https://snowballstem.org)
-[![Languages](https://img.shields.io/badge/languages-35-informational)](#languages)
+[![Languages](https://img.shields.io/badge/languages-38-informational)](#languages)
 
 > **Alpha.** The API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)).
 
@@ -16,7 +16,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 
 ## Features
 
-- 35 languages from official Snowball 3.2.1, verified against upstream's own vocabularies: 11.5 million words, 0 mismatches, Arabic's 9.2 million included.
+- 38 languages: 35 stemmed, and Chinese, Japanese and Thai [split into words](#chinese-japanese-and-thai). The stemmers are from official Snowball 3.2.1, verified against upstream's own vocabularies: 11.5 million words, 0 mismatches, Arabic's 9.2 million included.
 - Language-tagged stems. Spanish "noche" and German "noch" both stem to `noch`, so each stem carries its language (`esnoch`, `denoch`) and never matches across languages.
 - The same pipeline on both sides: normalize, elide (French, Italian, Catalan), stem.
 - Exact and stemmed matching together. The original words stay searchable next to the stems, in one FTS5 table, ranked by one `bm25()`, and an exact match outranks a stem-only one.
@@ -30,7 +30,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.2 KB, or 5.2 KB with the table helpers and 7.5 KB with typo correction too, and a typical language adds 1.6 to 3 KB. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 11.7 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 35 is 63 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 6.2 KB with the table helpers and 8.5 KB with typo correction too, and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 38 is 64 KB.
 
 ## How it works
 
@@ -155,13 +155,42 @@ On D1, with a million passages ([bench/d1-speed](bench/d1-speed)), correcting a 
 
 On larger tables, `{ minRows: 3 }` keeps the list to words found in at least three rows, which made it about three times smaller and faster with no loss of accuracy.
 
-A word is corrected if no row has it, exactly or through its stems, or if fewer than 10 do and the closest word is in at least 100 times as many. It must have 4 letters or more, and the suggestion must be one edit away, or up to two from 8 letters: a letter added, left out or changed, or two neighbours swapped. At most 3 words are corrected per query (`maxCorrections`). With `prefix: true`, the word being typed is left alone, so once the user submits the search, correct it without `prefix`. Words in a phrase, excluded words, and stop words you leave out are never corrected. Chinese, Japanese and Thai aren't corrected.
+A word is corrected if no row has it, exactly or through its stems, or if fewer than 10 do and the closest word is in at least 100 times as many. It must have 4 letters or more, and the suggestion must be one edit away, or up to two from 8 letters: a letter added, left out or changed, or two neighbours swapped. At most 3 words are corrected per query (`maxCorrections`). With `prefix: true`, the word being typed is left alone, so once the user submits the search, correct it without `prefix`. Words in a phrase, excluded words, and stop words you leave out are never corrected. Words in Chinese, Japanese and Thai aren't corrected.
 
 Word lists need SQLite 3.38 or later, for FTS5's trigram tokenizer and the JSON functions. D1 and Durable Objects have both.
 
 ### Several languages
 
 Pass a list for a query whose language you don't know (`docs.match(q, [spanish, german])`), or for a row with text in several languages.
+
+### Chinese, Japanese and Thai
+
+These are written without spaces, so FTS5 takes a whole sentence for one word and finds almost nothing in it. The package splits the text into words with `Intl.Segmenter`, which Node, Bun, Deno, Cloudflare Workers and browsers have built in, and indexes those. Use the languages like any others:
+
+```ts
+import { chinese } from 'fts5-stem/zh';
+
+docs.insertParams(id, chinese, [title, '我在北京大学学习']);
+docs.match('北京大学', chinese); // the rows with 北京 and 大学
+docs.match('"北京大学"', chinese); // the rows with the two next to each other
+```
+
+On MIRACL's questions, searched for any word through `match()` and `rank()` at the default weights, in nDCG@10:
+
+| Language | Passages | Questions | Without the language | With it |
+|---|---|---|---|---|
+| Chinese | 1.00M, sampled from 4.9M | 393 | 0.002 | **0.290** |
+| Japanese | 1.03M, sampled from 7.0M | 853 | 0.080 | **0.457** |
+| Thai | 0.54M, all | 733 | 0.183 | **0.473** |
+
+Two-word searches that require both words found nothing in 86% of Chinese cases, 60% of Japanese and 64% of Thai without the language, and in 18%, 6% and 2% with it. Those searches were cut from the questions with the same splitter, which flatters the package. A whole question searched for any word is slow on tables this size, a median of 1.0 s in Japanese in `node:sqlite`; requiring all words of a short search took 3 to 5 ms.
+
+- **The query needs the language too.** A search without `chinese` among its languages finds only whole stretches of Chinese text.
+- **Split words count as words.** "All words" requires each of them, "any word" needs one, `maxWords` counts them, and stop words are left out of them. The package has no stop word lists for these languages, but you can pass your own.
+- **A part of a longer word isn't found.** 搜尋引擎 (search engine) is one word, so a search for 搜尋 alone misses it, unless you search with `prefix: true`.
+- **Simplified and traditional Chinese are different words.** A search in one doesn't find text in the other.
+- **The same runtime should index and search**, or at least runtimes with similar versions. On 20,000 Wikipedia passages in each language, Node and Cloudflare Workers split every Thai one alike, and all but 7 Chinese and 2 Japanese ones. An update of the runtime's dictionaries may change a few words in the same way; `rebuildStems()` brings the index in line.
+- **Typos aren't corrected** in text without spaces.
 
 ### When the language isn't known
 
@@ -254,12 +283,9 @@ To reproduce, see [bench/miracl](bench/miracl); `node bench/miracl/compare.mjs` 
 
 ## Languages
 
-Arabic, Armenian, Basque, Catalan, Czech, Danish, Dutch, English, Esperanto, Estonian, Finnish, French, German, Greek, Hindi, Hungarian, Indonesian, Irish, Italian, Lithuanian, Nepali, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Sesotho, Spanish, Swedish, Tamil, Turkish, Ukrainian and Yiddish.
+Arabic, Armenian, Basque, Catalan, Chinese, Czech, Danish, Dutch, English, Esperanto, Estonian, Finnish, French, German, Greek, Hindi, Hungarian, Indonesian, Irish, Italian, Japanese, Lithuanian, Nepali, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Sesotho, Spanish, Swedish, Tamil, Thai, Turkish, Ukrainian and Yiddish.
 
-Still to come:
-
-- Chinese, Japanese and Thai, which need word splitting rather than stemming ([#2](https://github.com/mmcintosh/fts5-stem/issues/2)).
-- Slovene, and Lucene's stemmers for languages Snowball doesn't cover: Bulgarian, Bengali, Sorani Kurdish, Galician, Latvian, Telugu and Albanian ([#8](https://github.com/mmcintosh/fts5-stem/issues/8)). Each ships only after passing quality checks against a morphological dictionary.
+Still to come: Slovene, and Lucene's stemmers for languages Snowball doesn't cover: Bulgarian, Bengali, Sorani Kurdish, Galician, Latvian, Telugu and Albanian ([#8](https://github.com/mmcintosh/fts5-stem/issues/8)). Each ships only after passing quality checks against a morphological dictionary.
 
 ## Where it runs
 
@@ -276,6 +302,7 @@ The analyzer itself works with any database, so MySQL (whose FULLTEXT has no ste
 The alphas so far cover:
 
 - vendored, verified stemmers, and the analyzer;
+- Chinese, Japanese and Thai, split into words;
 - the FTS5 helpers, with default weights measured in nine languages;
 - search box syntax, search as you type, stop words and highlighting;
 - migrations and upgrades, with ready-made runners;
@@ -296,7 +323,7 @@ Potential future improvements, each tracked in an issue:
 | | This package | FTS5 `porter` | `snowball-stemmers` (npm) | SQLite C extensions | PostgreSQL text search |
 |---|---|---|---|---|---|
 | Needs no SQLite extension (D1, Durable Objects) | ✓ | ✓ | ✓ | ✗ | ✗ |
-| Languages | 35 | English only | 23 | Snowball's | Snowball's |
+| Languages | 38 | English only | 23 | Snowball's | Snowball's |
 | Matches upstream Snowball 3.2.1 | ✓, verified | n/a | ✗, an older release (Dutch differs on 45.76% of words, Romanian on 15.18%) | depends on the build | depends on the version |
 | Languages kept apart in one table | ✓, tagged stems | ✗ | ✗ | ✗ | per configuration |
 
