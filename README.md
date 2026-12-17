@@ -175,15 +175,15 @@ docs.match('北京大学', chinese); // the rows with 北京 and 大学
 docs.match('"北京大学"', chinese); // the rows with the two next to each other
 ```
 
-On MIRACL's questions, searched for any word through `match()` and `rank()` at the default weights, in nDCG@10:
+On MIRACL's questions, searched for any word at the default weights, in nDCG@10 ([bench/miracl](bench/miracl)):
 
 | Language | Passages | Questions | Without the language | With it |
 |---|---|---|---|---|
 | Chinese | 1.00M, sampled from 4.9M | 393 | 0.002 | **0.290** |
-| Japanese | 1.03M, sampled from 7.0M | 853 | 0.080 | **0.457** |
-| Thai | 0.54M, all | 733 | 0.183 | **0.473** |
+| Japanese | 1.03M, sampled from 7.0M | 860 | 0.080 | **0.453** |
+| Thai | 0.54M, all | 733 | 0.183 | **0.474** |
 
-Two-word searches that require both words found nothing in 86% of Chinese cases, 60% of Japanese and 64% of Thai without the language, and in 18%, 6% and 2% with it. Those searches were cut from the questions with the same splitter, which flatters the package. A whole question searched for any word is slow on tables this size, a median of 1.0 s in Japanese in `node:sqlite`; requiring all words of a short search took 3 to 5 ms.
+Each gain is significant (p < 0.001). The weighting chosen on MIRACL's train questions did no better than the default: in Japanese it is the default, and in Chinese and Thai it scored 0.007 and 0.003 higher, not significantly. Two-word searches that require both words found nothing in 86% of Chinese cases, 60% of Japanese and 64% of Thai without the language, and in 18%, 6% and 2% with it. Those searches were cut from the questions with the same splitter, which flatters the package. A whole question searched for any word is slow on tables this size, a median of 1.0 s in Japanese in `node:sqlite`; requiring all words of a short search took 3 to 5 ms.
 
 - **The query needs the language too.** A search without `chinese` among its languages finds only whole stretches of Chinese text.
 - **Split words count as words.** "All words" requires each of them, "any word" needs one, `maxWords` counts them, and stop words are left out of them. The package has no stop word lists for these languages, but you can pass your own.

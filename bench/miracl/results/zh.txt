@@ -1,0 +1,42 @@
+== zh: 393 dev and 600 train questions, 998463 passages, fts5-stem-3+snowball-3.2.1 Intl.Segmenter, package a562c18, 1839 s
+Weights chosen on train; scores below are dev nDCG@10 and Recall@100.
+exact (best scale)           exact 2                0.002  R@100 0.015
+porter (best scale)          porter 4               0.002  R@100 0.016  +0.000 vs exact [-0.000, 0.001], p 0.752
+stem only (best scale)       stem 2                 0.295  R@100 0.726  +0.292 vs exact [0.260, 0.324], p <0.001
+exact + stem (best weights)  exact 4 + stem 2       0.297  R@100 0.726  +0.295 vs exact [0.263, 0.327], p <0.001
+Whole grid (train, dev):
+  exact 0.5                0.009  0.002
+  exact 1                  0.010  0.002
+  exact 2                  0.010  0.002
+  exact 4                  0.010  0.002
+  exact 8                  0.010  0.002
+  stem 0.5                 0.242  0.236
+  stem 1                   0.294  0.273
+  stem 2                   0.309  0.295
+  stem 4                   0.301  0.289
+  stem 8                   0.283  0.272
+  exact 0.5 + stem 0.5     0.243  0.234
+  exact 0.5 + stem 1       0.293  0.270
+  exact 0.5 + stem 2       0.309  0.294
+  exact 0.5 + stem 4       0.302  0.288
+  exact 0.5 + stem 8       0.286  0.272
+  exact 1 + stem 0.5       0.243  0.234
+  exact 1 + stem 1         0.294  0.270
+  exact 1 + stem 2         0.310  0.294
+  exact 1 + stem 4         0.303  0.290
+  exact 1 + stem 8         0.286  0.274
+  exact 2 + stem 0.5       0.243  0.234
+  exact 2 + stem 1         0.294  0.272
+  exact 2 + stem 2         0.310  0.297
+  exact 2 + stem 4         0.303  0.292
+  exact 2 + stem 8         0.286  0.275
+  exact 4 + stem 0.5       0.243  0.236
+  exact 4 + stem 1         0.295  0.274
+  exact 4 + stem 2         0.310  0.297
+  exact 4 + stem 4         0.304  0.292
+  exact 4 + stem 8         0.285  0.274
+  porter 0.5               0.008  0.002
+  porter 1                 0.008  0.002
+  porter 2                 0.008  0.002
+  porter 4                 0.008  0.002
+  porter 8                 0.008  0.002
