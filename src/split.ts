@@ -12,14 +12,27 @@ const HAS_TOKEN = /[\p{L}\p{N}]/u;
 const LETTER = /[^\p{M}ﾞﾟ][\p{M}ﾞﾟ]*(?:(?<=ํ[่-๋]?)า)?|[\p{M}ﾞﾟ]+/gu;
 const VARIATION_SELECTORS = /[︀-️\u{E0100}-\u{E01EF}]/gu;
 
+const NOT_TOKEN = /[^\p{L}\p{N}\p{M}\p{Co}]/u;
+/** NFKC, but not for letters and numbers it would add punctuation or spaces to (⒈ ½ ﷺ): FTS5 would split them. */
+const compatible = (text: string) => {
+  const whole = text.normalize('NFKC');
+  if (!NOT_TOKEN.test(whole)) return whole;
+  return [...text]
+    .map((ch) => {
+      const n = ch.normalize('NFKC');
+      return NOT_TOKEN.test(n) ? ch : n;
+    })
+    .join('')
+    .normalize('NFC');
+};
+
 /**
  * One form for each way of writing a letter: NFKC (halfwidth ｶﾞ and fullwidth Ａ are ガ and A) and
  * no variation selectors. NFKC also takes the Thai vowel ำ apart, and the splitters' dictionaries
  * don't know words written that way, so it is put back together.
  */
 const normalize = (text: string) =>
-  text
-    .normalize('NFKC')
+  compatible(text)
     .replace(VARIATION_SELECTORS, '')
     .replace(/ํ([่-๋]?)า/g, '$1ำ');
 

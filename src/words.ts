@@ -185,6 +185,8 @@ export function defineWordList(table: SearchTable, options: WordListOptions = {}
       const typed = letters[i] as string[];
       const word = String(row.word);
       const candidate = [...word];
+      // FTS5 makes one token of a word and the unspaced text it touches (microsoft的): not a word to suggest.
+      if (UNSPACED.test(word)) continue;
       const limit = maxEdits(typed.length);
       if (Math.abs(candidate.length - typed.length) > limit) continue;
       const edits = editDistance(typed, candidate);

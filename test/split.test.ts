@@ -59,6 +59,15 @@ describe('splitting text into words', () => {
     expect(createAnalyzer(thai).analyzeText('โรงเรียน'.repeat(60)).split(' ')).toHaveLength(60);
   });
 
+  it('keeps letters and numbers whole that FTS5 would split in their plain form', () => {
+    const zh = createAnalyzer(chinese);
+    expect(zh.analyzeText('⒈ 介绍 ½杯水')).toMatch(/^zh⒈ zh介绍 zh½ zh杯/);
+    for (let cp = 0x80; cp < 0x30000; cp++) {
+      const ch = String.fromCodePoint(cp);
+      if (/[\p{L}\p{N}]/u.test(ch) && ch.normalize('NFKC') !== ch) expect(zh.analyzeText(ch), ch).toMatch(/^[\p{L}\p{N}\p{M} ]*$/u);
+    }
+  });
+
   it('gives offsets into the text as written', () => {
     const text = 'ｶﾞｽ料金、葛\u{E0100}城市 ヿ';
     const spans = createAnalyzer(japanese).stemSpans(text);
@@ -152,6 +161,29 @@ describe('searching', () => {
     expect(docs.match('"東京の"', japanese, options)).toContain('の"');
   });
 
+  it('never looks for the language tag alone', () => {
+    for (const tail of ['北京', '北', '北京大']) {
+      expect(docs.match('a'.repeat(254) + tail, chinese, { prefix: true })).not.toContain('"zh"');
+    }
+  });
+
+  it('reads stop words however they are typed', () => {
+    const options = { stopWords: new Set(['ทำ', 'the']) };
+    for (const typed of ['ทำที่บ้าน', 'ท\u0E4D\u0E32ที่บ้าน']) {
+      const stems = docs.match(typed, thai, options)?.split('body_stem')[1];
+      expect(stems, typed).toContain('thบ้าน');
+      expect(stems, typed).not.toContain('thทำ');
+    }
+    expect(docs.match('ＴＨＥ北京', chinese, options)).not.toContain('zhthe');
+    // Too long to be a word, but not a stop word: still required.
+    expect(docs.match(`${'b'.repeat(256)} 北京`, chinese, options)).toContain('AND');
+  });
+
+  it('cuts a phrase at maxWords in the text and the stems alike', () => {
+    const m = docs.match('北京大学学习历史 "a b c d e"', chinese, { maxWords: 6 });
+    expect(m).toContain('({body} : "a b" OR {body_stem} : ("zha zhb"))');
+  });
+
   it('leaves queries in languages with spaces as they were', () => {
     expect(docs.match('noches "de verano"', spanish)).toBe(
       '({body} : "noches" OR {body_stem} : ("esnoch")) AND ({body} : "de verano")',
@@ -169,6 +201,12 @@ describe('highlighting', () => {
   it('marks the word being typed, not the sentence around it', () => {
     expect(marked('นักเรียนไปโรงเรียน', 'นักเรี', thai, { prefix: true })).toEqual(['นักเรียน']);
     expect(docs.highlighter('นักเรี', null, { prefix: true }).ranges('นักเรียนไป')).toEqual([{ start: 0, end: 6 }]);
+  });
+
+  it('marks what was typed in decomposed text too', () => {
+    const nfd = 'がくせい'.normalize('NFD');
+    expect(marked(nfd, 'がくせ', japanese, { prefix: true }).join('').normalize('NFC')).toMatch(/^がくせ/);
+    expect(marked('café北京大学'.normalize('NFD'), 'café北', spanish, { prefix: true })).toEqual(['café北'.normalize('NFD')]);
   });
 
   it('cuts snippets between words', () => {
@@ -227,7 +265,7 @@ describe('fuzzed against FTS5', () => {
   }, 60_000);
 
   it('never gives FTS5 a query it rejects', () => {
-    const junk = ['"', '-', ' OR ', '*', 'ー', '゙', '️', 'ﾞ', 'ํา', '\u0000', '(', '，', 'ๆ', '々', 'noche', "'"];
+    const junk = ['⒈', '½', '⑴', 'a'.repeat(250), '"', '-', ' OR ', '*', 'ー', '゙', '️', 'ﾞ', 'ํา', '\u0000', '(', '，', 'ๆ', '々', 'noche', "'"];
     for (let i = 0; i < 2000; i++) {
       const q = Array.from({ length: 1 + Math.floor(random() * 5) }, () => (random() < 0.5 ? pick(junk) : cut(pick(everyText)))).join('');
       const options: MatchOptions = { mode: pick(['all', 'any'] as const), prefix: random() < 0.5, maxWords: pick([1, 3, 32]), stopWords: new Set(['の', '的']) };

@@ -259,7 +259,11 @@ const plan = (query: TextInput, analyzers: readonly Analyzer[], tag: boolean, op
   const split = (a: Analyzer, t: QueryTerm, leaveOut: ReadonlySet<string> | null): TermSplit[] => {
     const text = t.words.join(' ');
     const found = a.stemSpans(text);
-    const wanted = (s: StemSpan) => !leaveOut?.has(stopWordKey(text.slice(s.start, s.end)));
+    // As written, and in the one form the analyzer gives a word however it was typed.
+    const wanted = ({ start, end }: StemSpan) => {
+      const word = text.slice(start, end);
+      return !leaveOut?.has(stopWordKey(word)) && !leaveOut?.has(stopWordKey(a.stemWord(word)));
+    };
     const stems = (spans: readonly StemSpan[]) => spans.filter(wanted).map((s) => s.stem);
     const last = found.at(-1);
     if (!t.prefix || !last) return [{ stems: stems(found), prefix: false }];
@@ -273,7 +277,12 @@ const plan = (query: TextInput, analyzers: readonly Analyzer[], tag: boolean, op
       const typed = text.slice(start, last.end);
       // One letter starts a great many words: leave it out until there's more.
       if (before.length && [...typed].length < minPrefix) out.push({ stems: before, prefix: false });
-      else out.push({ stems: [...before, i === found.length - 1 ? stem : `${tag ? a.language.code : ''}${a.stemWord(typed)}`], prefix: true });
+      else if (i === found.length - 1) out.push({ stems: [...before, stem], prefix: true });
+      else {
+        // Joined, it can be too long to be a word. The tag alone would match every row.
+        const joined = a.stemWord(typed);
+        if (joined) out.push({ stems: [...before, `${tag ? a.language.code : ''}${joined}`], prefix: true });
+      }
     }
     return out;
   };
@@ -289,8 +298,9 @@ const plan = (query: TextInput, analyzers: readonly Analyzer[], tag: boolean, op
   if (!splitting.length) return { groups: planned, excluded };
 
   if (keys) {
-    // A term that was stop words throughout is left out, like a stop word on its own.
-    const kept = planned.filter((g) => g.length > 1 || g[0]?.phrase || g[0]?.splits.length);
+    // A term that was stop words throughout is left out, like a stop word on its own. Not one that has
+    // no words to split into in the first place.
+    const kept = planned.filter(([t, ...more]) => !t || more.length || t.phrase || t.splits.length || !planTerm(t, null).splits.length);
     planned = kept.length ? kept : planGroups(null);
   }
   // parseQuery counted unspaced text as one word. A phrase or word cut short keeps its first words;
@@ -302,7 +312,8 @@ const plan = (query: TextInput, analyzers: readonly Analyzer[], tag: boolean, op
     const left = budget;
     budget -= size(t);
     if (budget >= 0) return [t];
-    return [{ ...t, splits: t.splits.map((s) => (s.stems.length > left ? { stems: s.stems.slice(0, left), prefix: false } : s)) }];
+    const words = t.words.slice(0, left);
+    return [{ ...t, words, prefix: t.prefix && words.length === t.words.length, splits: t.splits.map((s) => (s.stems.length > left ? { stems: s.stems.slice(0, left), prefix: false } : s)) }];
   };
   return {
     groups: planned.map((g) => g.flatMap(within)).filter((g) => g.length),

@@ -65,6 +65,18 @@ interface Hit extends HighlightRange {
 const tokensOf = (text: string): Token[] =>
   [...text.matchAll(TOKENS)].map((m) => ({ start: m.index, end: m.index + m[0].length, key: key(m[0]) }));
 
+/** Where the token's first letters that make up this much of its key end in the text, which may be decomposed. */
+const endOfTyped = (text: string, { start, end }: Token, length: number) => {
+  let at = start;
+  let typed = 0;
+  for (const [letter] of text.slice(start, end).matchAll(/\P{M}\p{M}*|\p{M}+/gu)) {
+    if (typed >= length) break;
+    typed += key(letter).length;
+    at += letter.length;
+  }
+  return at;
+};
+
 /** Whether the language is written without spaces, and so split into words. */
 const splits = (a: Analyzer) => a.language.createSplitter !== undefined;
 
@@ -124,7 +136,7 @@ export function createHighlighter(
   }));
 
   /** Every place the keys occur in order, the last one as a prefix if it's still being typed. */
-  const find = (have: readonly Token[], keys: readonly string[], prefix: boolean, term: number, out: Hit[], unspaced = false) => {
+  const find = (have: readonly Token[], keys: readonly string[], prefix: boolean, term: number, out: Hit[], typedIn = '') => {
     const n = keys.length;
     for (let i = 0; n && i + n <= have.length; i++) {
       const ok = keys.every((want, j) => {
@@ -134,7 +146,7 @@ export function createHighlighter(
       if (!ok) continue;
       let { end } = have[i + n - 1] as Token;
       // A whole unspaced sentence can be one of FTS5's tokens: mark only as much of it as was typed.
-      if (prefix && unspaced) end = Math.min(end, (have[i + n - 1] as Token).start + (keys[n - 1] as string).length);
+      if (prefix && typedIn) end = endOfTyped(typedIn, have[i + n - 1] as Token, (keys[n - 1] as string).length);
       out.push({ start: (have[i] as Token).start, end, term });
     }
   };
@@ -144,7 +156,7 @@ export function createHighlighter(
     if (!wanted.length || !text) return out;
     const tokens = tokensOf(text);
     // Exact: the term's tokens in order, the last one as a prefix while it's being typed.
-    for (const [term, w] of wanted.entries()) find(tokens, w.tokens, w.prefix, term, out, w.unspaced);
+    for (const [term, w] of wanted.entries()) find(tokens, w.tokens, w.prefix, term, out, w.unspaced ? text : '');
     // Unspaced text: the words the row's languages split it into, as analyzeText indexed them.
     if (wanted.some((w) => w.sequences.length)) {
       for (const a of analyzers.filter(splits)) {
@@ -188,7 +200,11 @@ export function createHighlighter(
       let bestHits = -1;
       for (const [i, h] of found.entries()) {
         const start = Math.max(0, Math.min(h.start - Math.floor(length / 4), s.length - length));
-        const inside = found.slice(i).filter((x) => x.end <= start + length);
+        // Sorted by start, so the window's hits end at the first that starts after it.
+        const inside: Hit[] = [];
+        for (let j = i; j < found.length && (found[j] as Hit).start < start + length; j++) {
+          if ((found[j] as Hit).end <= start + length) inside.push(found[j] as Hit);
+        }
         const terms = new Set(inside.map((x) => x.term)).size;
         if (terms > bestTerms || (terms === bestTerms && inside.length > bestHits)) {
           [bestTerms, bestHits, from] = [terms, inside.length, start];
