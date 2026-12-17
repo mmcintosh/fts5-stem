@@ -26,7 +26,7 @@ describe('the whole pipeline against upstream', () => {
   // punctuated forms (adatbázis-központú); FTS5 splits those anyway, so they're skipped, and
   // there must be few of them.
   const oneWord = new RegExp(`^${WORD_PATTERN.source}$`, 'u');
-  for (const language of languages) {
+  for (const language of languages.filter((l) => !l.createSplitter)) {
     it(`${language.code}: every sample word gives upstream's stem, tagged, as one token`, () => {
       const analyzer = createAnalyzer(language);
       const stemmer = language.createStemmer();
@@ -130,7 +130,7 @@ describe('findLanguage', () => {
     expect(findLanguage('pt-BR', languages)?.code).toBe('pt');
     expect(findLanguage('ES', languages)?.code).toBe('es');
     expect(findLanguage('nb', languages)?.code).toBe('no');
-    expect(findLanguage('ja', languages)).toBeUndefined();
+    expect(findLanguage('ko', languages)).toBeUndefined();
     expect(findLanguage('es', [german])).toBeUndefined();
   });
 });

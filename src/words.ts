@@ -1,6 +1,6 @@
 import type { TextInput } from './analyzer';
 import { type Languages, type MatchOptions, META_TABLE, quote, type SearchTable, type SqlRunner, stopKeys } from './fts5';
-import { foldDiacritics, stopWordKey } from './normalize';
+import { foldDiacritics, stopWordKey, UNSPACED } from './normalize';
 import { scan } from './query';
 
 export interface WordListOptions {
@@ -99,7 +99,6 @@ const PARTS = /[\p{L}\p{N}\p{M}]+/gu;
 const CORRECTABLE = /[\p{L}\p{N}\p{M}]+(?![\p{L}\p{N}\p{M}'’ʼ‘`´＇])/gu;
 /** Only letters: numbers and codes aren't misspelled words. */
 const LETTERS = /^\p{L}[\p{L}\p{M}]*$/u;
-const NO_SPACES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
 const SOFT_HYPHEN = '­';
 
 /** A word as the search table's tokenizer stores it. FTS5 also writes the Greek final sigma as σ. */
@@ -287,7 +286,7 @@ export function defineWordList(table: SearchTable, options: WordListOptions = {}
       const checks = new Map<string, { word: string; part: string }>();
       for (const at of places) {
         const word = input.slice(...at);
-        if (word.includes(SOFT_HYPHEN) || NO_SPACES.test(word) || stop?.has(stopWordKey(word))) continue;
+        if (word.includes(SOFT_HYPHEN) || UNSPACED.test(word) || stop?.has(stopWordKey(word))) continue;
         for (const [part] of word.matchAll(CORRECTABLE)) {
           if (LETTERS.test(part) && maxEdits([...fold(part)].length)) checks.set(keyOf(word, part), { word, part });
         }

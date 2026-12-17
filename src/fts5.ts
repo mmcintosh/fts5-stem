@@ -1,8 +1,8 @@
-import { ANALYZER_VERSION, type Analyzer, createAnalyzer, type TextInput } from './analyzer';
+import { ANALYZER_VERSION, type Analyzer, createAnalyzer, type StemSpan, type TextInput } from './analyzer';
 import type { Language } from './language';
 import { createHighlighter, type Highlighter } from './highlight';
 import { foldDiacritics, stopWordKey } from './normalize';
-import { type ParseOptions, type ParsedQuery, parseQuery, type QueryTerm } from './query';
+import { type ParseOptions, parseQuery, type QueryTerm } from './query';
 
 /**
  * The FTS5 tokenizer for search tables. `categories 'L* N* Co M*'` keeps combining marks inside
@@ -207,10 +207,35 @@ const sqlString = (s: string) => `'${s.replaceAll("'", "''")}'`;
 export const quote = (text: string) => `"${text.replaceAll('\u0000', '').replaceAll('"', '""')}"`;
 
 /**
- * The groups and exclusions match() searches for: a word required twice is required once, and stop
- * words are left out of plain single-word groups, unless that would leave nothing.
+ * A query term as match() searches for it: a row matches through the term's own words, any of its
+ * stems, or any of its splits.
  */
-const plan = (parsed: ParsedQuery, stopWords: ReadonlySet<string> | undefined) => {
+export interface PlannedTerm extends QueryTerm {
+  /** The word's stems, in the query's languages that are written with spaces. None for a phrase. */
+  readonly stems: readonly string[];
+  /**
+   * For each of the query's languages written without spaces, the stems of the words it splits into,
+   * in order. Several for an unfinished word, which could end in more than one way.
+   */
+  readonly splits: readonly TermSplit[];
+}
+interface TermSplit {
+  readonly stems: readonly string[];
+  /** The last one is a prefix. */
+  readonly prefix: boolean;
+}
+
+/** How many of the words that an unfinished one was split into may be joined to make its prefix. Measured: 3 finds 98 to 99%. */
+const UNFINISHED = 3;
+
+/**
+ * The groups and exclusions match() searches for: a word required twice is required once, and stop
+ * words are left out of plain single-word groups, unless that would leave nothing. The words that
+ * unspaced text splits into count as words, for stop words and for maxWords.
+ */
+const plan = (query: TextInput, analyzers: readonly Analyzer[], tag: boolean, options: MatchOptions) => {
+  const parsed = parseQuery(query, options);
+  const keys = options.stopWords?.size ? stopKeys(options.stopWords) : null;
   // As FTS5 compares words: after case and accent folding. Only single-term groups: a term in an
   // OR group means something else, and stays.
   const seen = new Set<string>();
@@ -222,13 +247,72 @@ const plan = (parsed: ParsedQuery, stopWords: ReadonlySet<string> | undefined) =
     seen.add(k);
     return true;
   });
-  if (stopWords?.size) {
-    const keys = stopKeys(stopWords);
+  if (keys) {
     const plain = (g: readonly QueryTerm[]) => g.length === 1 && !g[0]?.phrase && !g[0]?.prefix;
     const kept = groups.filter((g) => !(plain(g) && keys.has(stopWordKey(g[0]?.words[0] as string))));
     if (kept.length) groups = kept;
   }
-  return { groups, excluded: parsed.excluded };
+
+  const splitting = analyzers.filter((a) => a.language.createSplitter);
+  const stemming = analyzers.filter((a) => !a.language.createSplitter);
+  const minPrefix = Math.min(options.minPrefixLength ?? 3, 2);
+  const split = (a: Analyzer, t: QueryTerm, leaveOut: ReadonlySet<string> | null): TermSplit[] => {
+    const text = t.words.join(' ');
+    const found = a.stemSpans(text);
+    const wanted = (s: StemSpan) => !leaveOut?.has(stopWordKey(text.slice(s.start, s.end)));
+    const stems = (spans: readonly StemSpan[]) => spans.filter(wanted).map((s) => s.stem);
+    const last = found.at(-1);
+    if (!t.prefix || !last) return [{ stems: stems(found), prefix: false }];
+    // An unfinished word is often split into several (นักเรี, for นักเรียน, into นัก and เรี), so
+    // the prefix is the last one, the last two joined, or the last three.
+    const out: TermSplit[] = [];
+    for (let i = found.length - 1; i >= 0 && i >= found.length - UNFINISHED; i--) {
+      const { start, end, stem } = found[i] as StemSpan;
+      if (end !== (found[i + 1]?.start ?? end)) break;
+      const before = stems(found.slice(0, i));
+      const typed = text.slice(start, last.end);
+      // One letter starts a great many words: leave it out until there's more.
+      if (before.length && [...typed].length < minPrefix) out.push({ stems: before, prefix: false });
+      else out.push({ stems: [...before, i === found.length - 1 ? stem : `${tag ? a.language.code : ''}${a.stemWord(typed)}`], prefix: true });
+    }
+    return out;
+  };
+  const planTerm = (t: QueryTerm, leaveOut: ReadonlySet<string> | null): PlannedTerm => ({
+    ...t,
+    stems: t.phrase ? [] : [...new Set(stemming.flatMap((a) => a.analyzeQuery(t.words[0])))],
+    splits: splitting.flatMap((a) => split(a, t, leaveOut)).filter((s) => s.stems.length),
+  });
+  const planGroups = (stop: ReadonlySet<string> | null) =>
+    groups.map((g) => g.map((t) => planTerm(t, g.length === 1 && !t.phrase ? stop : null)));
+  let planned = planGroups(keys);
+  const excluded = parsed.excluded.map((t) => planTerm(t, null));
+  if (!splitting.length) return { groups: planned, excluded };
+
+  if (keys) {
+    // A term that was stop words throughout is left out, like a stop word on its own.
+    const kept = planned.filter((g) => g.length > 1 || g[0]?.phrase || g[0]?.splits.length);
+    planned = kept.length ? kept : planGroups(null);
+  }
+  // parseQuery counted unspaced text as one word. A phrase or word cut short keeps its first words;
+  // an exclusion cut short would exclude more than was asked, and is left out.
+  let budget = options.maxWords ?? 32;
+  const size = (t: PlannedTerm) => Math.max(t.words.length, ...t.splits.map((s) => s.stems.length));
+  const within = (t: PlannedTerm): PlannedTerm[] => {
+    if (budget <= 0) return [];
+    const left = budget;
+    budget -= size(t);
+    if (budget >= 0) return [t];
+    return [{ ...t, splits: t.splits.map((s) => (s.stems.length > left ? { stems: s.stems.slice(0, left), prefix: false } : s)) }];
+  };
+  return {
+    groups: planned.map((g) => g.flatMap(within)).filter((g) => g.length),
+    excluded: excluded.filter((t) => {
+      const n = size(t);
+      if (n > budget) return false;
+      budget -= n;
+      return true;
+    }),
+  };
 };
 
 /**
@@ -378,26 +462,31 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
       `INSERT INTO ${name} (rowid, ${allColumns.join(', ')}) VALUES (?${', ?'.repeat(allColumns.length)})`,
     insertParams: (rowid, languages, values) => [rowid, ...values.map(toStored), ...stemValues(languages, values), codes(languages)],
     match: (query, languages, matchOptions = {}) => {
-      const list = toArray(languages).map(analyzerFor);
-      const { groups, excluded } = plan(parseQuery(query, matchOptions), matchOptions.stopWords);
-      const term = (t: QueryTerm) => {
-        const exact = `${exactSet} : ${quote(t.words.join(' '))}${t.prefix ? '*' : ''}`;
-        if (t.phrase) return `(${exact})`;
-        const word = t.words[0] as string;
-        const stems = [...new Set(list.flatMap((a) => a.analyzeQuery(word)))];
-        return stems.length ? `(${exact} OR ${stemSet} : (${stems.map(quote).join(' OR ')}))` : `(${exact})`;
+      const { groups, excluded } = plan(query, toArray(languages).map(analyzerFor), tag, matchOptions);
+      const any = matchOptions.mode === 'any';
+      // The words of a split are found in their order for a phrase or an exclusion, and otherwise as
+      // the mode says, like words with spaces between them.
+      const splitMatch = ({ stems, prefix }: TermSplit, inOrder: boolean) => {
+        if (inOrder) return [`${quote(stems.join(' '))}${prefix ? '*' : ''}`];
+        const each = [...new Set(stems.map((s, i) => `${quote(s)}${prefix && i === stems.length - 1 ? '*' : ''}`))];
+        return any || each.length === 1 ? each : [`(${each.join(' AND ')})`];
       };
-      const group = (g: readonly QueryTerm[]) => (g.length === 1 ? term(g[0] as QueryTerm) : `(${g.map(term).join(' OR ')})`);
+      const term = (t: PlannedTerm, isExcluded = false) => {
+        const exact = `${exactSet} : ${quote(t.words.join(' '))}${t.prefix ? '*' : ''}`;
+        const stems = [...new Set([...t.stems.map(quote), ...t.splits.flatMap((s) => splitMatch(s, t.phrase || isExcluded))])];
+        return stems.length ? `(${exact} OR ${stemSet} : (${stems.join(' OR ')}))` : `(${exact})`;
+      };
+      const group = (g: readonly PlannedTerm[]) => (g.length === 1 ? term(g[0] as PlannedTerm) : `(${g.map((t) => term(t)).join(' OR ')})`);
       if (!groups.length) return null;
-      const positive = groups.map(group).join(matchOptions.mode === 'any' ? ' OR ' : ' AND ');
+      const positive = groups.map(group).join(any ? ' OR ' : ' AND ');
       if (!excluded.length) return positive;
       // FTS5's NOT needs something on its left: a query of exclusions alone returned null above.
-      return `(${positive}) NOT (${excluded.map(term).join(' OR ')})`;
+      return `(${positive}) NOT (${excluded.map((t) => term(t, true)).join(' OR ')})`;
     },
     highlighter: (query, languages, matchOptions = {}) => {
-      const { groups } = plan(parseQuery(query, matchOptions), matchOptions.stopWords);
       const analyzersFor = (l: Languages) => toArray(l).map(analyzerFor);
-      return createHighlighter(groups.flat(), analyzersFor(languages), analyzersFor);
+      const queryAnalyzers = analyzersFor(languages);
+      return createHighlighter(plan(query, queryAnalyzers, tag, matchOptions).groups.flat(), queryAnalyzers, analyzersFor);
     },
     rank: ({ weights = {}, stemWeight = 4 } = {}) => {
       const w = columns.map((c) => weights[c] ?? 1);

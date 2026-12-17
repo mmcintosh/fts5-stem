@@ -6,6 +6,7 @@ export {
   type AnalyzerOptions,
   createAnalyzer,
   findLanguage,
+  type StemSpan,
   type TextInput,
   type TokenSpan,
 } from './analyzer';
@@ -27,7 +28,7 @@ export {
 } from './fts5';
 export type { Highlighter, HighlightPiece, HighlightRange, SnippetOptions } from './highlight';
 export { LANGUAGE_ALIASES, LANGUAGE_CODES, type LanguageCode } from './codes';
-export type { Language, Stemmer } from './language';
+export type { Language, Splitter, SplitWord, Stemmer } from './language';
 export {
   cleanStem,
   foldDiacritics,

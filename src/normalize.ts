@@ -12,6 +12,9 @@ const WORD_SOURCE = `[\\p{L}\\p{N}\\p{M}]+(?:[${JOINERS}][\\p{L}\\p{N}\\p{M}]+)*
  */
 export const WORD_PATTERN = new RegExp(WORD_SOURCE, 'u');
 
+/** A letter of a script written without spaces between words. */
+export const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+
 /** The global version, for matchAll. matchAll copies it, so sharing it is safe. */
 export const WORDS = new RegExp(WORD_SOURCE, 'gu');
 

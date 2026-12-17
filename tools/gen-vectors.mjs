@@ -20,6 +20,7 @@ import { languages } from '../dist/all.js';
 
 const FILE = new URL('../vectors/vectors.json', import.meta.url);
 const sample = JSON.parse(readFileSync(new URL('../test/fixtures/snowball-sample.json', import.meta.url), 'utf8'));
+const unspaced = JSON.parse(readFileSync(new URL('../test/fixtures/unspaced-sample.json', import.meta.url), 'utf8'));
 const lang = (code) => findLanguage(code, languages);
 
 // Every language gets the same edge cases: case, accents (composed and decomposed), apostrophes of
@@ -40,7 +41,7 @@ const analyzer = {};
 for (const language of languages) {
   const tagged = createAnalyzer(language);
   const untagged = createAnalyzer(language, { tag: false });
-  analyzer[language.code] = [...wordsFor(language.algorithm), ...EDGE].map((input) => ({
+  analyzer[language.code] = [...(unspaced[language.code] ?? wordsFor(language.algorithm)), ...EDGE].map((input) => ({
     input,
     analyzeText: tagged.analyzeText(input),
     analyzeQuery: tagged.analyzeQuery(input),
@@ -80,6 +81,12 @@ const QUERIES = [
   ['noche verano', [], {}],
   ['a b c d e', ['en'], { maxWords: 3 }],
   ['noches "de verano"', ['es'], { syntax: 'words' }],
+  ['北京大学 "米兰球员"', ['zh'], {}],
+  ['北京大学', ['zh', 'ja'], { mode: 'any' }],
+  ['大学 -北京大学', ['zh'], {}],
+  ['东京大', ['zh'], { prefix: true }],
+  ['นักเรี', ['th'], { prefix: true }],
+  ['東京都に住む人', ['ja'], { maxWords: 3 }],
 ];
 const options = (o) => ({ ...o, ...(o.stopWords && { stopWords: new Set(stopWords[o.stopWords]) }) });
 const match = QUERIES.map(([query, codes, o]) => ({
@@ -93,6 +100,9 @@ const TEXTS = [
   ['es', 'Las Noches de verano son largas; había una playa.'],
   ['fr', "L'avion part aujourd'hui, en été."],
   ['hi', 'मैंने किताबें पढ़ीं'],
+  ['zh', '我在北京大学学习，AC米兰有哪些球员？'],
+  ['ja', '東京都に住んでいます。'],
+  ['th', 'นักเรียนไปโรงเรียน'],
 ];
 const highlight = QUERIES.flatMap(([query, codes, o]) =>
   TEXTS.filter(([code]) => codes.includes(code)).map(([code, text]) => {

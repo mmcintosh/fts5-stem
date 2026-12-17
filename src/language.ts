@@ -12,10 +12,26 @@ export interface Language {
   readonly code: string;
   /** English name. */
   readonly name: string;
-  /** The Snowball algorithm. */
+  /** The Snowball algorithm, or `Intl.Segmenter` for a language that is split into words instead. */
   readonly algorithm: string;
   /** Other subtags that select this language (Norwegian: nb, nn). */
   readonly aliases?: readonly string[];
   /** A new stemmer instance. Instances aren't shared between calls; reuse one where you can. */
   createStemmer(): Stemmer;
+  /**
+   * For a language written without spaces between words: a new function that splits text into words.
+   * The rest have none, and their words are what spaces and punctuation separate.
+   */
+  createSplitter?(): Splitter;
 }
+
+/** A word that a {@link Splitter} found, and where in the text. */
+export interface SplitWord {
+  /** The word as the stemmer gets it. It may be written differently in the text (ｶﾞ for ガ). */
+  readonly word: string;
+  readonly start: number;
+  readonly end: number;
+}
+
+/** Splits text into its words, in order, without spaces and punctuation. */
+export type Splitter = (text: string) => SplitWord[];
