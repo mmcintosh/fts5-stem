@@ -20,6 +20,10 @@ import { languages } from '../dist/all.js';
 
 const FILE = new URL('../vectors/vectors.json', import.meta.url);
 const sample = JSON.parse(readFileSync(new URL('../test/fixtures/snowball-sample.json', import.meta.url), 'utf8'));
+// The ported stemmers' fixture: real words (from upstream's tests) first, then random ones.
+for (const [key, { words, fuzz }] of Object.entries(JSON.parse(readFileSync(new URL('../test/fixtures/ported-sample.json', import.meta.url), 'utf8')))) {
+  sample[key] = [...words, ...fuzz];
+}
 const unspaced = JSON.parse(readFileSync(new URL('../test/fixtures/unspaced-sample.json', import.meta.url), 'utf8'));
 const lang = (code) => findLanguage(code, languages);
 

@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { languages } from '../src/all';
 import { ANALYZER_VERSION, cleanStem, createAnalyzer, findLanguage, foldDiacritics, MAX_WORD_LENGTH, WORD_PATTERN } from '../src/index';
@@ -14,10 +13,8 @@ import { arabic } from '../src/languages/ar';
 import { tamil } from '../src/languages/ta';
 import { ukrainian } from '../src/languages/uk';
 import { russian } from '../src/languages/ru';
+import { realWords, sample } from './samples';
 
-const sample: Record<string, [string, string][]> = JSON.parse(
-  readFileSync(new URL('./fixtures/snowball-sample.json', import.meta.url), 'utf8'),
-);
 
 describe('the whole pipeline against upstream', () => {
   // Each upstream vocabulary word, run through analyzeText as text (not one token at a time),
@@ -39,7 +36,7 @@ describe('the whole pipeline against upstream', () => {
         const s = cleanStem(normalized === word ? stem : stemmer.stemWord(normalized));
         return s ? language.code + s : '';
       };
-      const pairs = sample[language.algorithm] ?? [];
+      const pairs = realWords[language.algorithm] ?? [];
       const words = pairs.filter(([word]) => oneWord.test(word));
       expect(words.length / pairs.length).toBeGreaterThan(0.98);
       if (pre) expect(words.filter(([w]) => pre(w) !== w).length / words.length).toBeLessThan(0.05);

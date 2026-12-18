@@ -4,6 +4,10 @@ import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { describe, expect, it } from 'vitest';
 import { languages } from '../src/all';
+import type { Language } from '../src/language';
+
+/** The stemmer's source file: src/snowball/<algorithm>.js, or src/ported/<name>.js for lucene-<name>. */
+const stemmerFile = (l: Language) => (l.algorithm.includes('-') ? `ported/${l.algorithm.split('-')[1]}` : `snowball/${l.algorithm}`);
 
 const root = new URL('..', import.meta.url).pathname;
 const bundle = async (contents: string, minify: boolean) => {
@@ -13,8 +17,8 @@ const bundle = async (contents: string, minify: boolean) => {
   });
   // The stemmers whose source files esbuild pulled into the bundle.
   const stemmers = Object.keys(out.metafile.inputs)
-    .map((f) => /src\/snowball\/(\w+)\.js$/.exec(f)?.[1])
-    .filter((name) => name && name !== 'base-stemmer');
+    .map((f) => /src\/(?:snowball|ported)\/([\w-]+)\.js$/.exec(f)?.[1])
+    .filter((name) => name && !['base-stemmer', 'java-char', 'lucene-core', 'indic'].includes(name));
   return { text: out.outputFiles[0]?.text ?? '', stemmers };
 };
 
@@ -27,8 +31,9 @@ describe('bundles', () => {
     it(`${language.code} bundles only ${language.algorithm}, within budget`, async () => {
       const entry = `export * from './src/languages/${language.code}';`;
       const minified = await bundle(entry, true);
-      expect(minified.stemmers).toEqual(language.createSplitter ? [] : [language.algorithm]);
-      // Measured at Snowball 3.2.1: 1.2 to 3 KB gzip for most, Serbian the largest at 11.9 KB.
+      expect(minified.stemmers).toEqual(language.createSplitter ? [] : [stemmerFile(language).split('/')[1]]);
+      // Measured at Snowball 3.2.1: 1.2 to 3 KB gzip for most, Serbian the largest at 11.9 KB. The
+      // ported stemmers: 0.4 to 8.3 KB, Galician the largest.
       const gzip = gzipSync(minified.text).length;
       expect(gzip).toBeLessThan(13 * 1024);
     });
@@ -67,7 +72,9 @@ describe.skipIf(!built && !process.env.REQUIRE_DIST)('bundles from dist/', () =>
   for (const language of languages) {
     it(`${language.code} from dist/ is its stemmer and little else`, async () => {
       // Split languages have no stemmer, only the splitter: measured at 0.9 KB gzip.
-      const stemmerAlone = language.createSplitter ? 600 : await size(`export { default } from './src/snowball/${language.algorithm}.js';`);
+      const stemmerAlone = language.createSplitter
+        ? 600
+        : await size(`export { ${language.algorithm.includes('-') ? 'stem' : 'default'} } from './src/${stemmerFile(language)}.js';`);
       const entry = await size(`export * from './dist/languages/${language.code}.js';`);
       expect(entry - stemmerAlone).toBeLessThan(600);
     });

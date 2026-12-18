@@ -11,11 +11,10 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { languages } from '../src/all';
 import { ANALYZER_VERSION, createAnalyzer } from '../src/index';
+import { sample } from './samples';
 
-const fixture = new URL('./fixtures/snowball-sample.json', import.meta.url);
 const goldenFile = new URL('./fixtures/analyzer-golden.json', import.meta.url);
 const unspaced: Record<string, string[]> = JSON.parse(readFileSync(new URL('./fixtures/unspaced-sample.json', import.meta.url), 'utf8'));
-const sample: Record<string, [string, string][]> = JSON.parse(readFileSync(fixture, 'utf8'));
 
 const hashes: Record<string, string> = {};
 for (const language of languages) {

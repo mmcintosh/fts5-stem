@@ -12,7 +12,10 @@ export interface Language {
   readonly code: string;
   /** English name. */
   readonly name: string;
-  /** The Snowball algorithm, or `Intl.Segmenter` for a language that is split into words instead. */
+  /**
+   * The Snowball algorithm; for a stemmer ported from elsewhere, its source and language (`lucene-bulgarian`,
+   * `orama-slovenian`); or `Intl.Segmenter` for a language that is split into words instead.
+   */
   readonly algorithm: string;
   /** Other subtags that select this language (Norwegian: nb, nn). */
   readonly aliases?: readonly string[];

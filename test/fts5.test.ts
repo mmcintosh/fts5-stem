@@ -2,16 +2,13 @@
 // as a tagged first piece plus untagged pieces that match other languages. Checked in a real FTS5
 // table (node:sqlite) for every fixture word in every language, under the tokenizer the README
 // documents.
-import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { languages } from '../src/all';
 import { createAnalyzer } from '../src/index';
 import { hindi } from '../src/languages/hi';
+import { sample } from './samples';
 
-const sample: Record<string, [string, string][]> = JSON.parse(
-  readFileSync(new URL('./fixtures/snowball-sample.json', import.meta.url), 'utf8'),
-);
 const TOKENIZER = `unicode61 remove_diacritics 2 categories 'L* N* Co M*'`;
 
 /** The tokens FTS5 makes of each stem, one stem per row. */

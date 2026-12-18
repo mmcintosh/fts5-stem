@@ -2,17 +2,17 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { languages } from '../src/all';
 import { LANGUAGE_ALIASES, LANGUAGE_CODES, SNOWBALL_VERSION } from '../src/index';
+import { portedSample, sample, snowballSample } from './samples';
 
-const sample: Record<string, [string, string][]> = JSON.parse(
-  readFileSync(new URL('./fixtures/snowball-sample.json', import.meta.url), 'utf8'),
-);
-
-/** The languages with a Snowball stemmer. The others are split into words (test/split.test.ts). */
+/** The languages with a stemmer. The others are split into words (test/split.test.ts). */
 const stemmed = languages.filter((l) => !l.createSplitter);
+const ported = stemmed.filter((l) => l.algorithm in portedSample);
 
 describe('languages', () => {
-  it('has one entry per Snowball stemmer and per split language, with unique codes', () => {
-    expect(stemmed.map((l) => l.algorithm).sort()).toEqual(Object.keys(sample).sort());
+  it('has one entry per Snowball stemmer, ported stemmer and split language, with unique codes', () => {
+    expect(stemmed.filter((l) => !ported.includes(l)).map((l) => l.algorithm).sort()).toEqual(Object.keys(snowballSample).sort());
+    expect(ported.map((l) => l.algorithm).sort()).toEqual(Object.keys(portedSample).sort());
+    expect(ported.map((l) => l.code).sort()).toEqual(['bg', 'bn', 'gl', 'lv', 'sl', 'sq', 'te']);
     expect(new Set(languages.map((l) => l.code)).size).toBe(languages.length);
     expect(languages.map((l) => l.code)).toEqual([...LANGUAGE_CODES]);
   });

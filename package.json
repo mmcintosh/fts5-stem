@@ -45,6 +45,16 @@
         "default": "./dist/stopwords.cjs"
       }
     },
+    "./sq": {
+      "import": {
+        "types": "./dist/languages/sq.d.ts",
+        "default": "./dist/languages/sq.js"
+      },
+      "require": {
+        "types": "./dist/languages/sq.d.cts",
+        "default": "./dist/languages/sq.cjs"
+      }
+    },
     "./ar": {
       "import": {
         "types": "./dist/languages/ar.d.ts",
@@ -73,6 +83,26 @@
       "require": {
         "types": "./dist/languages/eu.d.cts",
         "default": "./dist/languages/eu.cjs"
+      }
+    },
+    "./bn": {
+      "import": {
+        "types": "./dist/languages/bn.d.ts",
+        "default": "./dist/languages/bn.js"
+      },
+      "require": {
+        "types": "./dist/languages/bn.d.cts",
+        "default": "./dist/languages/bn.cjs"
+      }
+    },
+    "./bg": {
+      "import": {
+        "types": "./dist/languages/bg.d.ts",
+        "default": "./dist/languages/bg.js"
+      },
+      "require": {
+        "types": "./dist/languages/bg.d.cts",
+        "default": "./dist/languages/bg.cjs"
       }
     },
     "./ca": {
@@ -175,6 +205,16 @@
         "default": "./dist/languages/fr.cjs"
       }
     },
+    "./gl": {
+      "import": {
+        "types": "./dist/languages/gl.d.ts",
+        "default": "./dist/languages/gl.js"
+      },
+      "require": {
+        "types": "./dist/languages/gl.d.cts",
+        "default": "./dist/languages/gl.cjs"
+      }
+    },
     "./de": {
       "import": {
         "types": "./dist/languages/de.d.ts",
@@ -253,6 +293,16 @@
       "require": {
         "types": "./dist/languages/ja.d.cts",
         "default": "./dist/languages/ja.cjs"
+      }
+    },
+    "./lv": {
+      "import": {
+        "types": "./dist/languages/lv.d.ts",
+        "default": "./dist/languages/lv.js"
+      },
+      "require": {
+        "types": "./dist/languages/lv.d.cts",
+        "default": "./dist/languages/lv.cjs"
       }
     },
     "./lt": {
@@ -355,6 +405,16 @@
         "default": "./dist/languages/st.cjs"
       }
     },
+    "./sl": {
+      "import": {
+        "types": "./dist/languages/sl.d.ts",
+        "default": "./dist/languages/sl.js"
+      },
+      "require": {
+        "types": "./dist/languages/sl.d.cts",
+        "default": "./dist/languages/sl.cjs"
+      }
+    },
     "./es": {
       "import": {
         "types": "./dist/languages/es.d.ts",
@@ -383,6 +443,16 @@
       "require": {
         "types": "./dist/languages/ta.d.cts",
         "default": "./dist/languages/ta.cjs"
+      }
+    },
+    "./te": {
+      "import": {
+        "types": "./dist/languages/te.d.ts",
+        "default": "./dist/languages/te.js"
+      },
+      "require": {
+        "types": "./dist/languages/te.d.cts",
+        "default": "./dist/languages/te.cjs"
       }
     },
     "./th": {
@@ -443,6 +513,8 @@
     "pack:check": "pnpm build && publint --strict && attw --pack . --profile node16",
     "vendor": "tools/vendor-snowball.sh",
     "vendor:check": "tools/vendor-snowball.sh --check",
+    "ported": "node tools/vendor-ported.mjs",
+    "ported:check": "node tools/vendor-ported.mjs --check",
     "stopwords": "node tools/vendor-stopwords.mjs",
     "stopwords:check": "node tools/vendor-stopwords.mjs --check",
     "vectors": "node tools/gen-vectors.mjs",
