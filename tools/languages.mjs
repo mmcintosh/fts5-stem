@@ -1,11 +1,14 @@
 // The language table. tools/gen-languages.mjs writes src/languages/*.ts and src/all.ts from it.
 // code: the BCP 47 primary language subtag, also the tag on every stem.
+// algorithm: the Snowball stemmer. Languages without one are written without spaces between words,
+// and src/split.ts splits them with Intl.Segmenter.
 // aliases: other subtags that select the same stemmer (their stems share the code's tag).
 export const LANGUAGES = [
   { code: 'ar', name: 'Arabic', algorithm: 'arabic' },
   { code: 'hy', name: 'Armenian', algorithm: 'armenian' },
   { code: 'eu', name: 'Basque', algorithm: 'basque' },
   { code: 'ca', name: 'Catalan', algorithm: 'catalan' },
+  { code: 'zh', name: 'Chinese' },
   { code: 'cs', name: 'Czech', algorithm: 'czech' },
   { code: 'da', name: 'Danish', algorithm: 'danish' },
   { code: 'nl', name: 'Dutch', algorithm: 'dutch' },
@@ -21,6 +24,7 @@ export const LANGUAGES = [
   { code: 'id', name: 'Indonesian', algorithm: 'indonesian' },
   { code: 'ga', name: 'Irish', algorithm: 'irish' },
   { code: 'it', name: 'Italian', algorithm: 'italian' },
+  { code: 'ja', name: 'Japanese' },
   { code: 'lt', name: 'Lithuanian', algorithm: 'lithuanian' },
   { code: 'ne', name: 'Nepali', algorithm: 'nepali' },
   { code: 'no', name: 'Norwegian', algorithm: 'norwegian', aliases: ['nb', 'nn'] },
@@ -34,6 +38,7 @@ export const LANGUAGES = [
   { code: 'es', name: 'Spanish', algorithm: 'spanish' },
   { code: 'sv', name: 'Swedish', algorithm: 'swedish' },
   { code: 'ta', name: 'Tamil', algorithm: 'tamil' },
+  { code: 'th', name: 'Thai' },
   { code: 'tr', name: 'Turkish', algorithm: 'turkish' },
   { code: 'uk', name: 'Ukrainian', algorithm: 'ukrainian' },
   { code: 'yi', name: 'Yiddish', algorithm: 'yiddish' },

@@ -1,4 +1,4 @@
-import type { Language } from './language';
+import type { Language, SplitWord } from './language';
 import { cleanStem, ELISION, foldDiacritics, MAX_WORD_LENGTH, PRE_NORMALIZE, prepareWord, WORDS } from './normalize';
 import { SNOWBALL_VERSION } from './version';
 
@@ -24,6 +24,13 @@ export interface AnalyzerOptions {
 /** A word in the original text, with its offsets, for highlighting. */
 export interface TokenSpan {
   readonly text: string;
+  readonly start: number;
+  readonly end: number;
+}
+
+/** A word's place in the original text and its stem, as the stem column has it. */
+export interface StemSpan {
+  readonly stem: string;
   readonly start: number;
   readonly end: number;
 }
@@ -55,6 +62,12 @@ export interface Analyzer {
   stemWord(word: string): string;
   /** The words of the original text with their offsets (for highlighting). */
   tokenSpans(text: TextInput): TokenSpan[];
+  /**
+   * The words that have a stem, with their offsets and their stems as analyzeText gives them. In a
+   * language written without spaces, use this rather than splitting the text a word at a time:
+   * where a word ends depends on what's around it.
+   */
+  stemSpans(text: TextInput): StemSpan[];
 }
 
 const asText = (value: TextInput, name: string): string => {
@@ -82,6 +95,7 @@ export function createAnalyzer(language: Language, options: AnalyzerOptions = {}
   const tag = options.tag === false ? '' : language.code;
   const elision = ELISION[language.code];
   const preNormalize = PRE_NORMALIZE[language.code];
+  const splitter = language.createSplitter?.();
 
   const stemWord = (word: string): string => {
     if (word.length > MAX_WORD_LENGTH) return '';
@@ -93,15 +107,21 @@ export function createAnalyzer(language: Language, options: AnalyzerOptions = {}
     return cleanStem(stemmer.stemWord(w));
   };
 
+  /** The text's words: what the language's splitter finds, or else what spaces and punctuation separate. */
+  const words = (text: string): SplitWord[] =>
+    splitter
+      ? splitter(text)
+      : [...text.matchAll(WORDS)].map((m) => ({ word: m[0], start: m.index, end: m.index + m[0].length }));
+
   /** The stems of the text's words, in order; with accentFree, each accented word's extra stem after its own. */
   const stems = function* (text: string, accentFree: boolean): Generator<string> {
-    for (const match of text.matchAll(WORDS)) {
-      const stem = stemWord(match[0]);
+    for (const { word } of words(text)) {
+      const stem = stemWord(word);
       if (!stem) continue;
       yield tag + stem;
       if (!accentFree) continue;
-      const bare = foldDiacritics(match[0]);
-      if (bare === match[0].normalize('NFC')) continue;
+      const bare = foldDiacritics(word);
+      if (bare === word.normalize('NFC')) continue;
       const other = stemWord(bare);
       if (other && foldDiacritics(other) !== foldDiacritics(stem)) yield tag + other;
     }
@@ -125,12 +145,15 @@ export function createAnalyzer(language: Language, options: AnalyzerOptions = {}
       return out;
     },
     stemWord,
-    tokenSpans: (text) =>
-      [...asText(text, 'tokenSpans').matchAll(WORDS)].map((m) => ({
-        text: m[0],
-        start: m.index,
-        end: m.index + m[0].length,
-      })),
+    tokenSpans: (text) => {
+      const s = asText(text, 'tokenSpans');
+      return words(s).map(({ start, end }) => ({ text: s.slice(start, end), start, end }));
+    },
+    stemSpans: (text) =>
+      words(asText(text, 'stemSpans')).flatMap(({ word, start, end }) => {
+        const stem = stemWord(word);
+        return stem ? [{ stem: tag + stem, start, end }] : [];
+      }),
   };
 }
 

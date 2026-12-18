@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+Existing indexes stay current: nothing changes for the 35 languages there were.
+
+- **Chinese, Japanese and Thai** (`fts5-stem/zh`, `fts5-stem/ja`, `fts5-stem/th`), which are written without spaces. Their text is split into words with the runtime's `Intl.Segmenter`, and the words are indexed, searched and highlighted as stems are in other languages. On MIRACL questions, nDCG@10 rises from 0.002 to 0.290 in Chinese, 0.080 to 0.453 in Japanese and 0.183 to 0.474 in Thai.
+- `Analyzer.stemSpans()` gives each word's stem with its place in the text.
+- The highlighter joins marks that touch, and when a word is being typed in unspaced text, marks what was typed rather than the whole stretch.
+
 ## 0.1.0-alpha.4 (2026-12-16)
 
 The analyzer and the search table are unchanged since 0.1.0-alpha.3, so an existing index stays current.

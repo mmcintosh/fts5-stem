@@ -75,7 +75,9 @@ if (process.env.WORKER) {
     const out = [];
     for (const [qid, original] of topics) {
       const text = QUERY_FOLD ? stripAccents(original) : original;
-      let words = [...new Set((an ? an.tokenSpans(text).map((s) => s.text) : text.match(wordRe) ?? []))];
+      // In a language written without spaces, match() looks for a whole stretch of text as typed in the
+      // text columns, and for the words it splits into only in the stem columns.
+      let words = [...new Set(an && !language.createSplitter ? an.tokenSpans(text).map((s) => s.text) : text.match(wordRe) ?? [])];
       if (stopKeys) {
         const kept = words.filter((w) => !stopKeys.has(stopWordKey(w)));
         if (kept.length) words = kept;

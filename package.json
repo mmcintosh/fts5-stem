@@ -85,6 +85,16 @@
         "default": "./dist/languages/ca.cjs"
       }
     },
+    "./zh": {
+      "import": {
+        "types": "./dist/languages/zh.d.ts",
+        "default": "./dist/languages/zh.js"
+      },
+      "require": {
+        "types": "./dist/languages/zh.d.cts",
+        "default": "./dist/languages/zh.cjs"
+      }
+    },
     "./cs": {
       "import": {
         "types": "./dist/languages/cs.d.ts",
@@ -235,6 +245,16 @@
         "default": "./dist/languages/it.cjs"
       }
     },
+    "./ja": {
+      "import": {
+        "types": "./dist/languages/ja.d.ts",
+        "default": "./dist/languages/ja.js"
+      },
+      "require": {
+        "types": "./dist/languages/ja.d.cts",
+        "default": "./dist/languages/ja.cjs"
+      }
+    },
     "./lt": {
       "import": {
         "types": "./dist/languages/lt.d.ts",
@@ -363,6 +383,16 @@
       "require": {
         "types": "./dist/languages/ta.d.cts",
         "default": "./dist/languages/ta.cjs"
+      }
+    },
+    "./th": {
+      "import": {
+        "types": "./dist/languages/th.d.ts",
+        "default": "./dist/languages/th.js"
+      },
+      "require": {
+        "types": "./dist/languages/th.d.cts",
+        "default": "./dist/languages/th.cjs"
       }
     },
     "./tr": {

@@ -8,6 +8,8 @@
 //   earlier default) and against the weighting chosen on train; and stems at 8 times.
 // - Accent-free stems: the fold table against the plain one, for questions as asked and
 //   typed without accents.
+// - Chinese, Japanese and Thai: the default weights against exact 1 (a search without the
+//   language) and against the weighting chosen on train.
 // - Stop words: each weighting with and without the language's stop words. Runs of one
 //   language list the dev questions in the same order (the same WORKERS split it), which the
 //   paired test relies on; run.mjs records each run's question ids from round 2 on (devQids),
@@ -100,4 +102,13 @@ for (const l of LANGS) {
     if (!ndcg(base, name) || !ndcg(stop, name)) continue;
     console.log(`  ${l} ${name.padEnd(17)} ${f3(mean(ndcg(base, name)))} to ${f3(mean(ndcg(stop, name)))}: ${vs(ndcg(stop, name), ndcg(base, name))}`);
   }
+}
+
+console.log('\nChinese, Japanese and Thai, split into words: the default weights against the text columns alone (exact 1, a search without the language)');
+for (const l of ['zh', 'ja', 'th']) {
+  const r = read(l);
+  if (!r) continue;
+  const [e, d, s] = ['exact 1', 'exact 1 + stem 4', 'stem 2'].map((n) => ndcg(r, n));
+  const best = r.chosen['exact + stem (best weights)'];
+  console.log(`  ${l} ${r.info.passages} passages, ${d.length} questions | exact 1 ${f3(mean(e))} | default ${f3(mean(d))} (${vs(d, e)}) | stems alone ${f3(mean(s))} | vs ${best} (${f3(mean(ndcg(r, best)))}): ${vs(d, ndcg(r, best))} | R@100 ${f3(mean(r.dev['exact 1'].recall))} to ${f3(mean(r.dev['exact 1 + stem 4'].recall))}`);
 }

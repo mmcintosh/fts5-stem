@@ -57,6 +57,14 @@ describe('correct', () => {
     expect(titles('musem', english)).toEqual([]);
     expect(titles((await correct('musem')).query, english)).toEqual(['The museum']);
   });
+  it("doesn't suggest a word with the unspaced text it touches", async () => {
+    const own = new DatabaseSync(':memory:');
+    const list = defineWordList(docs);
+    for (const sql of [...docs.createSql(), ...list.createSql()]) own.exec(sql);
+    for (let i = 1; i <= 120; i++) own.prepare(docs.insertSql()).run(...docs.insertParams(i, english, ['x', 'microsoft的 產品']));
+    await list.refresh(sqliteRunner(own));
+    expect((await list.correct(sqliteRunner(own), 'microsft', english)).corrections).toEqual([]);
+  });
   it('keeps the rest of the query as typed', async () => {
     const r = await correct('  The Musem, "opening hours"  -lisbon (madird)');
     expect(r.query).toBe('  The museum, "opening hours"  -lisbon (madrid)');

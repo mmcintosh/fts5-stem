@@ -14,7 +14,7 @@
   - `untagged`, `analyzeText` with `tag: false`;
   - `stemWord`: each word of the input as `[start, end, stem]`, offsets in UTF-16 code units, as `tokenSpans` gives them.
 
-  The inputs are about 60 words from Snowball's own test vocabulary for the language, their decomposed (NFD) forms where those differ, five short sentences, and the same edge cases for every language: case, accents, every kind of apostrophe, joiners, other scripts, numbers, a word too long to stem, and empty input.
+  The inputs are about 60 words from Snowball's own test vocabulary for the language, their decomposed (NFD) forms where those differ, five short sentences, and the same edge cases for every language: case, accents, every kind of apostrophe, joiners, other scripts, numbers, a word too long to stem, and empty input. For Chinese, Japanese and Thai they are ten sentences each, and the same edge cases. Those three are split into words by ICU's dictionaries (`Intl.Segmenter` in JavaScript), so a port needs ICU too, and another ICU version may split a rare word differently.
 - **`foldDiacritics`**: `[input, output]` pairs, FTS5's accent folding as the package reproduces it.
 - **`stopWordKey`**: `[word, key]` pairs, how stop words are compared.
 - **`stopWords`**: each list, by language code, as `fts5-stem/stopwords` exports it.

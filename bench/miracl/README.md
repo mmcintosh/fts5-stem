@@ -62,9 +62,10 @@ Data and indexes go to `bench/miracl/work/`, which git ignores (`MIRACL_WORK` to
 
 ## Results
 
-Nine languages, with this package's analyzer and tokenizer, in two runs:
+Twelve languages, with this package's analyzer and tokenizer, in three runs:
 - Spanish, French and Hindi on 2026-12-05 and 06, with analyzer `fts5-snowball-2` (until 0.1.0 the package was called fts5-snowball, and its analyzer versions with it), package commit 7c1bbae. That analyzer didn't yet index accent-free stems; the `fold` table stood in for them.
 - Arabic, German, English, Persian, Finnish and Indonesian on 2026-12-14 and 15, with analyzer `fts5-stem-3`, package commit 68c3c96. Their `docs` table holds the accent-free stems, so there is no `fold` table.
+- Chinese, Japanese and Thai on 2026-12-17, with analyzer `fts5-stem-3` and `Intl.Segmenter` in Node 24, package commit a562c18. Their stem columns hold the words the text is split into; see the end of this section.
 
 Each language's full output is in `results/`: `LANG.txt` and `LANG.json`, `-qfold` for questions typed without accents, and `-stop` with stop words left out. `node bench/miracl/compare.mjs` prints the comparisons below.
 
@@ -113,5 +114,18 @@ Each runs with and without stop words. dev nDCG@10, and in brackets the differen
 - **Neither combination beats any word.** Putting the all-words matches first is worse in Spanish and French (p < 0.001 and p 0.001 without stop words), since `bm25()` already ranks rows with more of the words higher. All words "or else" any word is within 0.01, and saves little time, because all words rarely fills a page: Spanish needed the second query for 521 of 648 questions with stop words left out, and the two queries together took a median 68 ms on D1 against 74 ms for any word alone ([bench/d1-speed](../d1-speed)).
 - **Any word with stop words left out is the strategy for questions on large tables** in Spanish and French: as good as with every word, and on D1 24 times faster. In Hindi, leave the stop words in: 0.414 against 0.394.
 - `run.mjs` builds its own query rather than calling `match()`, so its scores differ slightly: 0.468 in Spanish for the same table and weights, against 0.464 here.
+
+**Chinese, Japanese and Thai**, split into words. In the `docs` table, the text columns hold the text as written, and the stem columns the words `Intl.Segmenter` splits it into. As `match()` does, the query looks for each stretch of text between spaces and punctuation as typed in the text columns, and for its words in the stem columns. So `exact 1` is a search without the language. dev nDCG@10:
+
+| Language | Passages | Dev questions | Exact 1 | Stems alone (stem 2) | Exact 1 + stem 4 (the default) | Chosen on train |
+|---|---|---|---|---|---|---|
+| Chinese | 998,463 of 4.9M | 393 | 0.002 | 0.295 | 0.290 | 0.297 (exact 4 + stem 2) |
+| Japanese | 1,025,707 of 7.0M | 860 | 0.080 | 0.459 | 0.453 | 0.453 (exact 1 + stem 4) |
+| Thai | 542,166, all | 733 | 0.183 | 0.468 | 0.474 | 0.477 (exact 4 + stem 4) |
+
+- The default against exact 1: +0.289, +0.373 and +0.290, each p < 0.001. Against the weighting chosen on train: Chinese -0.007 (p 0.27), Thai -0.003 (p 0.37), so the default stays. Recall@100 rises from 0.014 to 0.711 in Chinese, 0.210 to 0.902 in Japanese, 0.471 to 0.881 in Thai.
+- `porter` is no better than exact words in any of the three (Japanese -0.006, p 0.003).
+- Chinese is sampled at 1 in 5, Japanese at 1 in 7.
+- A first run of these three looked for each split word in the text columns too, which `match()` never does: there such a word is found only where it stands alone between punctuation, which is rare, so `bm25()` overrated it and exact words seemed to lower the score. `run.mjs` now builds the query as `match()` does.
 
 An earlier pilot (2026-12-04) used a different analyzer and the default tokenizer. The results above replace it.

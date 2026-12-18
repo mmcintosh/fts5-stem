@@ -6,13 +6,16 @@ import { createAnalyzer, findLanguage } from '../../dist/index.js';
 import { languages } from '../../dist/all.js';
 const ROOT = `${process.env.MIRACL_WORK ?? new URL('work', import.meta.url).pathname}/`;
 const L = process.argv[2], N = Number(process.argv[3] ?? 10);
-const an = createAnalyzer(findLanguage(L, languages));
+const language = findLanguage(L, languages);
+const an = createAnalyzer(language);
+const wordRe = /[\p{L}\p{N}\p{M}]+(?:['’][\p{L}\p{N}\p{M}]+)*/gu;
 const db = new DatabaseSync(`${ROOT}db/${L}.db`, { readOnly: true });
 const quote = (t) => `"${t.replaceAll('"', '""')}"`;
 const topics = fs.readFileSync(`${ROOT}data/${L}/topics-dev.tsv`, 'utf8').split('\n').filter(Boolean).slice(0, N).map((l) => l.split('\t'));
 let same = 0, total = 0;
 for (const [, text] of topics) {
-  const exact = [...new Set(an.tokenSpans(text).map((s) => s.text))].map(quote).join(' OR ');
+  // As run.mjs: whole stretches of text in a language written without spaces.
+  const exact = [...new Set(language.createSplitter ? text.match(wordRe) : an.tokenSpans(text).map((s) => s.text))].map(quote).join(' OR ');
   const stems = an.analyzeQuery(text).map(quote).join(' OR ');
   const sep = db.prepare('SELECT rowid, bm25(docs, 5, 1, 0, 0) s FROM docs WHERE docs MATCH ? ORDER BY s LIMIT 100').all(`{title body} : (${exact})`);
   const comb = db.prepare('SELECT rowid, bm25(docs, 5, 1, 0, 0) s FROM docs WHERE docs MATCH ?').all(`({title body} : (${exact})) OR ({title_stem body_stem} : (${stems}))`).filter((r) => r.s < 0).sort((a, b) => a.s - b.s).slice(0, 100);

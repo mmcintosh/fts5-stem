@@ -1,9 +1,10 @@
-// A fingerprint of the analyzer's output for every language, over the fixture words and their
-// NFD forms, from the built package. Each runtime brings its own Unicode data (normalization,
+// A fingerprint of the analyzer's output for every language, over the fixture words (sentences, for
+// languages written without spaces) and their NFD forms, from the built package. Each runtime brings its own Unicode data (normalization,
 // locale casing, regular expressions), so the fingerprints must be identical everywhere.
 import { createAnalyzer } from '../../dist/index.js';
 import { languages } from '../../dist/all.js';
 import sample from '../fixtures/snowball-sample.json' with { type: 'json' };
+import unspaced from '../fixtures/unspaced-sample.json' with { type: 'json' };
 
 /** FNV-1a, 32 bits: no crypto API needed, so it runs the same in every runtime. */
 function fnv1a(text) {
@@ -16,7 +17,7 @@ export function hashes() {
   const out = {};
   for (const language of languages) {
     const analyzer = createAnalyzer(language);
-    const words = (sample[language.algorithm] ?? []).map(([word]) => word);
+    const words = unspaced[language.code] ?? sample[language.algorithm].map(([word]) => word);
     out[language.code] = fnv1a(words.flatMap((w) => [analyzer.analyzeText(w), analyzer.analyzeText(w.normalize('NFD'))]).join('\n'));
   }
   return out;

@@ -6572,6 +6572,905 @@
     ]
    }
   ],
+  "zh": [
+   {
+    "input": "北京大学是中国著名的高等学府。",
+    "analyzeText": "zh北京 zh大学 zh是 zh中国 zh著名 zh的 zh高等学府",
+    "analyzeQuery": [
+     "zh北京",
+     "zh大学",
+     "zh是",
+     "zh中国",
+     "zh著名",
+     "zh的",
+     "zh高等学府"
+    ],
+    "untagged": "北京 大学 是 中国 著名 的 高等学府",
+    "stemWord": [
+     [
+      0,
+      2,
+      "北京"
+     ],
+     [
+      2,
+      4,
+      "大学"
+     ],
+     [
+      4,
+      5,
+      "是"
+     ],
+     [
+      5,
+      7,
+      "中国"
+     ],
+     [
+      7,
+      9,
+      "著名"
+     ],
+     [
+      9,
+      10,
+      "的"
+     ],
+     [
+      10,
+      14,
+      "高等学府"
+     ]
+    ]
+   },
+   {
+    "input": "我在上海学习历史，每天看书。",
+    "analyzeText": "zh我在 zh上海 zh学习 zh历史 zh每天 zh看书",
+    "analyzeQuery": [
+     "zh我在",
+     "zh上海",
+     "zh学习",
+     "zh历史",
+     "zh每天",
+     "zh看书"
+    ],
+    "untagged": "我在 上海 学习 历史 每天 看书",
+    "stemWord": [
+     [
+      0,
+      2,
+      "我在"
+     ],
+     [
+      2,
+      4,
+      "上海"
+     ],
+     [
+      4,
+      6,
+      "学习"
+     ],
+     [
+      6,
+      8,
+      "历史"
+     ],
+     [
+      9,
+      11,
+      "每天"
+     ],
+     [
+      11,
+      13,
+      "看书"
+     ]
+    ]
+   },
+   {
+    "input": "搜尋引擎可以幫助你找到資料。",
+    "analyzeText": "zh搜尋引擎 zh可以 zh幫助 zh你 zh找到 zh資料",
+    "analyzeQuery": [
+     "zh搜尋引擎",
+     "zh可以",
+     "zh幫助",
+     "zh你",
+     "zh找到",
+     "zh資料"
+    ],
+    "untagged": "搜尋引擎 可以 幫助 你 找到 資料",
+    "stemWord": [
+     [
+      0,
+      4,
+      "搜尋引擎"
+     ],
+     [
+      4,
+      6,
+      "可以"
+     ],
+     [
+      6,
+      8,
+      "幫助"
+     ],
+     [
+      8,
+      9,
+      "你"
+     ],
+     [
+      9,
+      11,
+      "找到"
+     ],
+     [
+      11,
+      13,
+      "資料"
+     ]
+    ]
+   },
+   {
+    "input": "AC米兰有哪些球员？",
+    "analyzeText": "zhac zh米兰 zh有 zh哪些 zh球员",
+    "analyzeQuery": [
+     "zhac",
+     "zh米兰",
+     "zh有",
+     "zh哪些",
+     "zh球员"
+    ],
+    "untagged": "ac 米兰 有 哪些 球员",
+    "stemWord": [
+     [
+      0,
+      2,
+      "ac"
+     ],
+     [
+      2,
+      4,
+      "米兰"
+     ],
+     [
+      4,
+      5,
+      "有"
+     ],
+     [
+      5,
+      7,
+      "哪些"
+     ],
+     [
+      7,
+      9,
+      "球员"
+     ]
+    ]
+   },
+   {
+    "input": "2022年冬奥会在北京举行。",
+    "analyzeText": "zh2022 zh年 zh冬 zh奥会 zh在 zh北京 zh举行",
+    "analyzeQuery": [
+     "zh2022",
+     "zh年",
+     "zh冬",
+     "zh奥会",
+     "zh在",
+     "zh北京",
+     "zh举行"
+    ],
+    "untagged": "2022 年 冬 奥会 在 北京 举行",
+    "stemWord": [
+     [
+      0,
+      4,
+      "2022"
+     ],
+     [
+      4,
+      5,
+      "年"
+     ],
+     [
+      5,
+      6,
+      "冬"
+     ],
+     [
+      6,
+      8,
+      "奥会"
+     ],
+     [
+      8,
+      9,
+      "在"
+     ],
+     [
+      9,
+      11,
+      "北京"
+     ],
+     [
+      11,
+      13,
+      "举行"
+     ]
+    ]
+   },
+   {
+    "input": "电脑和手机的价格是多少",
+    "analyzeText": "zh电脑 zh和 zh手机 zh的 zh价格 zh是 zh多少",
+    "analyzeQuery": [
+     "zh电脑",
+     "zh和",
+     "zh手机",
+     "zh的",
+     "zh价格",
+     "zh是",
+     "zh多少"
+    ],
+    "untagged": "电脑 和 手机 的 价格 是 多少",
+    "stemWord": [
+     [
+      0,
+      2,
+      "电脑"
+     ],
+     [
+      2,
+      3,
+      "和"
+     ],
+     [
+      3,
+      5,
+      "手机"
+     ],
+     [
+      5,
+      6,
+      "的"
+     ],
+     [
+      6,
+      8,
+      "价格"
+     ],
+     [
+      8,
+      9,
+      "是"
+     ],
+     [
+      9,
+      11,
+      "多少"
+     ]
+    ]
+   },
+   {
+    "input": "香港天氣很好",
+    "analyzeText": "zh香港 zh天氣 zh很好",
+    "analyzeQuery": [
+     "zh香港",
+     "zh天氣",
+     "zh很好"
+    ],
+    "untagged": "香港 天氣 很好",
+    "stemWord": [
+     [
+      0,
+      2,
+      "香港"
+     ],
+     [
+      2,
+      4,
+      "天氣"
+     ],
+     [
+      4,
+      6,
+      "很好"
+     ]
+    ]
+   },
+   {
+    "input": "他喜欢喝茶和咖啡",
+    "analyzeText": "zh他 zh喜欢 zh喝茶 zh和 zh咖啡",
+    "analyzeQuery": [
+     "zh他",
+     "zh喜欢",
+     "zh喝茶",
+     "zh和",
+     "zh咖啡"
+    ],
+    "untagged": "他 喜欢 喝茶 和 咖啡",
+    "stemWord": [
+     [
+      0,
+      1,
+      "他"
+     ],
+     [
+      1,
+      3,
+      "喜欢"
+     ],
+     [
+      3,
+      5,
+      "喝茶"
+     ],
+     [
+      5,
+      6,
+      "和"
+     ],
+     [
+      6,
+      8,
+      "咖啡"
+     ]
+    ]
+   },
+   {
+    "input": "ＡＢＣ公司成立于1998年",
+    "analyzeText": "zhabc zh公司 zh成立 zh于 zh1998 zh年",
+    "analyzeQuery": [
+     "zhabc",
+     "zh公司",
+     "zh成立",
+     "zh于",
+     "zh1998",
+     "zh年"
+    ],
+    "untagged": "abc 公司 成立 于 1998 年",
+    "stemWord": [
+     [
+      0,
+      3,
+      "abc"
+     ],
+     [
+      3,
+      5,
+      "公司"
+     ],
+     [
+      5,
+      7,
+      "成立"
+     ],
+     [
+      7,
+      8,
+      "于"
+     ],
+     [
+      8,
+      12,
+      "1998"
+     ],
+     [
+      12,
+      13,
+      "年"
+     ]
+    ]
+   },
+   {
+    "input": "中国 经济 发展",
+    "analyzeText": "zh中国 zh经济 zh发展",
+    "analyzeQuery": [
+     "zh中国",
+     "zh经济",
+     "zh发展"
+    ],
+    "untagged": "中国 经济 发展",
+    "stemWord": [
+     [
+      0,
+      2,
+      "中国"
+     ],
+     [
+      3,
+      5,
+      "经济"
+     ],
+     [
+      6,
+      8,
+      "发展"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "zhnoche zhnoche zhnoche",
+    "analyzeQuery": [
+     "zhnoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "zhhabía zhhabía zhhabia",
+    "analyzeQuery": [
+     "zhhabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "zhcafé zhcafé",
+    "analyzeQuery": [
+     "zhcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "zhlavion zhlavion zhlavion zhdété",
+    "analyzeQuery": [
+     "zhlavion",
+     "zhdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "zhaujourdhui",
+    "analyzeQuery": [
+     "zhaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "zhi̇stanbul zhişik zhışık",
+    "analyzeQuery": [
+     "zhi̇stanbul",
+     "zhişik",
+     "zhışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "zhfinancial zhflow",
+    "analyzeQuery": [
+     "zhfinancial",
+     "zhflow"
+    ],
+    "untagged": "financial flow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "financial"
+     ],
+     [
+      9,
+      12,
+      "flow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "zhnaïve zhfaçade",
+    "analyzeQuery": [
+     "zhnaïve",
+     "zhfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "zhe zhmail zhco zhop",
+    "analyzeQuery": [
+     "zhe",
+     "zhmail",
+     "zhco",
+     "zhop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "zhsofthyphen",
+    "analyzeQuery": [
+     "zhsofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "zhآئینها zhو zhقوانین",
+    "analyzeQuery": [
+     "zhآئینها",
+     "zhو",
+     "zhقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "zhكتاب zhكتابي",
+    "analyzeQuery": [
+     "zhكتاب",
+     "zhكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "zhकिताबें zhपढ़ीं",
+    "analyzeQuery": [
+     "zhकिताबें",
+     "zhपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "zhक़िला",
+    "analyzeQuery": [
+     "zhक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "zhмосква zhёлка",
+    "analyzeQuery": [
+     "zhмосква",
+     "zhёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "zhελληνικά",
+    "analyzeQuery": [
+     "zhελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "zh東京 zh都 zhに zh住む",
+    "analyzeQuery": [
+     "zh東京",
+     "zh都",
+     "zhに",
+     "zh住む"
+    ],
+    "untagged": "東京 都 に 住む",
+    "stemWord": [
+     [
+      0,
+      2,
+      "東京"
+     ],
+     [
+      2,
+      3,
+      "都"
+     ],
+     [
+      3,
+      4,
+      "に"
+     ],
+     [
+      4,
+      6,
+      "住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "zh123 zh4 zh5 zh3 zh14 zh2026 zh12 zh06",
+    "analyzeQuery": [
+     "zh123",
+     "zh4",
+     "zh5",
+     "zh3",
+     "zh14",
+     "zh2026",
+     "zh12",
+     "zh06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "zhy",
+    "analyzeQuery": [
+     "zhy"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "cs": [
    {
     "input": "a",
@@ -33583,6 +34482,928 @@
     ]
    }
   ],
+  "ja": [
+   {
+    "input": "東京都に住んでいます。",
+    "analyzeText": "ja東京 ja都 jaに ja住 jaんで jaい jaます",
+    "analyzeQuery": [
+     "ja東京",
+     "ja都",
+     "jaに",
+     "ja住",
+     "jaんで",
+     "jaい",
+     "jaます"
+    ],
+    "untagged": "東京 都 に 住 んで い ます",
+    "stemWord": [
+     [
+      0,
+      2,
+      "東京"
+     ],
+     [
+      2,
+      3,
+      "都"
+     ],
+     [
+      3,
+      4,
+      "に"
+     ],
+     [
+      4,
+      5,
+      "住"
+     ],
+     [
+      5,
+      7,
+      "んで"
+     ],
+     [
+      7,
+      8,
+      "い"
+     ],
+     [
+      8,
+      10,
+      "ます"
+     ]
+    ]
+   },
+   {
+    "input": "日本で最も古い地下鉄は1927年に開業した。",
+    "analyzeText": "ja日本 jaで ja最も ja古い ja地下鉄 jaは ja1927 ja年 jaに ja開業 jaした",
+    "analyzeQuery": [
+     "ja日本",
+     "jaで",
+     "ja最も",
+     "ja古い",
+     "ja地下鉄",
+     "jaは",
+     "ja1927",
+     "ja年",
+     "jaに",
+     "ja開業",
+     "jaした"
+    ],
+    "untagged": "日本 で 最も 古い 地下鉄 は 1927 年 に 開業 した",
+    "stemWord": [
+     [
+      0,
+      2,
+      "日本"
+     ],
+     [
+      2,
+      3,
+      "で"
+     ],
+     [
+      3,
+      5,
+      "最も"
+     ],
+     [
+      5,
+      7,
+      "古い"
+     ],
+     [
+      7,
+      10,
+      "地下鉄"
+     ],
+     [
+      10,
+      11,
+      "は"
+     ],
+     [
+      11,
+      15,
+      "1927"
+     ],
+     [
+      15,
+      16,
+      "年"
+     ],
+     [
+      16,
+      17,
+      "に"
+     ],
+     [
+      17,
+      19,
+      "開業"
+     ],
+     [
+      19,
+      21,
+      "した"
+     ]
+    ]
+   },
+   {
+    "input": "検索エンジンを使って情報を探す。",
+    "analyzeText": "ja検索 jaエンジン jaを ja使 jaって ja情報 jaを ja探す",
+    "analyzeQuery": [
+     "ja検索",
+     "jaエンジン",
+     "jaを",
+     "ja使",
+     "jaって",
+     "ja情報",
+     "ja探す"
+    ],
+    "untagged": "検索 エンジン を 使 って 情報 を 探す",
+    "stemWord": [
+     [
+      0,
+      2,
+      "検索"
+     ],
+     [
+      2,
+      6,
+      "エンジン"
+     ],
+     [
+      6,
+      7,
+      "を"
+     ],
+     [
+      7,
+      8,
+      "使"
+     ],
+     [
+      8,
+      10,
+      "って"
+     ],
+     [
+      10,
+      12,
+      "情報"
+     ],
+     [
+      12,
+      13,
+      "を"
+     ],
+     [
+      13,
+      15,
+      "探す"
+     ]
+    ]
+   },
+   {
+    "input": "ｶﾞｽ料金が高い",
+    "analyzeText": "jaガス ja料金 jaが ja高い",
+    "analyzeQuery": [
+     "jaガス",
+     "ja料金",
+     "jaが",
+     "ja高い"
+    ],
+    "untagged": "ガス 料金 が 高い",
+    "stemWord": [
+     [
+      0,
+      3,
+      "ガス"
+     ],
+     [
+      3,
+      5,
+      "料金"
+     ],
+     [
+      5,
+      6,
+      "が"
+     ],
+     [
+      6,
+      8,
+      "高い"
+     ]
+    ]
+   },
+   {
+    "input": "ガス料金が高い",
+    "analyzeText": "jaガス ja料金 jaが ja高い",
+    "analyzeQuery": [
+     "jaガス",
+     "ja料金",
+     "jaが",
+     "ja高い"
+    ],
+    "untagged": "ガス 料金 が 高い",
+    "stemWord": [
+     [
+      0,
+      2,
+      "ガス"
+     ],
+     [
+      2,
+      4,
+      "料金"
+     ],
+     [
+      4,
+      5,
+      "が"
+     ],
+     [
+      5,
+      7,
+      "高い"
+     ]
+    ]
+   },
+   {
+    "input": "NHKのニュースを見る",
+    "analyzeText": "janhk jaの jaニュース jaを ja見る",
+    "analyzeQuery": [
+     "janhk",
+     "jaの",
+     "jaニュース",
+     "jaを",
+     "ja見る"
+    ],
+    "untagged": "nhk の ニュース を 見る",
+    "stemWord": [
+     [
+      0,
+      3,
+      "nhk"
+     ],
+     [
+      3,
+      4,
+      "の"
+     ],
+     [
+      4,
+      8,
+      "ニュース"
+     ],
+     [
+      8,
+      9,
+      "を"
+     ],
+     [
+      9,
+      11,
+      "見る"
+     ]
+    ]
+   },
+   {
+    "input": "学校へ行く前に朝ご飯を食べる",
+    "analyzeText": "ja学校 jaへ ja行く ja前 jaに ja朝 jaご飯 jaを ja食べる",
+    "analyzeQuery": [
+     "ja学校",
+     "jaへ",
+     "ja行く",
+     "ja前",
+     "jaに",
+     "ja朝",
+     "jaご飯",
+     "jaを",
+     "ja食べる"
+    ],
+    "untagged": "学校 へ 行く 前 に 朝 ご飯 を 食べる",
+    "stemWord": [
+     [
+      0,
+      2,
+      "学校"
+     ],
+     [
+      2,
+      3,
+      "へ"
+     ],
+     [
+      3,
+      5,
+      "行く"
+     ],
+     [
+      5,
+      6,
+      "前"
+     ],
+     [
+      6,
+      7,
+      "に"
+     ],
+     [
+      7,
+      8,
+      "朝"
+     ],
+     [
+      8,
+      10,
+      "ご飯"
+     ],
+     [
+      10,
+      11,
+      "を"
+     ],
+     [
+      11,
+      14,
+      "食べる"
+     ]
+    ]
+   },
+   {
+    "input": "葛󠄀城市の歴史",
+    "analyzeText": "ja葛 ja城市 jaの ja歴史",
+    "analyzeQuery": [
+     "ja葛",
+     "ja城市",
+     "jaの",
+     "ja歴史"
+    ],
+    "untagged": "葛 城市 の 歴史",
+    "stemWord": [
+     [
+      0,
+      3,
+      "葛"
+     ],
+     [
+      3,
+      5,
+      "城市"
+     ],
+     [
+      5,
+      6,
+      "の"
+     ],
+     [
+      6,
+      8,
+      "歴史"
+     ]
+    ]
+   },
+   {
+    "input": "コンピューターとインターネット",
+    "analyzeText": "jaコンピューター jaと jaインターネット",
+    "analyzeQuery": [
+     "jaコンピューター",
+     "jaと",
+     "jaインターネット"
+    ],
+    "untagged": "コンピューター と インターネット",
+    "stemWord": [
+     [
+      0,
+      7,
+      "コンピューター"
+     ],
+     [
+      7,
+      8,
+      "と"
+     ],
+     [
+      8,
+      15,
+      "インターネット"
+     ]
+    ]
+   },
+   {
+    "input": "映画「七人の侍」の監督",
+    "analyzeText": "ja映画 ja七人の侍 jaの ja監督",
+    "analyzeQuery": [
+     "ja映画",
+     "ja七人の侍",
+     "jaの",
+     "ja監督"
+    ],
+    "untagged": "映画 七人の侍 の 監督",
+    "stemWord": [
+     [
+      0,
+      2,
+      "映画"
+     ],
+     [
+      3,
+      7,
+      "七人の侍"
+     ],
+     [
+      8,
+      9,
+      "の"
+     ],
+     [
+      9,
+      11,
+      "監督"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "janoche janoche janoche",
+    "analyzeQuery": [
+     "janoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "jahabía jahabía jahabia",
+    "analyzeQuery": [
+     "jahabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "jacafé jacafé",
+    "analyzeQuery": [
+     "jacafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "jalavion jalavion jalavion jadété",
+    "analyzeQuery": [
+     "jalavion",
+     "jadété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "jaaujourdhui",
+    "analyzeQuery": [
+     "jaaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "jai̇stanbul jaişik jaışık",
+    "analyzeQuery": [
+     "jai̇stanbul",
+     "jaişik",
+     "jaışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "jafinancial jaflow",
+    "analyzeQuery": [
+     "jafinancial",
+     "jaflow"
+    ],
+    "untagged": "financial flow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "financial"
+     ],
+     [
+      9,
+      12,
+      "flow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "janaïve jafaçade",
+    "analyzeQuery": [
+     "janaïve",
+     "jafaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "jae jamail jaco jaop",
+    "analyzeQuery": [
+     "jae",
+     "jamail",
+     "jaco",
+     "jaop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "jasofthyphen",
+    "analyzeQuery": [
+     "jasofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "jaآئینها jaو jaقوانین",
+    "analyzeQuery": [
+     "jaآئینها",
+     "jaو",
+     "jaقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "jaكتاب jaكتابي",
+    "analyzeQuery": [
+     "jaكتاب",
+     "jaكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "jaकिताबें jaपढ़ीं",
+    "analyzeQuery": [
+     "jaकिताबें",
+     "jaपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "jaक़िला",
+    "analyzeQuery": [
+     "jaक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "jaмосква jaёлка",
+    "analyzeQuery": [
+     "jaмосква",
+     "jaёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "jaελληνικά",
+    "analyzeQuery": [
+     "jaελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "ja東京 ja都 jaに ja住む",
+    "analyzeQuery": [
+     "ja東京",
+     "ja都",
+     "jaに",
+     "ja住む"
+    ],
+    "untagged": "東京 都 に 住む",
+    "stemWord": [
+     [
+      0,
+      2,
+      "東京"
+     ],
+     [
+      2,
+      3,
+      "都"
+     ],
+     [
+      3,
+      4,
+      "に"
+     ],
+     [
+      4,
+      6,
+      "住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "ja123 ja4 ja5 ja3 ja14 ja2026 ja12 ja06",
+    "analyzeQuery": [
+     "ja123",
+     "ja4",
+     "ja5",
+     "ja3",
+     "ja14",
+     "ja2026",
+     "ja12",
+     "ja06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "jay",
+    "analyzeQuery": [
+     "jay"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "lt": [
    {
     "input": "a",
@@ -56530,6 +58351,821 @@
     ]
    }
   ],
+  "th": [
+   {
+    "input": "นักเรียนไปโรงเรียนทุกวัน",
+    "analyzeText": "thนักเรียน thไป thโรงเรียน thทุก thวัน",
+    "analyzeQuery": [
+     "thนักเรียน",
+     "thไป",
+     "thโรงเรียน",
+     "thทุก",
+     "thวัน"
+    ],
+    "untagged": "นักเรียน ไป โรงเรียน ทุก วัน",
+    "stemWord": [
+     [
+      0,
+      8,
+      "นักเรียน"
+     ],
+     [
+      8,
+      10,
+      "ไป"
+     ],
+     [
+      10,
+      18,
+      "โรงเรียน"
+     ],
+     [
+      18,
+      21,
+      "ทุก"
+     ],
+     [
+      21,
+      24,
+      "วัน"
+     ]
+    ]
+   },
+   {
+    "input": "ประเทศไทยมีกรุงเทพมหานครเป็นเมืองหลวง",
+    "analyzeText": "thประเทศไทย thมี thกรุงเทพมหานคร thเป็น thเมือง thหลวง",
+    "analyzeQuery": [
+     "thประเทศไทย",
+     "thมี",
+     "thกรุงเทพมหานคร",
+     "thเป็น",
+     "thเมือง",
+     "thหลวง"
+    ],
+    "untagged": "ประเทศไทย มี กรุงเทพมหานคร เป็น เมือง หลวง",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ประเทศไทย"
+     ],
+     [
+      9,
+      11,
+      "มี"
+     ],
+     [
+      11,
+      24,
+      "กรุงเทพมหานคร"
+     ],
+     [
+      24,
+      28,
+      "เป็น"
+     ],
+     [
+      28,
+      33,
+      "เมือง"
+     ],
+     [
+      33,
+      37,
+      "หลวง"
+     ]
+    ]
+   },
+   {
+    "input": "ดื่มน้ำที่บ้าน",
+    "analyzeText": "thดื่ม thน้ำ thที่ thบ้าน",
+    "analyzeQuery": [
+     "thดื่ม",
+     "thน้ำ",
+     "thที่",
+     "thบ้าน"
+    ],
+    "untagged": "ดื่ม น้ำ ที่ บ้าน",
+    "stemWord": [
+     [
+      0,
+      4,
+      "ดื่ม"
+     ],
+     [
+      4,
+      7,
+      "น้ำ"
+     ],
+     [
+      7,
+      10,
+      "ที่"
+     ],
+     [
+      10,
+      14,
+      "บ้าน"
+     ]
+    ]
+   },
+   {
+    "input": "ดื่มนํ้าที่บ้าน",
+    "analyzeText": "thดื่ม thน้ำ thที่ thบ้าน",
+    "analyzeQuery": [
+     "thดื่ม",
+     "thน้ำ",
+     "thที่",
+     "thบ้าน"
+    ],
+    "untagged": "ดื่ม น้ำ ที่ บ้าน",
+    "stemWord": [
+     [
+      0,
+      4,
+      "ดื่ม"
+     ],
+     [
+      4,
+      8,
+      "น้ำ"
+     ],
+     [
+      8,
+      11,
+      "ที่"
+     ],
+     [
+      11,
+      15,
+      "บ้าน"
+     ]
+    ]
+   },
+   {
+    "input": "ปี 2022 เขาทำงานที่ธนาคาร",
+    "analyzeText": "thปี th2022 thเขา thทำงาน thที่ thธนาคาร",
+    "analyzeQuery": [
+     "thปี",
+     "th2022",
+     "thเขา",
+     "thทำงาน",
+     "thที่",
+     "thธนาคาร"
+    ],
+    "untagged": "ปี 2022 เขา ทำงาน ที่ ธนาคาร",
+    "stemWord": [
+     [
+      0,
+      2,
+      "ปี"
+     ],
+     [
+      3,
+      7,
+      "2022"
+     ],
+     [
+      8,
+      11,
+      "เขา"
+     ],
+     [
+      11,
+      16,
+      "ทำงาน"
+     ],
+     [
+      16,
+      19,
+      "ที่"
+     ],
+     [
+      19,
+      25,
+      "ธนาคาร"
+     ]
+    ]
+   },
+   {
+    "input": "โทรศัพท์ iPhone ราคาเท่าไร",
+    "analyzeText": "thโทรศัพท์ thiphone thราคา thเท่าไร",
+    "analyzeQuery": [
+     "thโทรศัพท์",
+     "thiphone",
+     "thราคา",
+     "thเท่าไร"
+    ],
+    "untagged": "โทรศัพท์ iphone ราคา เท่าไร",
+    "stemWord": [
+     [
+      0,
+      8,
+      "โทรศัพท์"
+     ],
+     [
+      9,
+      15,
+      "iphone"
+     ],
+     [
+      16,
+      20,
+      "ราคา"
+     ],
+     [
+      20,
+      26,
+      "เท่าไร"
+     ]
+    ]
+   },
+   {
+    "input": "หนังสือภาษาอังกฤษ",
+    "analyzeText": "thหนังสือ thภาษา thอังกฤษ",
+    "analyzeQuery": [
+     "thหนังสือ",
+     "thภาษา",
+     "thอังกฤษ"
+    ],
+    "untagged": "หนังสือ ภาษา อังกฤษ",
+    "stemWord": [
+     [
+      0,
+      7,
+      "หนังสือ"
+     ],
+     [
+      7,
+      11,
+      "ภาษา"
+     ],
+     [
+      11,
+      17,
+      "อังกฤษ"
+     ]
+    ]
+   },
+   {
+    "input": "อาหารทะเลสด",
+    "analyzeText": "thอาหาร thทะเล thสด",
+    "analyzeQuery": [
+     "thอาหาร",
+     "thทะเล",
+     "thสด"
+    ],
+    "untagged": "อาหาร ทะเล สด",
+    "stemWord": [
+     [
+      0,
+      5,
+      "อาหาร"
+     ],
+     [
+      5,
+      9,
+      "ทะเล"
+     ],
+     [
+      9,
+      11,
+      "สด"
+     ]
+    ]
+   },
+   {
+    "input": "ฝนตกในกรุงเทพ",
+    "analyzeText": "thฝน thตกใน thกรุงเทพ",
+    "analyzeQuery": [
+     "thฝน",
+     "thตกใน",
+     "thกรุงเทพ"
+    ],
+    "untagged": "ฝน ตกใน กรุงเทพ",
+    "stemWord": [
+     [
+      0,
+      2,
+      "ฝน"
+     ],
+     [
+      2,
+      6,
+      "ตกใน"
+     ],
+     [
+      6,
+      13,
+      "กรุงเทพ"
+     ]
+    ]
+   },
+   {
+    "input": "ครูสอนคณิตศาสตร์",
+    "analyzeText": "thครู thสอน thคณิตศาสตร์",
+    "analyzeQuery": [
+     "thครู",
+     "thสอน",
+     "thคณิตศาสตร์"
+    ],
+    "untagged": "ครู สอน คณิตศาสตร์",
+    "stemWord": [
+     [
+      0,
+      3,
+      "ครู"
+     ],
+     [
+      3,
+      6,
+      "สอน"
+     ],
+     [
+      6,
+      16,
+      "คณิตศาสตร์"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "thnoche thnoche thnoche",
+    "analyzeQuery": [
+     "thnoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "thhabía thhabía thhabia",
+    "analyzeQuery": [
+     "thhabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "thcafé thcafé",
+    "analyzeQuery": [
+     "thcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "thlavion thlavion thlavion thdété",
+    "analyzeQuery": [
+     "thlavion",
+     "thdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "thaujourdhui",
+    "analyzeQuery": [
+     "thaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "thi̇stanbul thişik thışık",
+    "analyzeQuery": [
+     "thi̇stanbul",
+     "thişik",
+     "thışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "thfinancial thflow",
+    "analyzeQuery": [
+     "thfinancial",
+     "thflow"
+    ],
+    "untagged": "financial flow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "financial"
+     ],
+     [
+      9,
+      12,
+      "flow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "thnaïve thfaçade",
+    "analyzeQuery": [
+     "thnaïve",
+     "thfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "the thmail thco thop",
+    "analyzeQuery": [
+     "the",
+     "thmail",
+     "thco",
+     "thop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "thsofthyphen",
+    "analyzeQuery": [
+     "thsofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "thآئینها thو thقوانین",
+    "analyzeQuery": [
+     "thآئینها",
+     "thو",
+     "thقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "thكتاب thكتابي",
+    "analyzeQuery": [
+     "thكتاب",
+     "thكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "thकिताबें thपढ़ीं",
+    "analyzeQuery": [
+     "thकिताबें",
+     "thपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "thक़िला",
+    "analyzeQuery": [
+     "thक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "thмосква thёлка",
+    "analyzeQuery": [
+     "thмосква",
+     "thёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "thελληνικά",
+    "analyzeQuery": [
+     "thελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "th東京 th都 thに th住む",
+    "analyzeQuery": [
+     "th東京",
+     "th都",
+     "thに",
+     "th住む"
+    ],
+    "untagged": "東京 都 に 住む",
+    "stemWord": [
+     [
+      0,
+      2,
+      "東京"
+     ],
+     [
+      2,
+      3,
+      "都"
+     ],
+     [
+      3,
+      4,
+      "に"
+     ],
+     [
+      4,
+      6,
+      "住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "th123 th4 th5 th3 th14 th2026 th12 th06",
+    "analyzeQuery": [
+     "th123",
+     "th4",
+     "th5",
+     "th3",
+     "th14",
+     "th2026",
+     "th12",
+     "th06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "thy",
+    "analyzeQuery": [
+     "thy"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "tr": [
    {
     "input": "a",
@@ -65811,6 +68447,51 @@
      "hiमैंन hiकिताब hiपढ",
      "hi"
     ]
+   },
+   {
+    "language": "zh",
+    "values": [
+     "我在北京大学学习，AC米兰有哪些球员？",
+     "我在北京大学学习，AC米兰有哪些球员？"
+    ],
+    "insertParams": [
+     1,
+     "我在北京大学学习，AC米兰有哪些球员？",
+     "我在北京大学学习，AC米兰有哪些球员？",
+     "zh我在 zh北京 zh大学 zh学习 zhac zh米兰 zh有 zh哪些 zh球员",
+     "zh我在 zh北京 zh大学 zh学习 zhac zh米兰 zh有 zh哪些 zh球员",
+     "zh"
+    ]
+   },
+   {
+    "language": "ja",
+    "values": [
+     "東京都に住んでいます。",
+     "東京都に住んでいます。"
+    ],
+    "insertParams": [
+     1,
+     "東京都に住んでいます。",
+     "東京都に住んでいます。",
+     "ja東京 ja都 jaに ja住 jaんで jaい jaます",
+     "ja東京 ja都 jaに ja住 jaんで jaい jaます",
+     "ja"
+    ]
+   },
+   {
+    "language": "th",
+    "values": [
+     "นักเรียนไปโรงเรียน",
+     "นักเรียนไปโรงเรียน"
+    ],
+    "insertParams": [
+     1,
+     "นักเรียนไปโรงเรียน",
+     "นักเรียนไปโรงเรียน",
+     "thนักเรียน thไป thโรงเรียน",
+     "thนักเรียน thไป thโรงเรียน",
+     "th"
+    ]
    }
   ],
   "match": [
@@ -66463,6 +69144,164 @@
      "excluded": []
     },
     "match": "({title body} : \"noches\" OR {title_stem body_stem} : (\"esnoch\")) AND ({title body} : \"de\" OR {title_stem body_stem} : (\"esde\")) AND ({title body} : \"verano\" OR {title_stem body_stem} : (\"esveran\"))"
+   },
+   {
+    "query": "北京大学 \"米兰球员\"",
+    "languages": [
+     "zh"
+    ],
+    "options": {},
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "北京大学"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "米兰球员"
+        ],
+        "phrase": true,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "({title body} : \"北京大学\" OR {title_stem body_stem} : ((\"zh北京\" AND \"zh大学\"))) AND ({title body} : \"米兰球员\" OR {title_stem body_stem} : (\"zh米兰 zh球员\"))"
+   },
+   {
+    "query": "北京大学",
+    "languages": [
+     "zh",
+     "ja"
+    ],
+    "options": {
+     "mode": "any"
+    },
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "北京大学"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "({title body} : \"北京大学\" OR {title_stem body_stem} : (\"zh北京\" OR \"zh大学\" OR \"ja北京\" OR \"ja大学\"))"
+   },
+   {
+    "query": "大学 -北京大学",
+    "languages": [
+     "zh"
+    ],
+    "options": {},
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "大学"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": [
+      {
+       "words": [
+        "北京大学"
+       ],
+       "phrase": false,
+       "prefix": false
+      }
+     ]
+    },
+    "match": "(({title body} : \"大学\" OR {title_stem body_stem} : (\"zh大学\"))) NOT (({title body} : \"北京大学\" OR {title_stem body_stem} : (\"zh北京 zh大学\")))"
+   },
+   {
+    "query": "东京大",
+    "languages": [
+     "zh"
+    ],
+    "options": {
+     "prefix": true
+    },
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "东京大"
+        ],
+        "phrase": false,
+        "prefix": true
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "({title body} : \"东京大\"* OR {title_stem body_stem} : (\"zh东京\" OR \"zh东京大\"*))"
+   },
+   {
+    "query": "นักเรี",
+    "languages": [
+     "th"
+    ],
+    "options": {
+     "prefix": true
+    },
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "นักเรี"
+        ],
+        "phrase": false,
+        "prefix": true
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "({title body} : \"นักเรี\"* OR {title_stem body_stem} : ((\"thนัก\" AND \"thเรี\"*) OR \"thนักเรี\"*))"
+   },
+   {
+    "query": "東京都に住む人",
+    "languages": [
+     "ja"
+    ],
+    "options": {
+     "maxWords": 3
+    },
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "東京都に住む人"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "({title body} : \"東京都に住む人\" OR {title_stem body_stem} : ((\"ja東京\" AND \"ja都\" AND \"jaに\")))"
    }
   ],
   "highlight": [
@@ -66729,6 +69568,106 @@
      {
       "start": 14,
       "end": 20
+     }
+    ]
+   },
+   {
+    "query": "北京大学 \"米兰球员\"",
+    "languages": [
+     "zh"
+    ],
+    "options": {},
+    "text": "我在北京大学学习，AC米兰有哪些球员？",
+    "ranges": [
+     {
+      "start": 2,
+      "end": 6
+     }
+    ]
+   },
+   {
+    "query": "北京大学",
+    "languages": [
+     "zh",
+     "ja"
+    ],
+    "options": {
+     "mode": "any"
+    },
+    "text": "我在北京大学学习，AC米兰有哪些球员？",
+    "ranges": [
+     {
+      "start": 2,
+      "end": 6
+     }
+    ]
+   },
+   {
+    "query": "北京大学",
+    "languages": [
+     "zh",
+     "ja"
+    ],
+    "options": {
+     "mode": "any"
+    },
+    "text": "東京都に住んでいます。",
+    "ranges": []
+   },
+   {
+    "query": "大学 -北京大学",
+    "languages": [
+     "zh"
+    ],
+    "options": {},
+    "text": "我在北京大学学习，AC米兰有哪些球员？",
+    "ranges": [
+     {
+      "start": 4,
+      "end": 6
+     }
+    ]
+   },
+   {
+    "query": "东京大",
+    "languages": [
+     "zh"
+    ],
+    "options": {
+     "prefix": true
+    },
+    "text": "我在北京大学学习，AC米兰有哪些球员？",
+    "ranges": []
+   },
+   {
+    "query": "นักเรี",
+    "languages": [
+     "th"
+    ],
+    "options": {
+     "prefix": true
+    },
+    "text": "นักเรียนไปโรงเรียน",
+    "ranges": [
+     {
+      "start": 0,
+      "end": 8
+     }
+    ]
+   },
+   {
+    "query": "東京都に住む人",
+    "languages": [
+     "ja"
+    ],
+    "options": {
+     "maxWords": 3
+    },
+    "text": "東京都に住んでいます。",
+    "ranges": [
+     {
+      "start": 0,
+      "end": 4
      }
     ]
    }

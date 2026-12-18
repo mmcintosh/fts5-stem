@@ -7,14 +7,21 @@ const sample: Record<string, [string, string][]> = JSON.parse(
   readFileSync(new URL('./fixtures/snowball-sample.json', import.meta.url), 'utf8'),
 );
 
+/** The languages with a Snowball stemmer. The others are split into words (test/split.test.ts). */
+const stemmed = languages.filter((l) => !l.createSplitter);
+
 describe('languages', () => {
-  it('has one entry per Snowball stemmer, with unique codes', () => {
-    expect(languages.map((l) => l.algorithm).sort()).toEqual(Object.keys(sample).sort());
+  it('has one entry per Snowball stemmer and per split language, with unique codes', () => {
+    expect(stemmed.map((l) => l.algorithm).sort()).toEqual(Object.keys(sample).sort());
     expect(new Set(languages.map((l) => l.code)).size).toBe(languages.length);
     expect(languages.map((l) => l.code)).toEqual([...LANGUAGE_CODES]);
   });
 
-  for (const language of languages) {
+  it('splits the languages written without spaces', () => {
+    expect(languages.filter((l) => l.createSplitter).map((l) => l.code)).toEqual(['zh', 'ja', 'th']);
+  });
+
+  for (const language of stemmed) {
     it(`${language.code} (${language.name}) stems with ${language.algorithm}`, () => {
       const stemmer = language.createStemmer();
       for (const [word, stem] of (sample[language.algorithm] ?? []).slice(0, 50)) {

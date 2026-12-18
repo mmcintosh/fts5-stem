@@ -6,6 +6,7 @@ import { arabic } from './languages/ar';
 import { armenian } from './languages/hy';
 import { basque } from './languages/eu';
 import { catalan } from './languages/ca';
+import { chinese } from './languages/zh';
 import { czech } from './languages/cs';
 import { danish } from './languages/da';
 import { dutch } from './languages/nl';
@@ -21,6 +22,7 @@ import { hungarian } from './languages/hu';
 import { indonesian } from './languages/id';
 import { irish } from './languages/ga';
 import { italian } from './languages/it';
+import { japanese } from './languages/ja';
 import { lithuanian } from './languages/lt';
 import { nepali } from './languages/ne';
 import { norwegian } from './languages/no';
@@ -34,18 +36,20 @@ import { sesotho } from './languages/st';
 import { spanish } from './languages/es';
 import { swedish } from './languages/sv';
 import { tamil } from './languages/ta';
+import { thai } from './languages/th';
 import { turkish } from './languages/tr';
 import { ukrainian } from './languages/uk';
 import { yiddish } from './languages/yi';
 
-export { arabic, armenian, basque, catalan, czech, danish, dutch, english, esperanto, estonian, finnish, french, german, greek, hindi, hungarian, indonesian, irish, italian, lithuanian, nepali, norwegian, persian, polish, portuguese, romanian, russian, serbian, sesotho, spanish, swedish, tamil, turkish, ukrainian, yiddish };
+export { arabic, armenian, basque, catalan, chinese, czech, danish, dutch, english, esperanto, estonian, finnish, french, german, greek, hindi, hungarian, indonesian, irish, italian, japanese, lithuanian, nepali, norwegian, persian, polish, portuguese, romanian, russian, serbian, sesotho, spanish, swedish, tamil, thai, turkish, ukrainian, yiddish };
 
-/** All 35 languages, in English alphabetical order. */
+/** All 38 languages, in English alphabetical order. */
 export const languages: readonly Language[] = [
   arabic,
   armenian,
   basque,
   catalan,
+  chinese,
   czech,
   danish,
   dutch,
@@ -61,6 +65,7 @@ export const languages: readonly Language[] = [
   indonesian,
   irish,
   italian,
+  japanese,
   lithuanian,
   nepali,
   norwegian,
@@ -74,6 +79,7 @@ export const languages: readonly Language[] = [
   spanish,
   swedish,
   tamil,
+  thai,
   turkish,
   ukrainian,
   yiddish,

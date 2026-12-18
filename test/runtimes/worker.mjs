@@ -23,6 +23,13 @@ const lang = (code) => findLanguage(code, languages);
 const docs = defineSearchTable({ name: 'docs_fts', columns: ['body'] });
 // A table created the way a migration creates it (migrationSql).
 const migrated = defineSearchTable({ name: 'migrated_fts', columns: ['body'] });
+// Languages written without spaces, split into words by the runtime's Intl.Segmenter.
+const UNSPACED = [
+  ['zh', 'AC米兰有哪些球员？北京大学在北京。'],
+  ['ja', '東京都に住んでいます。1927年に開業した。'],
+  ['th', 'นักเรียนดื่มน้ำที่โรงเรียน'],
+];
+const unspaced = defineSearchTable({ name: 'unspaced_fts', columns: ['body'] });
 const words = defineWordList(docs);
 
 /**
@@ -53,6 +60,22 @@ export async function check(sql, runner) {
     const m = docs.match(q, lang(code), options);
     return m ? (await sql(`SELECT body FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank()}`, m)).map((r) => r.body) : [];
   };
+  for (const statement of unspaced.createSql()) await sql(statement);
+  for (const [i, [code, text]] of UNSPACED.entries()) await sql(unspaced.insertSql(), ...unspaced.insertParams(i + 1, lang(code), [text]));
+  // Each query's rows, and what the highlighter marks in them.
+  const inUnspaced = async (code, q, options) => {
+    const marks = unspaced.highlighter(q, lang(code), options);
+    const rows = await sql('SELECT lang, body FROM unspaced_fts WHERE unspaced_fts MATCH ?', unspaced.match(q, lang(code), options));
+    return rows.map((r) => [r.lang, ...marks.pieces(r.body).filter((p) => p.hit).map((p) => p.text)]);
+  };
+  const unspacedFound = [
+    await inUnspaced('zh', '米兰 球员'),
+    await inUnspaced('zh', '"北京大学"'),
+    await inUnspaced('ja', '東京'),
+    await inUnspaced('th', 'น้ำ'),
+    await inUnspaced('th', 'โรงเรี', { prefix: true }),
+    await inUnspaced('zh', '東京'),
+  ];
   for (const statement of words.createSql()) await sql(statement);
   await words.refresh(runner);
   await words.refresh(runner); // again, over a filled list
@@ -66,6 +89,7 @@ export async function check(sql, runner) {
     staleAfter: docs.isStale(stored),
     rebuild: [upgraded, found, rebuilt, afterRebuild],
     migration,
+    unspaced: unspacedFound,
     split: stems.filter((s) => !terms.has(s)),
     spanish: await match('es', 'noche'),
     hindi: await match('hi', 'किताब'),
@@ -86,7 +110,7 @@ export async function reset(sql) {
   await sql(docs.createSql()[0]);
   await sql('DROP TABLE IF EXISTS v');
   for (const statement of words.dropSql()) await sql(statement);
-  for (const table of [docs, migrated]) {
+  for (const table of [docs, migrated, unspaced]) {
     await sql(table.dropSql());
     await sql(`DELETE FROM ${META_TABLE} WHERE name = ?`, table.name);
   }

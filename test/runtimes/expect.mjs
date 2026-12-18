@@ -15,5 +15,13 @@ export const expectations = (db) => [
     [],
     ['Die Nächte im Sommer'],
   ]],
+  ['Chinese, Japanese and Thai are found and marked by word', db.unspaced, [
+    [['zh', '米兰', '球员']],
+    [['zh', '北京大学']],
+    [['ja', '東京']],
+    [['th', 'น้ำ']],
+    [['th', 'โรงเรียน']],
+    [],
+  ]],
   ['a table created by a migration is current', db.migration, { status: 'current', rows: 0 }],
 ];
