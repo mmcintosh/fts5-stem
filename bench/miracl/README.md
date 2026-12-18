@@ -137,7 +137,7 @@ Each runs with and without stop words. dev nDCG@10, and in brackets the differen
 | Telugu | 518,079, all | 828 | 0.428 | 0.412 | 0.455 | 0.465 (exact 2 + stem 8) |
 
 - The default against exact words: Bengali +0.052, Telugu +0.027, both p < 0.001. Recall@100 rises from 0.807 to 0.897 and from 0.846 to 0.875.
-- Against equal weights (exact 1 + stem 1): +0.036 and +0.045, both p < 0.001. Against the weighting chosen on train: Bengali -0.001 (p 0.69), Telugu -0.010 (p 0.033). Telugu does a little better with stems weighted 8 times, as Arabic, Finnish and Indonesian do; the default stays the same for every language.
+- Against equal weights (exact 1 + stem 1): +0.036 and +0.045, both p < 0.001. Against the weighting chosen on train: Bengali -0.001 (p 0.69), Telugu -0.010 (p 0.033). Telugu does a little better with stems weighted 8 times (exact 1 + stem 8: +0.007, p 0.021), as Arabic, Finnish and Indonesian do; Bengali doesn't (+0.001, p 0.69). The default stays the same for every language.
 - `porter` is no better than exact words: Bengali -0.001 (p 0.94), Telugu -0.016 (p 0.13).
 
 An earlier pilot (2026-12-04) used a different analyzer and the default tokenizer. The results above replace it.
