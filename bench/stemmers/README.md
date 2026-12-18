@@ -86,4 +86,4 @@ Bengali and Telugu have MIRACL questions, measured as for the other languages ([
 | Bengali | 0.30M, all | 411 | 0.418 | 0.417 (−0.2%, not significant) | **0.469** (+12.2%) |
 | Telugu | 0.52M, all | 828 | 0.428 | 0.412 (−3.7%, not significant) | **0.455** (+6.3%) |
 
-Both gains are significant (p < 0.001, paired randomization test). `porter` leaves these scripts as they are, so it scores as exact words do.
+Both gains are significant (p < 0.001, paired randomization test). `porter` leaves these scripts as they are, so it scores as exact words do. The full output is in [bench/miracl/results](../miracl/results) (`bn.txt`, `te.txt`), from package commit be4eb90.
