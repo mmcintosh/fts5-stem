@@ -1,7 +1,7 @@
 {
   "name": "fts5-stem",
   "version": "0.1.0-alpha.4",
-  "description": "Multilingual Snowball stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite",
+  "description": "Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite",
   "license": "MIT",
   "author": "Mark McIntosh",
   "repository": {
@@ -547,6 +547,7 @@
     "full-text-search",
     "stemming",
     "snowball",
+    "lucene",
     "cloudflare-d1",
     "durable-objects",
     "multilingual",

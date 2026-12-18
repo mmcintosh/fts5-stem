@@ -14,6 +14,26 @@ licence, reproduced in full in `dist/LICENSE.snowball`:
 
 This package is not affiliated with or endorsed by the Snowball project.
 
+## Stemmers ported from Apache Lucene and Orama
+
+The stemmers for Albanian, Bengali, Bulgarian, Galician, Latvian and Telugu (`src/ported/`, bundled
+into `dist/`) are ported to JavaScript from [Apache Lucene](https://lucene.apache.org) 10.6.1, and
+for Albanian from Lucene's main branch at commit 3de32d448b6b7ee6e1c3b5efd2a80f93acc7361a. The
+Slovenian stemmer is Orama's (`packages/stemmers/lib/sl.js` at commit
+f350490a2f87b08391acadfbaf875d9a5e9e2505 of [orama](https://github.com/oramasearch/orama)), with
+its export renamed. They are covered by the Apache License, Version 2.0, reproduced in full in
+`dist/LICENSE.apache`, and `dist/NOTICE` carries upstream's notices:
+
+> Apache Lucene
+> Copyright 2001-2025 The Apache Software Foundation
+>
+> This product includes software developed at
+> The Apache Software Foundation (http://www.apache.org/).
+
+> Copyright 2023 OramaSearch Inc.
+
+This package is not affiliated with or endorsed by the Apache Software Foundation or Orama.
+
 ## Stop word lists
 
 `dist/stopwords.*` (generated into `src/stopwords.ts` by `tools/vendor-stopwords.mjs`) holds:

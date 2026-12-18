@@ -1,10 +1,10 @@
 # fts5-stem
 
-Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite, which have no Snowball tokenizer and can't load extensions. Stemming happens in your code. When you index a row, its text is stemmed in the row's language; when you query, the search terms are stemmed in the searcher's language; FTS5 matches the two. Chinese, Japanese and Thai, which are written without spaces, are split into words instead. The stemmers are the official [Snowball](https://snowballstem.org) algorithms, generated from upstream source and verified word for word against upstream's test vocabularies. The package is plain JavaScript with no native code and no runtime dependencies.
+Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite, which have no Snowball tokenizer and can't load extensions. Stemming happens in your code. When you index a row, its text is stemmed in the row's language; when you query, the search terms are stemmed in the searcher's language; FTS5 matches the two. Chinese, Japanese and Thai, which are written without spaces, are split into words instead. The stemmers are the official [Snowball](https://snowballstem.org) algorithms, generated from upstream source and verified word for word against upstream's test vocabularies, and for seven languages Snowball doesn't cover, stemmers ported from Apache Lucene and Orama and checked against upstream's own code. The package is plain JavaScript with no native code and no runtime dependencies.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Snowball](https://img.shields.io/badge/Snowball-3.2.1-informational)](https://snowballstem.org)
-[![Languages](https://img.shields.io/badge/languages-38-informational)](#languages)
+[![Languages](https://img.shields.io/badge/languages-45-informational)](#languages)
 
 > **Alpha.** The API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)).
 
@@ -16,7 +16,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 
 ## Features
 
-- 38 languages: 35 stemmed, and Chinese, Japanese and Thai [split into words](#chinese-japanese-and-thai). The stemmers are from official Snowball 3.2.1, verified against upstream's own vocabularies: 11.5 million words, 0 mismatches, Arabic's 9.2 million included.
+- 45 languages: 42 stemmed, and Chinese, Japanese and Thai [split into words](#chinese-japanese-and-thai). 35 stemmers are from official Snowball 3.2.1, verified against upstream's own vocabularies: 11.5 million words, 0 mismatches, Arabic's 9.2 million included. Seven are [ported from Lucene and Orama](#languages) and checked against upstream's own code, Lucene's unit tests included.
 - Language-tagged stems. Spanish "noche" and German "noch" both stem to `noch`, so each stem carries its language (`esnoch`, `denoch`) and never matches across languages.
 - The same pipeline on both sides: normalize, elide (French, Italian, Catalan), stem.
 - Exact and stemmed matching together. The original words stay searchable next to the stems, in one FTS5 table, ranked by one `bm25()`, and an exact match outranks a stem-only one.
@@ -30,7 +30,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 6.2 KB with the table helpers and 8.5 KB with typo correction too, and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 38 is 64 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 6.2 KB with the table helpers and 8.5 KB with typo correction too, and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the seven ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 45 is 80 KB.
 
 ## How it works
 
@@ -283,9 +283,21 @@ To reproduce, see [bench/miracl](bench/miracl); `node bench/miracl/compare.mjs` 
 
 ## Languages
 
-Arabic, Armenian, Basque, Catalan, Chinese, Czech, Danish, Dutch, English, Esperanto, Estonian, Finnish, French, German, Greek, Hindi, Hungarian, Indonesian, Irish, Italian, Japanese, Lithuanian, Nepali, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Sesotho, Spanish, Swedish, Tamil, Thai, Turkish, Ukrainian and Yiddish.
+Albanian, Arabic, Armenian, Basque, Bengali, Bulgarian, Catalan, Chinese, Czech, Danish, Dutch, English, Esperanto, Estonian, Finnish, French, Galician, German, Greek, Hindi, Hungarian, Indonesian, Irish, Italian, Japanese, Latvian, Lithuanian, Nepali, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Sesotho, Slovenian, Spanish, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian and Yiddish.
 
-Still to come: Slovene, and Lucene's stemmers for languages Snowball doesn't cover: Bulgarian, Bengali, Sorani Kurdish, Galician, Latvian, Telugu and Albanian ([#8](https://github.com/mmcintosh/fts5-stem/issues/8)). Each ships only after passing quality checks against a morphological dictionary.
+Snowball has no stemmer for seven of them, so theirs are ported to JavaScript from other projects, under the Apache License 2.0. Each port is checked against upstream's own code, run by [tools/vendor-ported.mjs](tools/vendor-ported.mjs), and the Lucene ports pass Lucene's unit tests for them. Sources, tests and scores are in [bench/stemmers](bench/stemmers):
+
+| Language | Ported from | Joins a word's forms in running text (F1; first five letters in brackets) | On MIRACL (nDCG@10, exact words only → default) |
+|---|---|---|---|
+| Albanian | Lucene main (in no release yet) | 88.4 (86.7) | |
+| Bengali | Lucene 10.6.1 | | 0.418 → **0.469** |
+| Bulgarian | Lucene 10.6.1 | 86.9 (79.8) | |
+| Galician | Lucene 10.6.1 | 84.7 (79.1) | |
+| Latvian | Lucene 10.6.1 | 86.2 (75.6) | |
+| Slovenian | Orama (in no release yet) | 90.5 (74.5) | |
+| Telugu | Lucene 10.6.1 | | 0.428 → **0.455** |
+
+For comparison, Snowball's Spanish and Ukrainian stemmers score 88.6 and 88.1 on running text. Like most light stemmers, these join the forms of nouns and adjectives well and far fewer forms of verbs. Sorani Kurdish, which Lucene also stems, was left out: on its dictionary it scored below keeping the first five letters.
 
 ## Where it runs
 
@@ -302,6 +314,7 @@ The analyzer itself works with any database, so MySQL (whose FULLTEXT has no ste
 The alphas so far cover:
 
 - vendored, verified stemmers, and the analyzer;
+- seven more languages, with stemmers ported from Lucene and Orama;
 - Chinese, Japanese and Thai, split into words;
 - the FTS5 helpers, with default weights measured in nine languages;
 - search box syntax, search as you type, stop words and highlighting;
@@ -323,7 +336,7 @@ Potential future improvements, each tracked in an issue:
 | | This package | FTS5 `porter` | `snowball-stemmers` (npm) | SQLite C extensions | PostgreSQL text search |
 |---|---|---|---|---|---|
 | Needs no SQLite extension (D1, Durable Objects) | ✓ | ✓ | ✓ | ✗ | ✗ |
-| Languages | 38 | English only | 23 | Snowball's | Snowball's |
+| Languages | 45 | English only | 23 | Snowball's | Snowball's |
 | Matches upstream Snowball 3.2.1 | ✓, verified | n/a | ✗, an older release (Dutch differs on 45.76% of words, Romanian on 15.18%) | depends on the build | depends on the version |
 | Languages kept apart in one table | ✓, tagged stems | ✗ | ✗ | ✗ | per configuration |
 
@@ -332,3 +345,5 @@ Potential future improvements, each tracked in an issue:
 MIT © Mark McIntosh.
 
 The Snowball stemmers are generated from [Snowball](https://snowballstem.org) and are under the BSD 3-Clause licence; their notice ships with them. This package is not affiliated with or endorsed by the Snowball project.
+
+The stemmers ported from [Apache Lucene](https://lucene.apache.org) and [Orama](https://github.com/oramasearch/orama) are under the Apache License 2.0; the licence and a NOTICE ship with them. This package is not affiliated with or endorsed by either project.
