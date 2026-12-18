@@ -10,6 +10,8 @@
 //   typed without accents.
 // - Chinese, Japanese and Thai: the default weights against exact 1 (a search without the
 //   language) and against the weighting chosen on train.
+// - Bengali and Telugu, with stemmers ported from Lucene: the default weights against exact
+//   words, porter, equal weights and the weighting chosen on train.
 // - Stop words: each weighting with and without the language's stop words. Runs of one
 //   language list the dev questions in the same order (the same WORKERS split it), which the
 //   paired test relies on; run.mjs records each run's question ids from round 2 on (devQids),
@@ -111,4 +113,13 @@ for (const l of ['zh', 'ja', 'th']) {
   const [e, d, s] = ['exact 1', 'exact 1 + stem 4', 'stem 2'].map((n) => ndcg(r, n));
   const best = r.chosen['exact + stem (best weights)'];
   console.log(`  ${l} ${r.info.passages} passages, ${d.length} questions | exact 1 ${f3(mean(e))} | default ${f3(mean(d))} (${vs(d, e)}) | stems alone ${f3(mean(s))} | vs ${best} (${f3(mean(ndcg(r, best)))}): ${vs(d, ndcg(r, best))} | R@100 ${f3(mean(r.dev['exact 1'].recall))} to ${f3(mean(r.dev['exact 1 + stem 4'].recall))}`);
+}
+
+console.log('\nBengali and Telugu, with stemmers ported from Lucene: the default weights against exact words only and porter at their best scale, equal weights and the weighting chosen on train');
+for (const l of ['bn', 'te']) {
+  const r = read(l);
+  if (!r) continue;
+  const [exact, porter, best] = [r.chosen['exact (best scale)'], r.chosen['porter (best scale)'], r.chosen['exact + stem (best weights)']];
+  const [d, e, p, one, b] = ['exact 1 + stem 4', exact, porter, 'exact 1 + stem 1', best].map((n) => ndcg(r, n));
+  console.log(`  ${l} ${r.info.passages} passages, ${d.length} questions | exact ${f3(mean(e))} | porter ${f3(mean(p))} (${vs(p, e)}) | default ${f3(mean(d))} (${vs(d, e)}) | vs stem 1 (${f3(mean(one))}): ${vs(d, one)} | vs ${best} (${f3(mean(b))}): ${vs(d, b)} | R@100 ${f3(mean(r.dev[exact].recall))} to ${f3(mean(r.dev['exact 1 + stem 4'].recall))}`);
 }

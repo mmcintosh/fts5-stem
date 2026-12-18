@@ -1,12 +1,17 @@
 // The language table. tools/gen-languages.mjs writes src/languages/*.ts and src/all.ts from it.
 // code: the BCP 47 primary language subtag, also the tag on every stem.
-// algorithm: the Snowball stemmer. Languages without one are written without spaces between words,
-// and src/split.ts splits them with Intl.Segmenter.
+// algorithm: the Snowball stemmer, or for a stemmer ported from elsewhere (src/ported/), its source and
+// name. Languages without one are written without spaces between words, and src/split.ts splits
+// them with Intl.Segmenter.
+// ported: the file in src/ported/ (without .js); source: what it was ported from.
 // aliases: other subtags that select the same stemmer (their stems share the code's tag).
 export const LANGUAGES = [
+  { code: 'sq', name: 'Albanian', algorithm: 'lucene-albanian', ported: 'albanian', source: "Apache Lucene's AlbanianLightStemmer" },
   { code: 'ar', name: 'Arabic', algorithm: 'arabic' },
   { code: 'hy', name: 'Armenian', algorithm: 'armenian' },
   { code: 'eu', name: 'Basque', algorithm: 'basque' },
+  { code: 'bn', name: 'Bengali', algorithm: 'lucene-bengali', ported: 'bengali', source: "Apache Lucene's BengaliStemmer" },
+  { code: 'bg', name: 'Bulgarian', algorithm: 'lucene-bulgarian', ported: 'bulgarian', source: "Apache Lucene's BulgarianStemmer" },
   { code: 'ca', name: 'Catalan', algorithm: 'catalan' },
   { code: 'zh', name: 'Chinese' },
   { code: 'cs', name: 'Czech', algorithm: 'czech' },
@@ -17,6 +22,7 @@ export const LANGUAGES = [
   { code: 'et', name: 'Estonian', algorithm: 'estonian' },
   { code: 'fi', name: 'Finnish', algorithm: 'finnish' },
   { code: 'fr', name: 'French', algorithm: 'french' },
+  { code: 'gl', name: 'Galician', algorithm: 'lucene-galician', ported: 'galician', source: "Apache Lucene's GalicianStemmer" },
   { code: 'de', name: 'German', algorithm: 'german' },
   { code: 'el', name: 'Greek', algorithm: 'greek' },
   { code: 'hi', name: 'Hindi', algorithm: 'hindi' },
@@ -25,6 +31,7 @@ export const LANGUAGES = [
   { code: 'ga', name: 'Irish', algorithm: 'irish' },
   { code: 'it', name: 'Italian', algorithm: 'italian' },
   { code: 'ja', name: 'Japanese' },
+  { code: 'lv', name: 'Latvian', algorithm: 'lucene-latvian', ported: 'latvian', source: "Apache Lucene's LatvianStemmer" },
   { code: 'lt', name: 'Lithuanian', algorithm: 'lithuanian' },
   { code: 'ne', name: 'Nepali', algorithm: 'nepali' },
   { code: 'no', name: 'Norwegian', algorithm: 'norwegian', aliases: ['nb', 'nn'] },
@@ -35,9 +42,11 @@ export const LANGUAGES = [
   { code: 'ru', name: 'Russian', algorithm: 'russian' },
   { code: 'sr', name: 'Serbian', algorithm: 'serbian' },
   { code: 'st', name: 'Sesotho', algorithm: 'sesotho' },
+  { code: 'sl', name: 'Slovenian', algorithm: 'orama-slovenian', ported: 'slovenian', source: "Orama's Slovenian stemmer" },
   { code: 'es', name: 'Spanish', algorithm: 'spanish' },
   { code: 'sv', name: 'Swedish', algorithm: 'swedish' },
   { code: 'ta', name: 'Tamil', algorithm: 'tamil' },
+  { code: 'te', name: 'Telugu', algorithm: 'lucene-telugu', ported: 'telugu', source: "Apache Lucene's TeluguStemmer" },
   { code: 'th', name: 'Thai' },
   { code: 'tr', name: 'Turkish', algorithm: 'turkish' },
   { code: 'uk', name: 'Ukrainian', algorithm: 'ukrainian' },

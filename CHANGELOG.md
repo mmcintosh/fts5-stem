@@ -4,6 +4,8 @@
 
 Existing indexes stay current: nothing changes for the 35 languages there were.
 
+- **Seven more languages**, which Snowball doesn't cover: Albanian (`sq`), Bengali (`bn`), Bulgarian (`bg`), Galician (`gl`), Latvian (`lv`) and Telugu (`te`), with stemmers ported from Apache Lucene, and Slovenian (`sl`), from Orama. Albanian and Slovenian are in no upstream release yet. Each port is checked against upstream's own code, and the Lucene ports pass Lucene's unit tests for them. On MIRACL questions, nDCG@10 rises over exact words alone from 0.418 to 0.469 in Bengali and 0.428 to 0.455 in Telugu. [bench/stemmers](bench/stemmers) gives each one's source, licence, tests and scores. The ports are under the Apache License 2.0; `dist/` ships the licence and a NOTICE.
+
 - **Chinese, Japanese and Thai** (`fts5-stem/zh`, `fts5-stem/ja`, `fts5-stem/th`), which are written without spaces. Their text is split into words with the runtime's `Intl.Segmenter`, and the words are indexed, searched and highlighted as stems are in other languages. On MIRACL questions, nDCG@10 rises from 0.002 to 0.290 in Chinese, 0.080 to 0.453 in Japanese and 0.183 to 0.474 in Thai.
 - `Analyzer.stemSpans()` gives each word's stem with its place in the text.
 - The highlighter joins marks that touch, and when a word is being typed in unspaced text, marks what was typed rather than the whole stretch.

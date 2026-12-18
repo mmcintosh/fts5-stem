@@ -1,0 +1,48 @@
+== bn: 411 dev and 600 train questions, 297265 passages, fts5-stem-3+snowball-3.2.1 lucene-bengali, package be4eb90, 2242 s
+Weights chosen on train; scores below are dev nDCG@10 and Recall@100.
+exact (best scale)           exact 4                0.418  R@100 0.807
+porter (best scale)          porter 4               0.417  R@100 0.810  -0.001 vs exact [-0.023, 0.021], p 0.938
+stem only (best scale)       stem 4                 0.470  R@100 0.893  +0.052 vs exact [0.030, 0.076], p <0.001
+exact + stem (best weights)  exact 1 + stem 8       0.470  R@100 0.897  +0.053 vs exact [0.036, 0.070], p <0.001
+tokenizer: exact 1 with categories 0.388 vs default 0.391: -0.003 [-0.023, 0.016], p 0.741
+Whole grid (train, dev):
+  exact 0.5                0.349  0.337
+  exact 1                  0.410  0.388
+  exact 2                  0.446  0.417
+  exact 4                  0.457  0.418
+  exact 8                  0.443  0.413
+  stem 0.5                 0.389  0.396
+  stem 1                   0.447  0.453
+  stem 2                   0.484  0.480
+  stem 4                   0.489  0.470
+  stem 8                   0.476  0.455
+  exact 0.5 + stem 0.5     0.383  0.376
+  exact 0.5 + stem 1       0.419  0.415
+  exact 0.5 + stem 2       0.454  0.449
+  exact 0.5 + stem 4       0.481  0.467
+  exact 0.5 + stem 8       0.490  0.476
+  exact 1 + stem 0.5       0.415  0.405
+  exact 1 + stem 1         0.444  0.433
+  exact 1 + stem 2         0.472  0.459
+  exact 1 + stem 4         0.488  0.469
+  exact 1 + stem 8         0.496  0.470
+  exact 2 + stem 0.5       0.448  0.430
+  exact 2 + stem 1         0.470  0.447
+  exact 2 + stem 2         0.484  0.462
+  exact 2 + stem 4         0.495  0.464
+  exact 2 + stem 8         0.495  0.461
+  exact 4 + stem 0.5       0.472  0.446
+  exact 4 + stem 1         0.484  0.457
+  exact 4 + stem 2         0.494  0.460
+  exact 4 + stem 4         0.495  0.459
+  exact 4 + stem 8         0.489  0.459
+  porter 0.5               0.327  0.331
+  porter 1                 0.378  0.391
+  porter 2                 0.409  0.417
+  porter 4                 0.410  0.417
+  porter 8                 0.397  0.404
+  plain exact 0.5          0.327  0.331
+  plain exact 1            0.378  0.391
+  plain exact 2            0.409  0.417
+  plain exact 4            0.410  0.417
+  plain exact 8            0.397  0.404

@@ -1,5 +1,5 @@
 // Builds dist/: ESM (shared chunks, so the base stemmer is in one place) and CommonJS (one file per
-// entry point), declarations from tsc as .d.ts and .d.cts, and the Snowball licence next to the code.
+// entry point), declarations from tsc as .d.ts and .d.cts, and the Snowball and Apache licences next to the code.
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -55,4 +55,6 @@ for (const file of walk(dist).filter((f) => f.endsWith('.d.ts'))) {
   writeFileSync(file.replace(/\.d\.ts$/, '.d.cts'), withExt(src, '.cjs'));
 }
 copyFileSync(join(root, 'src/snowball/LICENSE.snowball'), join(dist, 'LICENSE.snowball'));
+copyFileSync(join(root, 'src/ported/LICENSE.apache'), join(dist, 'LICENSE.apache'));
+copyFileSync(join(root, 'src/ported/NOTICE'), join(dist, 'NOTICE'));
 console.log('built dist/');

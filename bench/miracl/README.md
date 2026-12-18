@@ -62,10 +62,11 @@ Data and indexes go to `bench/miracl/work/`, which git ignores (`MIRACL_WORK` to
 
 ## Results
 
-Twelve languages, with this package's analyzer and tokenizer, in three runs:
+Fourteen languages, with this package's analyzer and tokenizer, in four runs:
 - Spanish, French and Hindi on 2026-12-05 and 06, with analyzer `fts5-snowball-2` (until 0.1.0 the package was called fts5-snowball, and its analyzer versions with it), package commit 7c1bbae. That analyzer didn't yet index accent-free stems; the `fold` table stood in for them.
 - Arabic, German, English, Persian, Finnish and Indonesian on 2026-12-14 and 15, with analyzer `fts5-stem-3`, package commit 68c3c96. Their `docs` table holds the accent-free stems, so there is no `fold` table.
 - Chinese, Japanese and Thai on 2026-12-17, with analyzer `fts5-stem-3` and `Intl.Segmenter` in Node 24, package commit a562c18. Their stem columns hold the words the text is split into; see the end of this section.
+- Bengali and Telugu on 2026-12-18, with analyzer `fts5-stem-3` and the stemmers ported from Lucene, package commit be4eb90; see the end of this section.
 
 Each language's full output is in `results/`: `LANG.txt` and `LANG.json`, `-qfold` for questions typed without accents, and `-stop` with stop words left out. `node bench/miracl/compare.mjs` prints the comparisons below.
 
@@ -127,5 +128,16 @@ Each runs with and without stop words. dev nDCG@10, and in brackets the differen
 - `porter` is no better than exact words in any of the three (Japanese -0.006, p 0.003).
 - Chinese is sampled at 1 in 5, Japanese at 1 in 7.
 - A first run of these three looked for each split word in the text columns too, which `match()` never does: there such a word is found only where it stands alone between punctuation, which is rare, so `bm25()` overrated it and exact words seemed to lower the score. `run.mjs` now builds the query as `match()` does.
+
+**Bengali and Telugu**, with stemmers ported from Lucene ([bench/stemmers](../stemmers)), on every passage. dev nDCG@10:
+
+| Language | Passages | Dev questions | Exact (best scale) | `porter` (best scale) | Exact 1 + stem 4 (the default) | Chosen on train |
+|---|---|---|---|---|---|---|
+| Bengali | 297,265, all | 411 | 0.418 | 0.417 | 0.469 | 0.470 (exact 1 + stem 8) |
+| Telugu | 518,079, all | 828 | 0.428 | 0.412 | 0.455 | 0.465 (exact 2 + stem 8) |
+
+- The default against exact words: Bengali +0.052, Telugu +0.027, both p < 0.001. Recall@100 rises from 0.807 to 0.897 and from 0.846 to 0.875.
+- Against equal weights (exact 1 + stem 1): +0.036 and +0.045, both p < 0.001. Against the weighting chosen on train: Bengali -0.001 (p 0.69), Telugu -0.010 (p 0.033). Telugu does a little better with stems weighted 8 times, as Arabic, Finnish and Indonesian do; the default stays the same for every language.
+- `porter` is no better than exact words: Bengali -0.001 (p 0.94), Telugu -0.016 (p 0.13).
 
 An earlier pilot (2026-12-04) used a different analyzer and the default tokenizer. The results above replace it.

@@ -3,8 +3,13 @@
 // locale casing, regular expressions), so the fingerprints must be identical everywhere.
 import { createAnalyzer } from '../../dist/index.js';
 import { languages } from '../../dist/all.js';
-import sample from '../fixtures/snowball-sample.json' with { type: 'json' };
+import snowball from '../fixtures/snowball-sample.json' with { type: 'json' };
+import ported from '../fixtures/ported-sample.json' with { type: 'json' };
 import unspaced from '../fixtures/unspaced-sample.json' with { type: 'json' };
+
+/** Each stemmer's fixture words: Snowball's, and the ported stemmers' real and random words. */
+const sample = { ...snowball };
+for (const [key, { words, fuzz }] of Object.entries(ported)) sample[key] = [...words, ...fuzz];
 
 /** FNV-1a, 32 bits: no crypto API needed, so it runs the same in every runtime. */
 function fnv1a(text) {
