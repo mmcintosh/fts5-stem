@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.5 (2026-12-18)
 
 Existing indexes stay current: nothing changes for the 35 languages there were.
 
