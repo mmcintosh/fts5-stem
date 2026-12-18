@@ -87,7 +87,7 @@ and, for the search "noches de verano" in Spanish, a MATCH that requires every w
 
 ### The tokenizer
 
-The `categories` option keeps combining marks inside words. Without it, FTS5 splits Hindi, Nepali, Tamil and Thai words at every vowel sign, so a stem such as `hiकिताब` would be indexed as three tokens. D1 and Durable Object SQLite accept the option, in local workerd and in production D1.
+The `categories` option keeps combining marks inside words. Without it, FTS5 splits Hindi, Nepali, Bengali, Telugu, Tamil and Thai words at every vowel sign, so a stem such as `hiकिताब` would be indexed as three tokens. D1 and Durable Object SQLite accept the option, in local workerd and in production D1.
 
 ### All words or any word
 
@@ -223,11 +223,11 @@ On a table of a million Wikipedia passages in five languages ([bench/detect](ben
 
 For whole questions, detecting is within 0.001 of knowing. For one or two words, there is little for a detector to go on, and it was no better than searching all five (p 0.14), so on a site with short searches you can leave the detector out and pass every language. For rows, it chose one language for 98.2% of passages, and was right for 99.7% of those.
 
-ELD's medium database adds about 570 KB gzipped to a Worker. It doesn't know Esperanto, Irish, Nepali, Sesotho or Yiddish, and reports Indonesian as Malay (`ms`), so rename that score to `id` if you use Indonesian.
+ELD's medium database adds about 570 KB gzipped to a Worker. It doesn't know Esperanto, Galician (it reports Portuguese), Irish, Nepali, Sesotho or Yiddish, and reports Indonesian as Malay (`ms`), so rename that score to `id` if you use Indonesian.
 
 ### Stop words
 
-`match()` can leave very common words out, which makes "any word" queries on large tables much faster. Lists for 20 languages are in `fts5-stem/stopwords`, one export each, so a bundle holds only the lists it imports: `docs.match(q, spanish, { stopWords: spanishStopWords })`.
+`match()` can leave very common words out, which makes "any word" queries on large tables much faster. Lists for 20 languages are in `fts5-stem/stopwords`, one export each, so a bundle holds only the lists it imports: `docs.match(q, spanish, { stopWords: spanishStopWords })`. The seven languages with ported stemmers have none yet; you can pass your own.
 
 They are opt-in, and for speed, not quality. Measured on MIRACL in nine languages, leaving them out lowered Hindi by 0.019 nDCG@10 and Arabic by 0.014 (both p < 0.001), raised Finnish by 0.006 (p 0.011), and made no significant difference in Spanish, French, German, English, Persian or Indonesian. Keep stop words in for Hindi and Arabic.
 
@@ -243,9 +243,9 @@ Stems are matched in the row's languages. Pass them when they differ from the qu
 
 ### Weights
 
-`rank()` lists a weight for every column. Stem columns weigh 4 times their text columns by default (`stemWeight`). On MIRACL, that beat equal weights in all nine languages measured, by 0.012 to 0.042 nDCG@10 (p < 0.001 in seven, p 0.003 in German, p 0.022 in Persian).
+`rank()` lists a weight for every column. Stem columns weigh 4 times their text columns by default (`stemWeight`). On MIRACL, that beat equal weights in all eleven languages with stems measured, by 0.012 to 0.045 nDCG@10 (p < 0.001 in nine, p 0.003 in German, p 0.022 in Persian).
 
-No single weight is best everywhere. A `stemWeight` of 8 scored higher in Indonesian (+0.009), Arabic (+0.007) and Finnish (+0.006), each p < 0.001, and lower in Hindi (-0.009, p 0.026) and Persian (-0.008, p 0.006); in the other four it made no significant difference.
+No single weight is best everywhere. A `stemWeight` of 8 scored higher in Indonesian (+0.009), Arabic (+0.007) and Finnish (+0.006), each p < 0.001, and Telugu (+0.007, p 0.021), and lower in Hindi (-0.009, p 0.026) and Persian (-0.008, p 0.006); in the other five it made no significant difference.
 
 ## Measured on MIRACL
 
@@ -268,6 +268,8 @@ Nine languages were measured in December 2026 with this package's analyzer and t
 In every language but Persian, this package's gain over exact words only is significant (p < 0.001), and so is its gain over `porter` (p < 0.001 in Arabic, English, Finnish, Hindi and Indonesian; German p 0.001, French p 0.022, Spanish p 0.045), in a paired randomization test.
 
 **Persian gains nothing measurable.** Stems neither help nor hurt there (p 0.57). Snowball's Persian stemmer leaves many words of these questions as they are, and cuts some that it shouldn't: the name برهان becomes بره.
+
+Bengali and Telugu, with the ported stemmers, are under [Languages](#languages), and Chinese, Japanese and Thai under [Chinese, Japanese and Thai](#chinese-japanese-and-thai).
 
 ### How to read it
 
@@ -316,7 +318,7 @@ The alphas so far cover:
 - vendored, verified stemmers, and the analyzer;
 - seven more languages, with stemmers ported from Lucene and Orama;
 - Chinese, Japanese and Thai, split into words;
-- the FTS5 helpers, with default weights measured in nine languages;
+- the FTS5 helpers, with default weights measured in fourteen languages;
 - search box syntax, search as you type, stop words and highlighting;
 - migrations and upgrades, with ready-made runners;
 - choosing the language of untagged rows and queries, from a detector's scores;
