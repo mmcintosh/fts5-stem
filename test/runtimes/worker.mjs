@@ -4,6 +4,7 @@ import {
   createAnalyzer,
   d1Runner,
   defineSearchTable,
+  defineSynonyms,
   defineWordList,
   durableObjectRunner,
   findLanguage,
@@ -31,6 +32,7 @@ const UNSPACED = [
 ];
 const unspaced = defineSearchTable({ name: 'unspaced_fts', columns: ['body'] });
 const words = defineWordList(docs);
+const synonyms = defineSynonyms(lang('es'), ['noche, velada', 'noches de verano, estío']);
 
 /**
  * The checks, given a function that runs SQL and returns rows, and the package's runner for the
@@ -97,6 +99,12 @@ export async function check(sql, runner) {
     // FTS5 operators in the input are plain words (and a stray OR or -" is ignored): in "any" mode
     // the row with noche still matches.
     hostile: await match('es', 'OR noche NEAR( *:^ {body} -"', { mode: 'any' }),
+    // Synonyms: a word, an entry of several words, and the highlighter's marks.
+    synonyms: [
+      await match('es', 'veladas', { synonyms }),
+      await match('es', 'estío', { synonyms }),
+      docs.highlighter('velada', lang('es'), { synonyms }).pieces(ROWS[0][1]).filter((p) => p.hit).map((p) => p.text),
+    ],
     // The highlighter marks what the query matched, through stems and accents.
     highlight: [
       ['es', 'nochés', 'Las noches de verano son largas'],

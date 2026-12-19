@@ -2,12 +2,14 @@ import { ANALYZER_VERSION, type Analyzer, createAnalyzer, type StemSpan, type Te
 import type { Language } from './language';
 import { createHighlighter, type Highlighter } from './highlight';
 import { foldDiacritics, stopWordKey } from './normalize';
-import { type ParseOptions, parseQuery, type QueryTerm } from './query';
+import { type ParsedQuery, type ParseOptions, parseQuery, type QueryTerm } from './query';
+import type { Synonyms } from './synonyms';
 
 /**
  * The FTS5 tokenizer for search tables. `categories 'L* N* Co M*'` keeps combining marks inside
- * words: without it, unicode61 splits Hindi, Nepali, Tamil and Thai words at every vowel sign, and
- * a stem would be indexed as several tokens. `remove_diacritics 2` folds Latin accents.
+ * words: without it, unicode61 splits Hindi, Nepali, Bengali, Telugu, Tamil and Thai words at
+ * every vowel sign, and a stem would be indexed as several tokens. `remove_diacritics 2` folds
+ * Latin accents.
  */
 export const TOKENIZER = "unicode61 remove_diacritics 2 categories 'L* N* Co M*'";
 
@@ -49,6 +51,15 @@ export interface MatchOptions extends ParseOptions {
    * Treated as unchanging: the folded form of each set is kept for the next query.
    */
   stopWords?: ReadonlySet<string>;
+  /**
+   * Synonym lists from {@link defineSynonyms}, for the query's languages. A word in a list is
+   * searched for as itself or any of its synonyms, each through its stems too, and a synonym of
+   * several words as a phrase. Words typed in a row are matched with the longest entry first:
+   * `nueva york` as a whole, before `york` alone. Not in a phrase, nor the word being typed; an
+   * excluded word excludes its synonyms too. Looked up before stop words are left out, so an entry
+   * keeps its stop words.
+   */
+  synonyms?: Synonyms | readonly Synonyms[];
 }
 
 /**
@@ -105,8 +116,8 @@ export interface RankOptions {
   weights?: Readonly<Record<string, number>>;
   /**
    * The stem columns' weight, as a multiple of their text columns' weights. Default 4: on MIRACL
-   * it beat 1 in all nine languages measured, by 0.012 to 0.042 nDCG@10. 8 scored slightly higher
-   * in Indonesian, Arabic and Finnish, and lower in Hindi and Persian.
+   * it beat 1 in all eleven languages with stems measured, by 0.012 to 0.045 nDCG@10. 8 scored
+   * slightly higher in Indonesian, Arabic, Finnish and Telugu, and lower in Hindi and Persian.
    */
   stemWeight?: number;
 }
@@ -218,7 +229,16 @@ export interface PlannedTerm extends QueryTerm {
    * in order. Several for an unfinished word, which could end in more than one way.
    */
   readonly splits: readonly TermSplit[];
+  /** A synonym the query's words were given ({@link MatchOptions.synonyms}), not a word typed. */
+  readonly synonym?: boolean;
+  /**
+   * Words typed in a row that make up a synonym entry, in `all` mode: the term matches where every
+   * one of them does, as without synonyms. Its own words, stems and splits are then unused.
+   */
+  readonly parts?: readonly PlannedTerm[];
 }
+/** A query term before planning, as withSynonyms gives it. */
+type Term = QueryTerm & { readonly synonym?: boolean; readonly parts?: readonly QueryTerm[] };
 interface TermSplit {
   readonly stems: readonly string[];
   /** The last one is a prefix. */
@@ -229,12 +249,61 @@ interface TermSplit {
 const UNFINISHED = 3;
 
 /**
+ * The query with its synonyms added: each plain word becomes a group of the word and its synonyms.
+ * Plain words in a row that make up an entry, the longest first, give a group of the words, all
+ * required, and the entry's synonyms; in `any` mode, the words stay as they were, and the synonyms
+ * are a group of their own. Either way the query finds what it found without synonyms.
+ */
+const withSynonyms = (parsed: ParsedQuery, option: MatchOptions['synonyms'], any: boolean): ParsedQuery => {
+  const lists = option ? ((Array.isArray(option) ? option : [option]) as readonly Synonyms[]) : [];
+  if (!lists.length) return parsed;
+  const longest = Math.max(...lists.map((l) => l.longest));
+  const fold = (words: readonly string[]) => words.map(stopWordKey).join(' ');
+  const synonymsOf = (words: readonly string[]): QueryTerm[] => {
+    const seen = new Set([fold(words)]);
+    const out: QueryTerm[] = [];
+    for (const list of lists) {
+      for (const w of list.synonymsOf(words)) {
+        if (seen.has(fold(w))) continue;
+        seen.add(fold(w));
+        out.push({ words: w, phrase: w.length > 1, prefix: false, synonym: true } as Term);
+      }
+    }
+    return out;
+  };
+  const plainWord = (t: QueryTerm | undefined) => !!t && !t.phrase && !t.prefix && t.words.length === 1;
+  const withOwn = (t: QueryTerm) => (plainWord(t) ? [t, ...synonymsOf(t.words)] : [t]);
+  const groups: QueryTerm[][] = [];
+  const from = parsed.groups;
+  for (let i = 0; i < from.length; i++) {
+    const g = from[i] as readonly QueryTerm[];
+    // Plain words in a row, each a group of its own: the longest run that is an entry.
+    let run = 0;
+    while (run < longest && i + run < from.length && from[i + run]?.length === 1 && plainWord(from[i + run]?.[0])) run++;
+    let matched = 0;
+    for (let n = run; n >= 2 && !matched; n--) {
+      const words = from.slice(i, i + n).map((x) => x[0]?.words[0] as string);
+      const synonyms = synonymsOf(words);
+      if (synonyms.length) {
+        const typed = from.slice(i, i + n).map((x) => x[0] as QueryTerm);
+        if (any) groups.push(...typed.map((t) => [t]), synonyms);
+        else groups.push([{ words, phrase: false, prefix: false, parts: typed } as Term, ...synonyms]);
+        matched = n;
+      }
+    }
+    if (matched) i += matched - 1;
+    else groups.push(g.flatMap(withOwn));
+  }
+  return { groups, excluded: parsed.excluded.flatMap(withOwn) };
+};
+
+/**
  * The groups and exclusions match() searches for: a word required twice is required once, and stop
  * words are left out of plain single-word groups, unless that would leave nothing. The words that
  * unspaced text splits into count as words, for stop words and for maxWords.
  */
 const plan = (query: TextInput, analyzers: readonly Analyzer[], tag: boolean, options: MatchOptions) => {
-  const parsed = parseQuery(query, options);
+  const parsed = withSynonyms(parseQuery(query, options), options.synonyms, options.mode === 'any');
   const keys = options.stopWords?.size ? stopKeys(options.stopWords) : null;
   // As FTS5 compares words: after case and accent folding. Only single-term groups: a term in an
   // OR group means something else, and stays.
@@ -248,7 +317,8 @@ const plan = (query: TextInput, analyzers: readonly Analyzer[], tag: boolean, op
     return true;
   });
   if (keys) {
-    const plain = (g: readonly QueryTerm[]) => g.length === 1 && !g[0]?.phrase && !g[0]?.prefix;
+    // Never a synonym: a group of synonyms alone (in `any` mode) is kept whatever its words.
+    const plain = (g: readonly Term[]) => g.length === 1 && !g[0]?.phrase && !g[0]?.prefix && !g[0]?.synonym;
     const kept = groups.filter((g) => !(plain(g) && keys.has(stopWordKey(g[0]?.words[0] as string))));
     if (kept.length) groups = kept;
   }
@@ -286,11 +356,18 @@ const plan = (query: TextInput, analyzers: readonly Analyzer[], tag: boolean, op
     }
     return out;
   };
-  const planTerm = (t: QueryTerm, leaveOut: ReadonlySet<string> | null): PlannedTerm => ({
-    ...t,
-    stems: t.phrase ? [] : [...new Set(stemming.flatMap((a) => a.analyzeQuery(t.words[0])))],
-    splits: splitting.flatMap((a) => split(a, t, leaveOut)).filter((s) => s.stems.length),
-  });
+  const planTerm = ({ parts, ...t }: Term, leaveOut: ReadonlySet<string> | null): PlannedTerm => {
+    if (parts) {
+      // As the words would be searched on their own: stop words left out, unless they all are.
+      const kept = keys ? parts.filter((p) => !keys.has(stopWordKey(p.words[0] as string))) : parts;
+      return { ...t, stems: [], splits: [], parts: (kept.length ? kept : parts).map((p) => planTerm(p, leaveOut)) };
+    }
+    return {
+      ...t,
+      stems: t.phrase ? [] : [...new Set(stemming.flatMap((a) => a.analyzeQuery(t.words[0])))],
+      splits: splitting.flatMap((a) => split(a, t, leaveOut)).filter((s) => s.stems.length),
+    };
+  };
   const planGroups = (stop: ReadonlySet<string> | null) =>
     groups.map((g) => g.map((t) => planTerm(t, g.length === 1 && !t.phrase ? stop : null)));
   let planned = planGroups(keys);
@@ -308,16 +385,19 @@ const plan = (query: TextInput, analyzers: readonly Analyzer[], tag: boolean, op
   let budget = options.maxWords ?? 32;
   const size = (t: PlannedTerm) => Math.max(t.words.length, ...t.splits.map((s) => s.stems.length));
   const within = (t: PlannedTerm): PlannedTerm[] => {
+    if (t.synonym) return [t];
     if (budget <= 0) return [];
     const left = budget;
     budget -= size(t);
     if (budget >= 0) return [t];
     const words = t.words.slice(0, left);
+    if (t.parts) return [{ ...t, words, parts: t.parts.slice(0, left) }];
     return [{ ...t, words, prefix: t.prefix && words.length === t.words.length, splits: t.splits.map((s) => (s.stems.length > left ? { stems: s.stems.slice(0, left), prefix: false } : s)) }];
   };
   return {
     groups: planned.map((g) => g.flatMap(within)).filter((g) => g.length),
     excluded: excluded.filter((t) => {
+      if (t.synonym) return true;
       const n = size(t);
       if (n > budget) return false;
       budget -= n;
@@ -482,7 +562,8 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
         const each = [...new Set(stems.map((s, i) => `${quote(s)}${prefix && i === stems.length - 1 ? '*' : ''}`))];
         return any || each.length === 1 ? each : [`(${each.join(' AND ')})`];
       };
-      const term = (t: PlannedTerm, isExcluded = false) => {
+      const term = (t: PlannedTerm, isExcluded = false): string => {
+        if (t.parts) return `(${t.parts.map((p) => term(p, isExcluded)).join(' AND ')})`;
         const exact = `${exactSet} : ${quote(t.words.join(' '))}${t.prefix ? '*' : ''}`;
         const stems = [...new Set([...t.stems.map(quote), ...t.splits.flatMap((s) => splitMatch(s, t.phrase || isExcluded))])];
         return stems.length ? `(${exact} OR ${stemSet} : (${stems.join(' OR ')}))` : `(${exact})`;
@@ -497,7 +578,8 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
     highlighter: (query, languages, matchOptions = {}) => {
       const analyzersFor = (l: Languages) => toArray(l).map(analyzerFor);
       const queryAnalyzers = analyzersFor(languages);
-      return createHighlighter(plan(query, queryAnalyzers, tag, matchOptions).groups.flat(), queryAnalyzers, analyzersFor);
+      const terms = plan(query, queryAnalyzers, tag, matchOptions).groups.flatMap((g) => g.flatMap((t) => t.parts ?? [t]));
+      return createHighlighter(terms, queryAnalyzers, analyzersFor);
     },
     rank: ({ weights = {}, stemWeight = 4 } = {}) => {
       const w = columns.map((c) => weights[c] ?? 1);

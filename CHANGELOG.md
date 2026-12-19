@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+The analyzer and the search table are unchanged, so an existing index stays current.
+
+- **Synonyms**: `defineSynonyms()` reads a synonym list for one language, in the format Solr and Elasticsearch read (`coche, auto, automóvil` and `portátil => laptop`), and `match()`, `highlighter()` and `correct()` take it as the `synonyms` option. Words are compared through their stems, an entry of several words is searched as a phrase, and a search never finds less than without the list. Each synonym costs a search some time: on a million passages, a two-word search went from a median 4 ms to 15 ms with one synonym per word, and 122 ms with ten.
+
 ## 0.1.0-alpha.5 (2026-12-18)
 
 Existing indexes stay current: nothing changes for the 35 languages there were.

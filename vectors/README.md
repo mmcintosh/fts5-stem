@@ -18,11 +18,12 @@
 - **`foldDiacritics`**: `[input, output]` pairs, FTS5's accent folding as the package reproduces it.
 - **`stopWordKey`**: `[word, key]` pairs, how stop words are compared.
 - **`stopWords`**: each list, by language code, as `fts5-stem/stopwords` exports it.
+- **`synonyms`**: synonym rules, by name, as `defineSynonyms()` reads them, in the language of the same code.
 - **`table`**: the helpers, for `defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] })`:
   - `createSql`, `migrationSql`, `insertSql`, `fingerprint`;
   - `rank`: the default, then `{ weights: { title: 5 }, stemWeight: 2 }`;
   - `rows`: for a row's languages and values, the parameters `insertParams` gives (with rowid 1);
-  - `match`: a query, its language codes and options, what `parseQuery` reads, and the MATCH expression (null when there is nothing to search for). An option `stopWords: "es"` means the `es` list in `stopWords`;
+  - `match`: a query, its language codes and options, what `parseQuery` reads, and the MATCH expression (null when there is nothing to search for). An option `stopWords: "es"` means the `es` list in `stopWords`, and `synonyms: "es"` the `es` rules in `synonyms`;
   - `highlight`: a query, its languages and options, a row's text (one case for each sample text in one of the query's languages, read as a row in that language), and the ranges `highlighter().ranges()` marks, in UTF-16 code units.
 
 Offsets are in UTF-16 code units, as JavaScript strings count them. A port in a language that counts bytes or code points converts them.

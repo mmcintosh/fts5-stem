@@ -5,6 +5,7 @@ import {
   ANALYZER_VERSION,
   createAnalyzer,
   defineSearchTable,
+  defineSynonyms,
   findLanguage,
   type HighlightPiece,
   type Language,
@@ -13,6 +14,7 @@ import {
   parseQuery,
   type SqlRunner,
   sqliteRunner,
+  type Synonyms,
   type UpgradeResult,
 } from 'fts5-stem';
 import { languages } from 'fts5-stem/all';
@@ -34,8 +36,13 @@ const table = defineSearchTable({ name: 'docs', columns: ['body'] });
 const migration: string[] = table.migrationSql();
 const runner: SqlRunner = sqliteRunner({ prepare: () => ({ all: () => [], run: () => undefined }), exec: () => undefined });
 const upgraded: Promise<UpgradeResult> = table.upgrade(runner, { languages: [spanish] });
+const synonyms: Synonyms = defineSynonyms(spanish, ['coche, auto', 'portátil => laptop'], { maxSynonyms: 5 });
+const expanded: string | null = table.match('coche', spanish, { synonyms: [synonyms], mode: 'any' });
+const alternatives: readonly (readonly string[])[] = synonyms.synonymsOf(['coche']);
+// @ts-expect-error rules are strings
+defineSynonyms(spanish, [['coche', 'auto']]);
 // @ts-expect-error tag must be a boolean
 createAnalyzer(spanish, { tag: 'yes' });
 // @ts-expect-error syntax is 'web' or 'words'
 parseQuery('x', { syntax: 'google' });
-export { codes, found, migration, parsed, pieces, query, stems, stop, upgraded, version };
+export { alternatives, codes, expanded, found, migration, parsed, pieces, query, stems, stop, upgraded, version };

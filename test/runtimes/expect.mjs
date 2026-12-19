@@ -7,6 +7,7 @@ export const expectations = (db) => [
   ["a German query doesn't match Spanish stems", db.german, []],
   ['hostile input is quoted, not parsed', db.hostile, ['Las noches de verano son largas']],
   ['the highlighter marks stemmed words', db.highlight, ['noches', 'किताबें']],
+  ['synonyms find a row, and are marked', db.synonyms, [['Las noches de verano son largas'], ['Las noches de verano son largas'], ['noches']]],
   ['an empty index is stale, a recorded one is current', [db.staleBefore, db.staleAfter], [true, false]],
   ['an analyzer upgrade is detected, and upgrade() rebuilds the stems', db.rebuild, ['stems', 'stems', 4, 'current']],
   ['the word list corrects typos, in the spelling of the rows', db.corrected, [
