@@ -49,6 +49,7 @@ export {
   sqliteRunner,
 } from './runners';
 export { type ParsedQuery, type ParseOptions, parseQuery, type QueryTerm } from './query';
+export { defineSynonyms, type SynonymOptions, type Synonyms } from './synonyms';
 export { SNOWBALL_VERSION } from './version';
 export {
   type CorrectedQuery,
