@@ -81990,6 +81990,14 @@
    "вашими"
   ]
  },
+ "synonyms": {
+  "es": [
+   "coche, auto, automóvil",
+   "nyc, nueva york",
+   "portátil => laptop",
+   "pan de queso, chipá"
+  ]
+ },
  "table": {
   "definition": {
    "name": "docs_fts",
@@ -82026,6 +82034,21 @@
      "LAS NOCHES DE VERANO SON LARGAS; HABÍA UNA PLAYA.",
      "eslas esnoch esde esveran esson eslarg eshab eshabi esuna esplay",
      "eslas esnoch esde esveran esson eslarg eshab eshabi esuna esplay",
+     "es"
+    ]
+   },
+   {
+    "language": "es",
+    "values": [
+     "Un auto en Nueva York, y pan de queso.",
+     "UN AUTO EN NUEVA YORK, Y PAN DE QUESO."
+    ],
+    "insertParams": [
+     1,
+     "Un auto en Nueva York, y pan de queso.",
+     "UN AUTO EN NUEVA YORK, Y PAN DE QUESO.",
+     "esun esaut esen esnuev esyork esy espan esde esques",
+     "esun esaut esen esnuev esyork esy espan esde esques",
      "es"
     ]
    },
@@ -82913,6 +82936,207 @@
      "excluded": []
     },
     "match": "({title body} : \"東京都に住む人\" OR {title_stem body_stem} : ((\"ja東京\" AND \"ja都\" AND \"jaに\")))"
+   },
+   {
+    "query": "coches en nueva york",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "synonyms": "es"
+    },
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "coches"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "en"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "nueva"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "york"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "(({title body} : \"coches\" OR {title_stem body_stem} : (\"escoch\")) OR ({title body} : \"auto\" OR {title_stem body_stem} : (\"esaut\")) OR ({title body} : \"automóvil\" OR {title_stem body_stem} : (\"esautomovil\"))) AND ({title body} : \"en\" OR {title_stem body_stem} : (\"esen\")) AND ((({title body} : \"nueva\" OR {title_stem body_stem} : (\"esnuev\")) AND ({title body} : \"york\" OR {title_stem body_stem} : (\"esyork\"))) OR ({title body} : \"nyc\" OR {title_stem body_stem} : (\"esnyc\")))"
+   },
+   {
+    "query": "nueva york -coche",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "mode": "any",
+     "synonyms": "es"
+    },
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "nueva"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "york"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": [
+      {
+       "words": [
+        "coche"
+       ],
+       "phrase": false,
+       "prefix": false
+      }
+     ]
+    },
+    "match": "(({title body} : \"nueva\" OR {title_stem body_stem} : (\"esnuev\")) OR ({title body} : \"york\" OR {title_stem body_stem} : (\"esyork\")) OR ({title body} : \"nyc\" OR {title_stem body_stem} : (\"esnyc\"))) NOT (({title body} : \"coche\" OR {title_stem body_stem} : (\"escoch\")) OR ({title body} : \"auto\" OR {title_stem body_stem} : (\"esaut\")) OR ({title body} : \"automóvil\" OR {title_stem body_stem} : (\"esautomovil\")))"
+   },
+   {
+    "query": "pan de queso",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "stopWords": "es",
+     "synonyms": "es"
+    },
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "pan"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "de"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "queso"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "((({title body} : \"pan\" OR {title_stem body_stem} : (\"espan\")) AND ({title body} : \"queso\" OR {title_stem body_stem} : (\"esques\"))) OR ({title body} : \"chipá\" OR {title_stem body_stem} : (\"eschip\")))"
+   },
+   {
+    "query": "portátil OR laptop \"auto\"",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "synonyms": "es"
+    },
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "portátil"
+        ],
+        "phrase": false,
+        "prefix": false
+       },
+       {
+        "words": [
+         "laptop"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "auto"
+        ],
+        "phrase": true,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "(({title body} : \"portátil\" OR {title_stem body_stem} : (\"esportatil\")) OR ({title body} : \"laptop\" OR {title_stem body_stem} : (\"eslaptop\")) OR ({title body} : \"laptop\" OR {title_stem body_stem} : (\"eslaptop\"))) AND ({title body} : \"auto\")"
+   },
+   {
+    "query": "nyc",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "prefix": true,
+     "synonyms": "es"
+    },
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "nyc"
+        ],
+        "phrase": false,
+        "prefix": true
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "({title body} : \"nyc\"* OR {title_stem body_stem} : (\"esnyc\"))"
    }
   ],
   "highlight": [
@@ -82943,6 +83167,20 @@
     "languages": [
      "es"
     ],
+    "options": {},
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": [
+     {
+      "start": 29,
+      "end": 31
+     }
+    ]
+   },
+   {
+    "query": "noches de verano",
+    "languages": [
+     "es"
+    ],
     "options": {
      "stopWords": "es"
     },
@@ -82957,6 +83195,17 @@
       "end": 20
      }
     ]
+   },
+   {
+    "query": "noches de verano",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "stopWords": "es"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
    },
    {
     "query": "noches de verano",
@@ -82980,6 +83229,18 @@
     ]
    },
    {
+    "query": "noches de verano",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "mode": "any",
+     "stopWords": "es"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
+   },
+   {
     "query": "\"noches de verano\" -invierno playa OR mar",
     "languages": [
      "es"
@@ -82998,6 +83259,15 @@
     ]
    },
    {
+    "query": "\"noches de verano\" -invierno playa OR mar",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
+   },
+   {
     "query": "noche OR",
     "languages": [
      "es"
@@ -83012,12 +83282,30 @@
     ]
    },
    {
+    "query": "noche OR",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
+   },
+   {
     "query": "-solo -\"dos palabras\"",
     "languages": [
      "es"
     ],
     "options": {},
     "text": "Las Noches de verano son largas; había una playa.",
+    "ranges": []
+   },
+   {
+    "query": "-solo -\"dos palabras\"",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "text": "Un auto en Nueva York, y pan de queso.",
     "ranges": []
    },
    {
@@ -83035,6 +83323,17 @@
       "end": 10
      }
     ]
+   },
+   {
+    "query": "noc",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "prefix": true
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
    },
    {
     "query": "noches de veran",
@@ -83056,6 +83355,18 @@
       "end": 20
      }
     ]
+   },
+   {
+    "query": "noches de veran",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "prefix": true,
+     "stopWords": "es"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
    },
    {
     "query": "l'av",
@@ -83101,6 +83412,15 @@
     ]
    },
    {
+    "query": "habia tambien",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
+   },
+   {
     "query": "Nacht noche",
     "languages": [
      "de",
@@ -83114,6 +83434,16 @@
       "end": 10
      }
     ]
+   },
+   {
+    "query": "Nacht noche",
+    "languages": [
+     "de",
+     "es"
+    ],
+    "options": {},
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
    },
    {
     "query": "किताबें पढ़ीं",
@@ -83150,12 +83480,32 @@
     ]
    },
    {
+    "query": "OR noche NEAR( *:^ {body} -\"",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "mode": "any"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
+   },
+   {
     "query": "\"\" - \" ",
     "languages": [
      "es"
     ],
     "options": {},
     "text": "Las Noches de verano son largas; había una playa.",
+    "ranges": []
+   },
+   {
+    "query": "\"\" - \" ",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "text": "Un auto en Nueva York, y pan de queso.",
     "ranges": []
    },
    {
@@ -83179,6 +83529,22 @@
      {
       "start": 14,
       "end": 20
+     }
+    ]
+   },
+   {
+    "query": "noches \"de verano\"",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "syntax": "words"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": [
+     {
+      "start": 29,
+      "end": 31
      }
     ]
    },
@@ -83281,6 +83647,162 @@
       "end": 4
      }
     ]
+   },
+   {
+    "query": "coches en nueva york",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "synonyms": "es"
+    },
+    "text": "Las Noches de verano son largas; había una playa.",
+    "ranges": []
+   },
+   {
+    "query": "coches en nueva york",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "synonyms": "es"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": [
+     {
+      "start": 3,
+      "end": 7
+     },
+     {
+      "start": 8,
+      "end": 10
+     },
+     {
+      "start": 11,
+      "end": 16
+     },
+     {
+      "start": 17,
+      "end": 21
+     }
+    ]
+   },
+   {
+    "query": "nueva york -coche",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "mode": "any",
+     "synonyms": "es"
+    },
+    "text": "Las Noches de verano son largas; había una playa.",
+    "ranges": []
+   },
+   {
+    "query": "nueva york -coche",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "mode": "any",
+     "synonyms": "es"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": [
+     {
+      "start": 11,
+      "end": 16
+     },
+     {
+      "start": 17,
+      "end": 21
+     }
+    ]
+   },
+   {
+    "query": "pan de queso",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "stopWords": "es",
+     "synonyms": "es"
+    },
+    "text": "Las Noches de verano son largas; había una playa.",
+    "ranges": []
+   },
+   {
+    "query": "pan de queso",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "stopWords": "es",
+     "synonyms": "es"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": [
+     {
+      "start": 25,
+      "end": 28
+     },
+     {
+      "start": 32,
+      "end": 37
+     }
+    ]
+   },
+   {
+    "query": "portátil OR laptop \"auto\"",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "synonyms": "es"
+    },
+    "text": "Las Noches de verano son largas; había una playa.",
+    "ranges": []
+   },
+   {
+    "query": "portátil OR laptop \"auto\"",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "synonyms": "es"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": [
+     {
+      "start": 3,
+      "end": 7
+     }
+    ]
+   },
+   {
+    "query": "nyc",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "prefix": true,
+     "synonyms": "es"
+    },
+    "text": "Las Noches de verano son largas; había una playa.",
+    "ranges": []
+   },
+   {
+    "query": "nyc",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "prefix": true,
+     "synonyms": "es"
+    },
+    "text": "Un auto en Nueva York, y pan de queso.",
+    "ranges": []
    }
   ]
  }

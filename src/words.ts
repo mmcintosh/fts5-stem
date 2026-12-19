@@ -2,6 +2,7 @@ import type { TextInput } from './analyzer';
 import { type Languages, type MatchOptions, META_TABLE, quote, type SearchTable, type SqlRunner, stopKeys } from './fts5';
 import { foldDiacritics, stopWordKey, UNSPACED } from './normalize';
 import { scan } from './query';
+import type { Synonyms } from './synonyms';
 
 export interface WordListOptions {
   /**
@@ -66,9 +67,9 @@ export interface WordList {
    * ```
    *
    * Only plain words of 4 letters or more: never words in a phrase, excluded, being typed
-   * (`prefix`) or among the `stopWords`, nor the part of a word before an apostrophe. Words in
-   * Chinese, Japanese and Thai, which are written without spaces, are left alone, and so is a query
-   * longer than `maxLength`.
+   * (`prefix`), among the `stopWords` or in the `synonyms`, nor the part of a word before an
+   * apostrophe. Words in Chinese, Japanese and Thai, which are written without spaces, are left
+   * alone, and so is a query longer than `maxLength`.
    */
   correct(runner: SqlRunner, query: TextInput, languages: Languages, options?: CorrectOptions): Promise<CorrectedQuery>;
 }
@@ -275,7 +276,8 @@ export function defineWordList(table: SearchTable, options: WordListOptions = {}
         throw new RangeError(`maxCorrections must be an integer of 0 or more, got ${maxCorrections}`);
       }
       if (query !== null && query !== undefined && typeof query !== 'string') throw new TypeError(`Expected a string, got ${typeof query}`);
-      const { syntax = 'web', prefix = false, maxLength = 1000, stopWords } = options;
+      const { syntax = 'web', prefix = false, maxLength = 1000, stopWords, synonyms } = options;
+      const lists = synonyms ? ((Array.isArray(synonyms) ? synonyms : [synonyms]) as readonly Synonyms[]) : [];
       const input = query ?? '';
       const unchanged: CorrectedQuery = { query: input, corrections: [] };
       // match() would cut the query short, and a correction would move the cut.
@@ -289,6 +291,8 @@ export function defineWordList(table: SearchTable, options: WordListOptions = {}
       for (const at of places) {
         const word = input.slice(...at);
         if (word.includes(SOFT_HYPHEN) || UNSPACED.test(word) || stop?.has(stopWordKey(word))) continue;
+        // A word the synonym list has is meant as typed, even if the table doesn't have it.
+        if (lists.some((l) => l.has(word))) continue;
         for (const [part] of word.matchAll(CORRECTABLE)) {
           if (LETTERS.test(part) && maxEdits([...fold(part)].length)) checks.set(keyOf(word, part), { word, part });
         }

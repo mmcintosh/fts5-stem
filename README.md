@@ -24,13 +24,14 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Highlighting and snippets that mark what the search matched: `noche` marks "Noches", `habia` marks "había", and a phrase is marked only where its words come in order. A fuzz test checks the marks against FTS5: a row has a mark exactly when the query matched it.
 - Rows and queries with no language. `pickLanguages()` turns a language detector's scores into the languages to index or search in: the best one when it's clearly ahead, or else all of yours. You bring the detector.
 - Typo correction, from a list of your table's own words. `defineWordList()` needs no SQLite extension, so it works on D1.
+- Synonyms, from your own lists, added at search time: changing a list needs no reindexing. Matched through stems, so a rule for `coche` works for `coches` too.
 - Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
 - Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. `upgrade()` does both, after an upgrade of this package. The tests run it in D1 and Durable Object SQLite.
 - Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3` and `bun:sqlite` run the rebuild.
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 6.2 KB with the table helpers and 8.5 KB with typo correction too, and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the seven ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 45 is 80 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.0 KB with the table helpers, 7.5 KB with synonyms too and 9.4 KB with typo correction, and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the seven ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 45 is 80 KB.
 
 ## How it works
 
@@ -158,6 +159,33 @@ On larger tables, `{ minRows: 3 }` keeps the list to words found in at least thr
 A word is corrected if no row has it, exactly or through its stems, or if fewer than 10 do and the closest word is in at least 100 times as many. It must have 4 letters or more, and the suggestion must be one edit away, or up to two from 8 letters: a letter added, left out or changed, or two neighbours swapped. At most 3 words are corrected per query (`maxCorrections`). With `prefix: true`, the word being typed is left alone, so once the user submits the search, correct it without `prefix`. Words in a phrase, excluded words, and stop words you leave out are never corrected. Words in Chinese, Japanese and Thai aren't corrected.
 
 Word lists need SQLite 3.38 or later, for FTS5's trigram tokenizer and the JSON functions. D1 and Durable Objects have both.
+
+### Synonyms
+
+`defineSynonyms()` reads a synonym list for one language, in the format Solr and Elasticsearch read, and `match()` searches for each word in it as itself or any of its synonyms:
+
+```ts
+import { defineSynonyms } from 'fts5-stem';
+
+const synonyms = defineSynonyms(spanish, [
+  'coche, auto, automóvil', // each finds the others
+  'portátil => laptop', // portátil finds laptop, not the other way round
+  'nyc, nueva york', // an entry of several words is searched as a phrase
+]);
+
+const match = docs.match(userInput, spanish, { synonyms });
+const marks = docs.highlighter(userInput, spanish, { synonyms });
+const { query } = await words.correct(runner, userInput, spanish, { synonyms }); // leaves the list's words alone
+```
+
+- **Words are compared through their stems**, ignoring case and accents: `coches` finds auto and automóvil, and each synonym is searched through its own stems too.
+- **A list never makes a search find less.** The words typed are kept and their synonyms added. `nueva york` finds what it found without the list, or nyc; `nyc` also finds "Nueva York", as a phrase. With several entries possible, words typed in a row are matched with the longest entry first.
+- **Not added:** synonyms inside a quoted phrase, for the word being typed, or synonyms of synonyms. `-coche` leaves out auto and automóvil too. Entries are matched before stop words are left out, so `pan de queso` keeps its `de`.
+- **Each synonym costs time.** It adds the rows it matches to those the search ranks. On a million Wikipedia passages in `node:sqlite`, a two-word search took a median 4 ms, 15 ms with one synonym per word, 52 ms with five and 122 ms with ten. Those synonyms were drawn at random from the table's words; real ones share more rows with the words they stand for. A word may have at most 10 by default (`maxSynonyms`).
+- **A synonym match ranks like the word typed.** FTS5 can't weight one word of a search below another, so a row found through a synonym can rank as high as one with the word typed, and higher if the synonym is rarer.
+- **In Chinese, Japanese and Thai**, a rule applies when what's typed between spaces or punctuation is one of its entries, as written.
+
+Keep lists short and written for your own content. Adding synonyms from large thesauri made little difference in one study ([Voorhees](https://trec.nist.gov/pubs/trec2/papers/txt/21.txt), with WordNet) and made search worse on average in another, though it helped some queries ([Hersh et al., 2000](https://pmc.ncbi.nlm.nih.gov/articles/PMC2244120), with a medical thesaurus). There's no public benchmark for a site's own synonyms, so this package makes no claim about how much they help.
 
 ### Several languages
 
@@ -323,12 +351,12 @@ The alphas so far cover:
 - migrations and upgrades, with ready-made runners;
 - choosing the language of untagged rows and queries, from a detector's scores;
 - correcting typos, from a list of the table's own words;
+- synonyms, from your own lists;
 - the runtime matrix, and test vectors for ports.
 
 Potential future improvements, each tracked in an issue:
 
 - Compound splitting for German, Dutch, Swedish, Finnish and Norwegian ([#1](https://github.com/mmcintosh/fts5-stem/issues/1)).
-- Synonyms ([#4](https://github.com/mmcintosh/fts5-stem/issues/4)).
 - Hybrid search, merging keyword and vector rankings ([#7](https://github.com/mmcintosh/fts5-stem/issues/7)).
 
 [All open issues](https://github.com/mmcintosh/fts5-stem/issues).

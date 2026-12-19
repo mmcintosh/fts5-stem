@@ -9,6 +9,7 @@ import {
   ANALYZER_VERSION,
   createAnalyzer,
   defineSearchTable,
+  defineSynonyms,
   findLanguage,
   foldDiacritics,
   parseQuery,
@@ -62,6 +63,10 @@ const stopWords = Object.fromEntries(
   languages.flatMap((l) => stopLists.filter(([name]) => name === `${l.name.toLowerCase()}StopWords`).map(([, set]) => [l.code, [...set]])),
 );
 
+// Synonym lists, by name, for the queries that use one.
+const synonymRules = { es: ['coche, auto, automóvil', 'nyc, nueva york', 'portátil => laptop', 'pan de queso, chipá'] };
+const synonymLists = { es: defineSynonyms(lang('es'), synonymRules.es) };
+
 // The table helpers, for a table with two columns.
 const docs = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] });
 const QUERIES = [
@@ -91,8 +96,17 @@ const QUERIES = [
   ['东京大', ['zh'], { prefix: true }],
   ['นักเรี', ['th'], { prefix: true }],
   ['東京都に住む人', ['ja'], { maxWords: 3 }],
+  ['coches en nueva york', ['es'], { synonyms: 'es' }],
+  ['nueva york -coche', ['es'], { mode: 'any', synonyms: 'es' }],
+  ['pan de queso', ['es'], { stopWords: 'es', synonyms: 'es' }],
+  ['portátil OR laptop "auto"', ['es'], { synonyms: 'es' }],
+  ['nyc', ['es'], { prefix: true, synonyms: 'es' }],
 ];
-const options = (o) => ({ ...o, ...(o.stopWords && { stopWords: new Set(stopWords[o.stopWords]) }) });
+const options = (o) => ({
+  ...o,
+  ...(o.stopWords && { stopWords: new Set(stopWords[o.stopWords]) }),
+  ...(o.synonyms && { synonyms: synonymLists[o.synonyms] }),
+});
 const match = QUERIES.map(([query, codes, o]) => ({
   query,
   languages: codes,
@@ -102,6 +116,7 @@ const match = QUERIES.map(([query, codes, o]) => ({
 }));
 const TEXTS = [
   ['es', 'Las Noches de verano son largas; había una playa.'],
+  ['es', 'Un auto en Nueva York, y pan de queso.'],
   ['fr', "L'avion part aujourd'hui, en été."],
   ['hi', 'मैंने किताबें पढ़ीं'],
   ['zh', '我在北京大学学习，AC米兰有哪些球员？'],
@@ -129,6 +144,7 @@ const vectors = {
   foldDiacritics: fold,
   stopWordKey: stopKeys,
   stopWords,
+  synonyms: synonymRules,
   table: {
     definition: { name: docs.name, columns: docs.columns },
     createSql: docs.createSql(),
