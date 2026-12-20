@@ -5,3 +5,4 @@ coverage/
 .DS_Store
 bench/miracl/work/
 bench/stemmers/work/
+bench/postgres/work/

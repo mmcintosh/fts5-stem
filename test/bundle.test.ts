@@ -54,7 +54,7 @@ describe.skipIf(!built && !process.env.REQUIRE_DIST)('bundles from dist/', () =>
   });
 
   it('every entry point bundles without warnings (Wrangler uses esbuild)', async () => {
-    const entries = ['index', 'all', 'stopwords', ...languages.map((l) => `languages/${l.code}`)];
+    const entries = ['index', 'all', 'stopwords', 'postgres', ...languages.map((l) => `languages/${l.code}`)];
     for (const entry of entries) {
       const out = await build({
         stdin: { contents: `export * from './dist/${entry}.js';`, resolveDir: root, loader: 'js' },

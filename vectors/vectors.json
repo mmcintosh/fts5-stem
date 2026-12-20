@@ -83805,5 +83805,420 @@
     "ranges": []
    }
   ]
+ },
+ "postgres": {
+  "definition": {
+   "name": "docs_search",
+   "columns": [
+    "title",
+    "body"
+   ]
+  },
+  "createSql": [
+   "CREATE TABLE IF NOT EXISTS fts5_stem_meta (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
+   "CREATE TABLE IF NOT EXISTS docs_search (id bigint PRIMARY KEY, title TEXT, body TEXT, lang TEXT, search TSVECTOR NOT NULL)",
+   "CREATE INDEX IF NOT EXISTS docs_search_search_idx ON docs_search USING GIN (search)"
+  ],
+  "migrationSql": [
+   "CREATE TABLE IF NOT EXISTS fts5_stem_meta (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
+   "CREATE TABLE IF NOT EXISTS docs_search (id bigint PRIMARY KEY, title TEXT, body TEXT, lang TEXT, search TSVECTOR NOT NULL)",
+   "CREATE INDEX IF NOT EXISTS docs_search_search_idx ON docs_search USING GIN (search)",
+   "INSERT INTO fts5_stem_meta (name, value) VALUES ('docs_search', '{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"vector\":1,\"engine\":\"postgresql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"vectorColumn\":\"search\"}') ON CONFLICT (name) DO NOTHING"
+  ],
+  "insertSql": "INSERT INTO docs_search (id, title, body, lang, search) VALUES ($1, $2, $3, $4, $5::tsvector) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, body = EXCLUDED.body, lang = EXCLUDED.lang, search = EXCLUDED.search",
+  "fingerprint": "{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"vector\":1,\"engine\":\"postgresql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"vectorColumn\":\"search\"}",
+  "rank": [
+   "ts_rank('{1,1,0.25,0.25}', search, $1::tsquery, 0)",
+   "ts_rank('{0.2,1,0.1,0.5}', search, $2::tsquery, 1)"
+  ],
+  "rows": [
+   {
+    "language": "es",
+    "values": [
+     "Las Noches de verano son largas; había una playa.",
+     "LAS NOCHES DE VERANO SON LARGAS; HABÍA UNA PLAYA."
+    ],
+    "insertParams": [
+     1,
+     "Las Noches de verano son largas; había una playa.",
+     "LAS NOCHES DE VERANO SON LARGAS; HABÍA UNA PLAYA.",
+     "es",
+     "'las':1A,11B 'noches':2A,12B 'de':3A,13B 'verano':4A,14B 'son':5A,15B 'largas':6A,16B 'habia':7A,17B 'una':8A,18B 'playa':9A,19B 'eslas':21C,32D 'esnoch':22C,33D 'esde':23C,34D 'esveran':24C,35D 'esson':25C,36D 'eslarg':26C,37D 'eshab':27C,38D 'eshabi':28C,39D 'esuna':29C,40D 'esplay':30C,41D"
+    ]
+   },
+   {
+    "language": "es",
+    "values": [
+     "Un auto en Nueva York, y pan de queso.",
+     "UN AUTO EN NUEVA YORK, Y PAN DE QUESO."
+    ],
+    "insertParams": [
+     1,
+     "Un auto en Nueva York, y pan de queso.",
+     "UN AUTO EN NUEVA YORK, Y PAN DE QUESO.",
+     "es",
+     "'un':1A,11B 'auto':2A,12B 'en':3A,13B 'nueva':4A,14B 'york':5A,15B 'y':6A,16B 'pan':7A,17B 'de':8A,18B 'queso':9A,19B 'esun':21C,31D 'esaut':22C,32D 'esen':23C,33D 'esnuev':24C,34D 'esyork':25C,35D 'esy':26C,36D 'espan':27C,37D 'esde':28C,38D 'esques':29C,39D"
+    ]
+   },
+   {
+    "language": "fr",
+    "values": [
+     "L'avion part aujourd'hui, en été.",
+     "L'AVION PART AUJOURD'HUI, EN ÉTÉ."
+    ],
+    "insertParams": [
+     1,
+     "L'avion part aujourd'hui, en été.",
+     "L'AVION PART AUJOURD'HUI, EN ÉTÉ.",
+     "fr",
+     "'l':1A,9B 'avion':2A,10B 'part':3A,11B 'aujourd':4A,12B 'hui':5A,13B 'en':6A,14B 'ete':7A,15B 'fravion':17C,23D 'frpart':18C,24D 'fraujourdhui':19C,25D 'fren':20C,26D 'frete':21C,27D"
+    ]
+   },
+   {
+    "language": "hi",
+    "values": [
+     "मैंने किताबें पढ़ीं",
+     "मैंने किताबें पढ़ीं"
+    ],
+    "insertParams": [
+     1,
+     "मैंने किताबें पढ़ीं",
+     "मैंने किताबें पढ़ीं",
+     "hi",
+     "'मैंने':1A,5B 'किताबें':2A,6B 'पढ़ीं':3A,7B 'hiमैंन':9C,13D 'hiकिताब':10C,14D 'hiपढ':11C,15D"
+    ]
+   },
+   {
+    "language": "zh",
+    "values": [
+     "我在北京大学学习，AC米兰有哪些球员？",
+     "我在北京大学学习，AC米兰有哪些球员？"
+    ],
+    "insertParams": [
+     1,
+     "我在北京大学学习，AC米兰有哪些球员？",
+     "我在北京大学学习，AC米兰有哪些球员？",
+     "zh",
+     "'我在北京大学学习':1A,4B 'ac米兰有哪些球员':2A,5B 'zh我在':7C,17D 'zh北京':8C,18D 'zh大学':9C,19D 'zh学习':10C,20D 'zhac':11C,21D 'zh米兰':12C,22D 'zh有':13C,23D 'zh哪些':14C,24D 'zh球员':15C,25D"
+    ]
+   },
+   {
+    "language": "ja",
+    "values": [
+     "東京都に住んでいます。",
+     "東京都に住んでいます。"
+    ],
+    "insertParams": [
+     1,
+     "東京都に住んでいます。",
+     "東京都に住んでいます。",
+     "ja",
+     "'東京都に住んでいます':1A,3B 'ja東京':5C,13D 'ja都':6C,14D 'jaに':7C,15D 'ja住':8C,16D 'jaんで':9C,17D 'jaい':10C,18D 'jaます':11C,19D"
+    ]
+   },
+   {
+    "language": "th",
+    "values": [
+     "นักเรียนไปโรงเรียน",
+     "นักเรียนไปโรงเรียน"
+    ],
+    "insertParams": [
+     1,
+     "นักเรียนไปโรงเรียน",
+     "นักเรียนไปโรงเรียน",
+     "th",
+     "'นักเรียนไปโรงเรียน':1A,3B 'thนักเรียน':5C,9D 'thไป':6C,10D 'thโรงเรียน':7C,11D"
+    ]
+   }
+  ],
+  "match": [
+   {
+    "query": "noches de verano",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "match": "('noches':AB | 'esnoch':CD) & ('de':AB | 'esde':CD) & ('verano':AB | 'esveran':CD)"
+   },
+   {
+    "query": "noches de verano",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "stopWords": "es"
+    },
+    "match": "('noches':AB | 'esnoch':CD) & ('verano':AB | 'esveran':CD)"
+   },
+   {
+    "query": "noches de verano",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "mode": "any",
+     "stopWords": "es"
+    },
+    "match": "('noches':AB | 'esnoch':CD) | ('verano':AB | 'esveran':CD)"
+   },
+   {
+    "query": "\"noches de verano\" -invierno playa OR mar",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "match": "(('noches':AB <-> 'de':AB <-> 'verano':AB) & (('playa':AB | 'esplay':CD) | ('mar':AB | 'esmar':CD))) & !(('invierno':AB | 'esinviern':CD))"
+   },
+   {
+    "query": "noche OR",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "match": "('noche':AB | 'esnoch':CD)"
+   },
+   {
+    "query": "-solo -\"dos palabras\"",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "match": null
+   },
+   {
+    "query": "noc",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "prefix": true
+    },
+    "match": "('noc':*AB | 'esnoc':CD)"
+   },
+   {
+    "query": "noches de veran",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "prefix": true,
+     "stopWords": "es"
+    },
+    "match": "('noches':AB | 'esnoch':CD) & ('veran':*AB | 'esver':CD)"
+   },
+   {
+    "query": "l'av",
+    "languages": [
+     "fr"
+    ],
+    "options": {
+     "prefix": true
+    },
+    "match": "(('l':AB <-> 'av':AB) | 'frav':CD)"
+   },
+   {
+    "query": "l'avion d’été",
+    "languages": [
+     "fr"
+    ],
+    "options": {},
+    "match": "(('l':AB <-> 'avion':AB) | 'fravion':CD) & (('d':AB <-> 'ete':AB) | 'frete':CD)"
+   },
+   {
+    "query": "habia tambien",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "match": "('habia':AB | 'eshabi':CD) & ('tambien':AB | 'estambi':CD)"
+   },
+   {
+    "query": "Nacht noche",
+    "languages": [
+     "de",
+     "es"
+    ],
+    "options": {},
+    "match": "('nacht':AB | 'denacht':CD | 'esnacht':CD) & ('noche':AB | 'denoch':CD | 'esnoch':CD)"
+   },
+   {
+    "query": "किताबें पढ़ीं",
+    "languages": [
+     "hi"
+    ],
+    "options": {},
+    "match": "('किताबें':AB | 'hiकिताब':CD) & ('पढ़ीं':AB | 'hiपढ':CD)"
+   },
+   {
+    "query": "آئین‌ها",
+    "languages": [
+     "fa"
+    ],
+    "options": {},
+    "match": "(('آئین':AB <-> 'ها':AB) | 'faآیین':CD)"
+   },
+   {
+    "query": "IŞIK",
+    "languages": [
+     "tr"
+    ],
+    "options": {},
+    "match": "('isik':AB | 'trısık':CD)"
+   },
+   {
+    "query": "OR noche NEAR( *:^ {body} -\"",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "mode": "any"
+    },
+    "match": "('noche':AB | 'esnoch':CD) | ('near':AB | 'esnear':CD) | ('body':AB | 'esbody':CD)"
+   },
+   {
+    "query": "\"\" - \" ",
+    "languages": [
+     "es"
+    ],
+    "options": {},
+    "match": null
+   },
+   {
+    "query": "noche verano",
+    "languages": [],
+    "options": {},
+    "match": "'noche':AB & 'verano':AB"
+   },
+   {
+    "query": "a b c d e",
+    "languages": [
+     "en"
+    ],
+    "options": {
+     "maxWords": 3
+    },
+    "match": "('a':AB | 'ena':CD) & ('b':AB | 'enb':CD) & ('c':AB | 'enc':CD)"
+   },
+   {
+    "query": "noches \"de verano\"",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "syntax": "words"
+    },
+    "match": "('noches':AB | 'esnoch':CD) & ('de':AB | 'esde':CD) & ('verano':AB | 'esveran':CD)"
+   },
+   {
+    "query": "北京大学 \"米兰球员\"",
+    "languages": [
+     "zh"
+    ],
+    "options": {},
+    "match": "('北京大学':AB | ('zh北京':CD & 'zh大学':CD)) & ('米兰球员':AB | ('zh米兰':CD <-> 'zh球员':CD))"
+   },
+   {
+    "query": "北京大学",
+    "languages": [
+     "zh",
+     "ja"
+    ],
+    "options": {
+     "mode": "any"
+    },
+    "match": "('北京大学':AB | 'zh北京':CD | 'zh大学':CD | 'ja北京':CD | 'ja大学':CD)"
+   },
+   {
+    "query": "大学 -北京大学",
+    "languages": [
+     "zh"
+    ],
+    "options": {},
+    "match": "(('大学':AB | 'zh大学':CD)) & !(('北京大学':AB | ('zh北京':CD <-> 'zh大学':CD)))"
+   },
+   {
+    "query": "东京大",
+    "languages": [
+     "zh"
+    ],
+    "options": {
+     "prefix": true
+    },
+    "match": "('东京大':*AB | 'zh东京':CD | 'zh东京大':*CD)"
+   },
+   {
+    "query": "นักเรี",
+    "languages": [
+     "th"
+    ],
+    "options": {
+     "prefix": true
+    },
+    "match": "('นักเรี':*AB | ('thนัก':CD & 'thเรี':*CD) | 'thนักเรี':*CD)"
+   },
+   {
+    "query": "東京都に住む人",
+    "languages": [
+     "ja"
+    ],
+    "options": {
+     "maxWords": 3
+    },
+    "match": "('東京都に住む人':AB | ('ja東京':CD & 'ja都':CD & 'jaに':CD))"
+   },
+   {
+    "query": "coches en nueva york",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "synonyms": "es"
+    },
+    "match": "(('coches':AB | 'escoch':CD) | ('auto':AB | 'esaut':CD) | ('automovil':AB | 'esautomovil':CD)) & ('en':AB | 'esen':CD) & ((('nueva':AB | 'esnuev':CD) & ('york':AB | 'esyork':CD)) | ('nyc':AB | 'esnyc':CD))"
+   },
+   {
+    "query": "nueva york -coche",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "mode": "any",
+     "synonyms": "es"
+    },
+    "match": "(('nueva':AB | 'esnuev':CD) | ('york':AB | 'esyork':CD) | ('nyc':AB | 'esnyc':CD)) & !(('coche':AB | 'escoch':CD) | ('auto':AB | 'esaut':CD) | ('automovil':AB | 'esautomovil':CD))"
+   },
+   {
+    "query": "pan de queso",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "stopWords": "es",
+     "synonyms": "es"
+    },
+    "match": "((('pan':AB | 'espan':CD) & ('queso':AB | 'esques':CD)) | ('chipa':AB | 'eschip':CD))"
+   },
+   {
+    "query": "portátil OR laptop \"auto\"",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "synonyms": "es"
+    },
+    "match": "(('portatil':AB | 'esportatil':CD) | ('laptop':AB | 'eslaptop':CD) | ('laptop':AB | 'eslaptop':CD)) & 'auto':AB"
+   },
+   {
+    "query": "nyc",
+    "languages": [
+     "es"
+    ],
+    "options": {
+     "prefix": true,
+     "synonyms": "es"
+    },
+    "match": "('nyc':*AB | 'esnyc':CD)"
+   }
+  ]
  }
 }

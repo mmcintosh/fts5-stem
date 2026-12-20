@@ -22,4 +22,13 @@ describe.skipIf(!built)('built package', () => {
     expect(esm.LANGUAGE_CODES).toHaveLength(45);
     expect(cjs.LANGUAGE_CODES).toEqual(esm.LANGUAGE_CODES);
   });
+
+  it('exposes the PostgreSQL table through import and require, with the same result', async () => {
+    const esm = await import(new URL('postgres.js', dist).href);
+    const cjs = createRequire(import.meta.url)(new URL('postgres.cjs', dist).pathname);
+    const { spanish } = await import(new URL('languages/es.js', dist).href);
+    const [a, b] = [esm, cjs].map((m) => m.definePostgresTable({ name: 'docs', columns: ['body'] }).match('noches', spanish));
+    expect(a).toBe("('noches':AB | 'esnoch':CD)");
+    expect(b).toBe(a);
+  });
 });

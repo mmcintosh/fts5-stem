@@ -28,10 +28,11 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
 - Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. `upgrade()` does both, after an upgrade of this package. The tests run it in D1 and Durable Object SQLite.
 - Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3` and `bun:sqlite` run the rebuild.
+- PostgreSQL too: `fts5-stem/postgres` writes the same words and stems into a `tsvector`, and the same queries as a `tsquery`, and finds the same rows as FTS5 ([PostgreSQL](#postgresql)).
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.0 KB with the table helpers, 7.5 KB with synonyms too and 9.4 KB with typo correction, and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the seven ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 45 is 80 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.0 KB with the table helpers, 7.5 KB with synonyms too and 9.4 KB with typo correction (7.8 KB with the PostgreSQL table instead), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the seven ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 45 is 80 KB.
 
 ## How it works
 
@@ -329,6 +330,44 @@ Snowball has no stemmer for seven of them, so theirs are ported to JavaScript fr
 
 For comparison, Snowball's Spanish and Ukrainian stemmers score 88.6 and 88.1 on running text. Like most light stemmers, these join the forms of nouns and adjectives well and far fewer forms of verbs. Sorani Kurdish, which Lucene also stems, was left out: on its dictionary it scored below keeping the first five letters.
 
+## PostgreSQL
+
+`fts5-stem/postgres` gives the same search on PostgreSQL 14 and later: the same words, stems and query syntax, with stop words, synonyms and highlighting. The package writes the `tsvector` and the `tsquery` itself, so PostgreSQL's text search parser, its configurations and the database's locale play no part, and every language is split into words and folded as in FTS5.
+
+```ts
+import { definePostgresTable, postgresRunner } from 'fts5-stem/postgres';
+import { spanish } from 'fts5-stem/es';
+
+const docs = definePostgresTable({ name: 'docs_search', columns: ['title', 'body'] });
+
+// Once, or in a migration: the table, its GIN index, and the fingerprint.
+for (const sql of docs.migrationSql()) await client.query(sql);
+
+// Each row, stemmed in the row's language. A row inserted again replaces the one there.
+await client.query(docs.insertSql(), docs.insertParams(id, spanish, [title, body]));
+
+// After an upgrade of this package: rebuilds the tsvectors in place if the analyzer changed.
+await docs.upgrade(postgresRunner(client), { languages: [spanish] });
+
+// Searching, in the searcher's language: null when there is nothing to search for.
+const query = docs.match(userInput, spanish);
+if (query) {
+  const { rows } = await client.query(
+    `SELECT id, title FROM docs_search WHERE search @@ $1::tsquery ORDER BY ${docs.rank({ weights: { title: 5 } })} DESC LIMIT 20`,
+    [query],
+  );
+}
+```
+
+`client` is node-postgres (`pg`) or PGlite; with another client, pass `match()`'s text as the query's parameter. The table has an `id` (`bigint` unless `idType` says otherwise), the text columns, each row's language codes, and a `search` column with the words of every column, as FTS5 folds them, and their tagged stems.
+
+- **The same rows as FTS5.** A fuzz test runs 1,500 random queries in ten languages, with phrases, prefixes, OR, exclusions, stop words and synonyms, on the same 300 rows in an FTS5 table and in PostgreSQL, and requires the same rows from both every time.
+- **Ranking is weaker than FTS5's.** `rank()` uses PostgreSQL's `ts_rank`, which doesn't weigh a word by how rare it is. On 648 Spanish MIRACL questions over 249,591 passages, it scores nDCG@10 0.453 where FTS5's `bm25` scores 0.576. Its defaults (stems weighing 4 times the words, no length normalization) scored best of the 13 settings tried; the rest are in [bench/postgres](bench/postgres).
+- **Speed**: on the same passages, the 10 best rows for a question took a median 1.0 ms in PostgreSQL and 1.9 ms in FTS5 when every word must match. When any word may match, they took 107 ms and 20 ms: a question in that mode matches many rows, and PostgreSQL reads each one's `tsvector` from the table to rank it, where FTS5 ranks from its index.
+- **Weights**: PostgreSQL has four weight labels. The first column's words and stems are weighed on their own, and the other columns together, so `rank()` takes one weight for every column after the first.
+- **PostgreSQL's limits**, which FTS5 doesn't have: a phrase isn't found past the 16,383rd word of a row, a word that comes more than 256 times in a row keeps only its first 256 places for phrases, a word longer than 2,047 bytes is left out, and so are the words that would take a row's `tsvector` past 1 MB. NUL characters, which PostgreSQL's text can't hold, are removed.
+- **Not yet**: typo correction (`defineWordList()`) works with FTS5 only.
+
 ## Where it runs
 
 Anywhere JavaScript runs in front of SQLite with FTS5.
@@ -337,7 +376,7 @@ In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and
 
 On Cloudflare, the same checks run against a real D1 database, through the stage Worker in [examples/d1-demo](examples/d1-demo), which is also a working example of search on D1, with search as you type and "Showing results for …".
 
-The analyzer itself works with any database, so MySQL (whose FULLTEXT has no stemming), PostgreSQL, MongoDB and in-memory engines such as Orama and MiniSearch are planned too ([#9](https://github.com/mmcintosh/fts5-stem/issues/9)).
+PostgreSQL has its own entry point, tested in CI on PostgreSQL 14 and 19 and on PGlite: see [PostgreSQL](#postgresql). MySQL, MongoDB and in-memory engines such as MiniSearch are planned too ([#9](https://github.com/mmcintosh/fts5-stem/issues/9)).
 
 ## What's next
 
@@ -352,6 +391,7 @@ The alphas so far cover:
 - choosing the language of untagged rows and queries, from a detector's scores;
 - correcting typos, from a list of the table's own words;
 - synonyms, from your own lists;
+- PostgreSQL, with the same rows found as in FTS5;
 - the runtime matrix, and test vectors for ports.
 
 Potential future improvements, each tracked in an issue:

@@ -1,5 +1,5 @@
 import type { Analyzer, TextInput } from './analyzer';
-import type { Languages, PlannedTerm } from './fts5';
+import type { Languages, PlannedTerm } from './search';
 import { foldDiacritics, UNSPACED, WORDS } from './normalize';
 
 /** A stretch of text that the search matched: offsets into the text, end exclusive. */
@@ -51,7 +51,7 @@ export interface Highlighter {
 /** FTS5's tokens under TOKENIZER: runs of letters, numbers, private use characters and marks. */
 const TOKENS = /[\p{L}\p{N}\p{Co}\p{M}]+/gu;
 /** A token or stem as FTS5 compares it: case and accents folded. */
-const key = (text: string) => foldDiacritics(text.toLowerCase());
+export const key = (text: string) => foldDiacritics(text.toLowerCase());
 
 interface Token {
   start: number;
@@ -62,7 +62,7 @@ interface Hit extends HighlightRange {
   term: number;
 }
 
-const tokensOf = (text: string): Token[] =>
+export const tokensOf = (text: string): Token[] =>
   [...text.matchAll(TOKENS)].map((m) => ({ start: m.index, end: m.index + m[0].length, key: key(m[0]) }));
 
 /** Where the token's first letters that make up this much of its key end in the text, which may be decomposed. */

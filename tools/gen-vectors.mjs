@@ -18,6 +18,7 @@ import {
   TOKENIZER,
 } from '../dist/index.js';
 import { languages } from '../dist/all.js';
+import { definePostgresTable } from '../dist/postgres.js';
 
 const FILE = new URL('../vectors/vectors.json', import.meta.url);
 const sample = JSON.parse(readFileSync(new URL('../test/fixtures/snowball-sample.json', import.meta.url), 'utf8'));
@@ -135,6 +136,23 @@ const rows = TEXTS.map(([code, text]) => ({
   insertParams: docs.insertParams(1, lang(code), [text, text.toUpperCase()]),
 }));
 
+// The PostgreSQL table, with the same columns, rows and queries.
+const pgDocs = definePostgresTable({ name: 'docs_search', columns: ['title', 'body'] });
+const postgres = {
+  definition: { name: pgDocs.name, columns: pgDocs.columns },
+  createSql: pgDocs.createSql(),
+  migrationSql: pgDocs.migrationSql(),
+  insertSql: pgDocs.insertSql(),
+  fingerprint: pgDocs.fingerprint,
+  rank: [pgDocs.rank(), pgDocs.rank({ query: '$2', weights: { title: 5 }, stemWeight: 2, normalization: 1 })],
+  rows: TEXTS.map(([code, text]) => ({
+    language: code,
+    values: [text, text.toUpperCase()],
+    insertParams: pgDocs.insertParams(1, lang(code), [text, text.toUpperCase()]),
+  })),
+  match: QUERIES.map(([query, codes, o]) => ({ query, languages: codes, options: o, match: pgDocs.match(query, codes.map(lang), options(o)) })),
+};
+
 const vectors = {
   about: 'Inputs and fts5-stem outputs, for ports to prove they match exactly. Format: vectors/README.md.',
   analyzerVersion: ANALYZER_VERSION,
@@ -156,6 +174,7 @@ const vectors = {
     match,
     highlight,
   },
+  postgres,
 };
 const text = `${JSON.stringify(vectors, null, 1)}\n`;
 if (process.argv.includes('--check')) {

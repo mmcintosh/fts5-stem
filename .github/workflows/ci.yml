@@ -70,6 +70,33 @@ jobs:
       - if: matrix.runtime == 'browser'
         run: google-chrome --version && node test/runtimes/browser.mjs
 
+  # definePostgresTable on a PostgreSQL server: the oldest supported release and the newest. The
+  # test job runs the same tests on PGlite (PostgreSQL in WebAssembly).
+  postgres:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { version: 14, image: "postgres:14@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059" }
+          - { version: 19, image: "postgres:19@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6" }
+    services:
+      postgres:
+        image: ${{ matrix.image }}
+        env: { POSTGRES_PASSWORD: test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with: { mode: firewall-free }
+      - run: sfw pnpm install --frozen-lockfile
+      - run: pnpm vitest run test/postgres.test.ts
+        env: { POSTGRES_URL: "postgres://postgres:test@localhost:5432/postgres" }
+
   # Secret scan over the full git history.
   secrets:
     runs-on: ubuntu-24.04

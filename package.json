@@ -45,6 +45,16 @@
         "default": "./dist/stopwords.cjs"
       }
     },
+    "./postgres": {
+      "import": {
+        "types": "./dist/postgres.d.ts",
+        "default": "./dist/postgres.js"
+      },
+      "require": {
+        "types": "./dist/postgres.d.cts",
+        "default": "./dist/postgres.cjs"
+      }
+    },
     "./sq": {
       "import": {
         "types": "./dist/languages/sq.d.ts",
@@ -526,15 +536,18 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@biomejs/biome": "^2.6.10",
+    "@electric-sql/pglite": "^0.6.3",
     "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
     "eld": "^2.1.1",
     "esbuild": "^0.28.2",
     "kysely": "^0.29.9",
     "miniflare": "^5.20261208.1",
+    "pg": "^8.23.1",
     "playwright-core": "^1.65.2",
     "publint": "^0.3.25",
     "typescript": "^7.0.2",

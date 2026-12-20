@@ -1,0 +1,17 @@
+== es: 648 dev questions, 249591 passages (every judged one, and a sample), any word, stop words left out; 1974 s
+Median time per question: FTS5 top 100 41.9 ms; PostgreSQL, every match with 13 ranks, 1477.1 ms.
+nDCG@10 and Recall@100; differences against FTS5, with a 95% interval and p.
+FTS5 bm25 (rank() default)   0.576  R@100 0.927
+ts_rank stem 4 norm 0        0.453  R@100 0.684  -0.122 [-0.147, -0.098], p <0.001
+ts_rank stem 4 norm 1        0.205  R@100 0.612  -0.370 [-0.393, -0.348], p <0.001
+ts_rank stem 4 norm 2        0.020  R@100 0.218  -0.556 [-0.577, -0.533], p <0.001
+ts_rank stem 4 norm 8        0.028  R@100 0.270  -0.548 [-0.570, -0.525], p <0.001
+ts_rank stem 4 norm 16       0.228  R@100 0.625  -0.347 [-0.370, -0.325], p <0.001
+ts_rank stem 1 norm 0        0.439  R@100 0.689  -0.137 [-0.161, -0.112], p <0.001
+ts_rank stem 1 norm 1        0.212  R@100 0.622  -0.364 [-0.386, -0.341], p <0.001
+ts_rank stem 1 norm 2        0.025  R@100 0.248  -0.551 [-0.573, -0.528], p <0.001
+ts_rank stem 1 norm 8        0.033  R@100 0.317  -0.543 [-0.565, -0.520], p <0.001
+ts_rank stem 1 norm 16       0.231  R@100 0.629  -0.345 [-0.368, -0.322], p <0.001
+ts_rank_cd stem 4 norm 0     0.335  R@100 0.709  -0.241 [-0.267, -0.215], p <0.001
+ts_rank_cd stem 4 norm 1     0.321  R@100 0.690  -0.254 [-0.279, -0.230], p <0.001
+ts_rank_cd stem 4 norm 2     0.027  R@100 0.293  -0.549 [-0.571, -0.526], p <0.001

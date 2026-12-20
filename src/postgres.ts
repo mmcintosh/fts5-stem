@@ -1,0 +1,348 @@
+// PostgreSQL: the same words, stems and queries as the FTS5 table, in a tsvector column. The package
+// writes the tsvector and the tsquery itself, so PostgreSQL's parser and its database locale play no
+// part: words are split and folded as FTS5 splits and folds them, in every language.
+import type { TextInput } from './analyzer';
+import { createHighlighter, type Highlighter, key, tokensOf } from './highlight';
+import type { Language } from './language';
+import {
+  analyzerCache,
+  checkIdentifier,
+  codesOf,
+  fingerprintOf,
+  type IndexStatus,
+  type Languages,
+  type MatchOptions,
+  META_TABLE,
+  type PlannedTerm,
+  plan,
+  type RankOptions,
+  type RebuildOptions,
+  rebuildRows,
+  type SqlRunner,
+  type SqlValue,
+  sqlString,
+  type TermSplit,
+  toArray,
+  type UpgradeResult,
+  upgradeWith,
+} from './search';
+
+export interface PostgresTableOptions {
+  /** The table's name. Letters, digits and underscores; PostgreSQL folds it to lower case. */
+  name: string;
+  /** The text columns, for example `['title', 'body']`. */
+  columns: readonly string[];
+  /** The key column's name. Default `id`. */
+  idColumn?: string;
+  /** The key column's type. Default `bigint`; `uuid`, `text` and `integer` work too. */
+  idType?: string;
+  /** The column that records each row's language codes, for {@link PostgresTable.rebuildStems}. Default `lang`. */
+  languageColumn?: string;
+  /** The tsvector column with the words and stems of every column. Default `search`. */
+  vectorColumn?: string;
+  /** Tag stems with their language code. Default true; see {@link AnalyzerOptions.tag}. */
+  tag?: boolean;
+}
+
+export interface PostgresRankOptions extends RankOptions {
+  /** The parameter that holds the match() query. Default `$1`. */
+  query?: string;
+  /** ts_rank's normalization: a bit mask (see PostgreSQL's documentation). Default 0. */
+  normalization?: number;
+}
+
+/**
+ * A client whose `query(sql, params)` returns `{ rows }`: node-postgres (`pg`, a Client or a Pool)
+ * and PGlite.
+ */
+export interface PostgresClientLike {
+  query(sql: string, params?: unknown[]): Promise<{ rows: readonly Record<string, unknown>[] }>;
+}
+
+export interface PostgresTable {
+  readonly name: string;
+  readonly columns: readonly string[];
+  readonly idColumn: string;
+  readonly languageColumn: string;
+  readonly vectorColumn: string;
+  /**
+   * What the stored index depends on: the analyzer version, the tag option, the form of the
+   * tsvector and the columns. See {@link PostgresTable.status}.
+   */
+  readonly fingerprint: string;
+  /** SQL to create the meta table, the table and its GIN index (if they don't exist). Run each in order. */
+  createSql(): string[];
+  /**
+   * The statements of a migration that creates the table: createSql() and the fingerprint, as
+   * literal SQL with no parameters. A fingerprint already recorded is kept.
+   */
+  migrationSql(): string[];
+  /** SQL to drop the table, when {@link PostgresTable.status} says `table`. */
+  dropSql(): string;
+  /** SQL and parameters to record the current fingerprint, after (re)building the index. */
+  writeFingerprint(): { sql: string; params: [string, string] };
+  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. */
+  readFingerprint(): { sql: string; params: [string] };
+  /** What the stored fingerprint means for the table, as for the FTS5 table: see {@link IndexStatus}. */
+  status(stored: string | null | undefined): IndexStatus;
+  /** True unless {@link PostgresTable.status} is `current`. */
+  isStale(stored: string | null | undefined): boolean;
+  /**
+   * Recomputes every row's tsvector from its text and recorded languages, in batches, then records
+   * the fingerprint. Returns the number of rows. Rows whose language isn't in `languages` throw.
+   */
+  rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<number>;
+  /** Reads the stored fingerprint and, if the status is `stems`, rebuilds the tsvectors in place. */
+  upgrade(runner: SqlRunner, options: RebuildOptions): Promise<UpgradeResult>;
+  /** The tsvector for one row, as text for a `::tsvector` parameter, given its text values in column order. */
+  vector(languages: Languages, values: readonly TextInput[]): string;
+  /**
+   * `INSERT INTO <name> (<id>, <columns>, <language column>, <vector column>) VALUES ($1, …)`, which
+   * replaces the row if its id is there already.
+   */
+  insertSql(): string;
+  /**
+   * The parameters for insertSql: the id, the text values (as NFC, without NUL characters, which
+   * PostgreSQL's text can't hold), the language codes and the tsvector.
+   */
+  insertParams(id: SqlValue, languages: Languages, values: readonly TextInput[]): SqlValue[];
+  /**
+   * A tsquery, as text, for a search box query, or null when it has no words to look for (don't run
+   * the query then). Use it as `WHERE <vector column> @@ $1::tsquery`. It finds the rows the FTS5
+   * table's match() finds, with the same options.
+   */
+  match(query: TextInput, languages: Languages, options?: MatchOptions): string | null;
+  /** Marks what {@link PostgresTable.match} matched in a row's text, as the FTS5 table's highlighter does. */
+  highlighter(query: TextInput, languages: Languages, options?: MatchOptions): Highlighter;
+  /** A `ts_rank(…)` expression for ORDER BY, highest first (`DESC`). */
+  rank(options?: PostgresRankOptions): string;
+}
+
+/** The labels: the first column's words, the other columns' words, the first column's stems, the others' stems. */
+const EXACT = ['A', 'B'] as const;
+const STEMS = ['C', 'D'] as const;
+/** PostgreSQL's limits: a position, positions kept per lexeme, a lexeme's bytes, and the lexemes and positions together. */
+const MAX_POSITION = 16383;
+const MAX_POSITIONS = 256;
+const MAX_LEXEME = 2047;
+const MAX_SIZE = 1048575;
+/** Bumped when the tsvector's form changes: a rebuild in place brings the rows up to date. */
+const VECTOR_FORM = 1;
+
+const ID_TYPE = /^[A-Za-z][A-Za-z0-9_ ]*(\(\d+\))?$/;
+const PARAMETER = /^\$[1-9][0-9]*$/;
+/** A string's length in UTF-8. A lone surrogate is sent as U+FFFD, three bytes. */
+const utf8Length = (text: string) => {
+  let n = 0;
+  for (const ch of text) {
+    const c = ch.codePointAt(0) as number;
+    n += c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
+  }
+  return n;
+};
+/** A lexeme in tsvector or tsquery input: in single quotes, with quotes and backslashes doubled. */
+const lexeme = (text: string) => `'${text.replaceAll('\\', '\\\\').replaceAll("'", "''")}'`;
+/** Text as stored: NFC, without NUL. */
+const stored = (value: TextInput) => (typeof value === 'string' ? value.normalize('NFC').replaceAll('\u0000', '') : (value ?? null));
+
+/**
+ * Describes a PostgreSQL search table: the text, each row's language codes and a tsvector with the
+ * text's words (as FTS5 folds them) and stems, and gives the SQL to create, fill and query it. It
+ * runs no SQL itself, except through a runner to rebuild.
+ *
+ * ```ts
+ * const docs = definePostgresTable({ name: 'docs_search', columns: ['title', 'body'] });
+ * for (const sql of docs.createSql()) await client.query(sql);
+ * await client.query(docs.insertSql(), docs.insertParams(id, spanish, [title, body]));
+ * const query = docs.match(userInput, spanish);
+ * if (query) {
+ *   const sql = `SELECT id, title FROM docs_search WHERE search @@ $1::tsquery ORDER BY ${docs.rank()} DESC LIMIT 20`;
+ *   const { rows } = await client.query(sql, [query]);
+ * }
+ * ```
+ */
+export function definePostgresTable(options: PostgresTableOptions): PostgresTable {
+  const { name, columns, idColumn = 'id', idType = 'bigint', languageColumn = 'lang', vectorColumn = 'search', tag = true } = options;
+  checkIdentifier('Table name', name);
+  if (!columns.length) throw new RangeError('A search table needs at least one column');
+  for (const c of columns) checkIdentifier('Column name', c);
+  checkIdentifier('Id column name', idColumn);
+  checkIdentifier('Language column name', languageColumn);
+  checkIdentifier('Vector column name', vectorColumn);
+  if (!ID_TYPE.test(idType)) throw new RangeError(`idType must be a type name such as bigint or uuid, got "${idType}"`);
+  const allColumns = [idColumn, ...columns, languageColumn, vectorColumn];
+  if (new Set(allColumns.map((c) => c.toLowerCase())).size !== allColumns.length) {
+    throw new RangeError('Column names must be unique (PostgreSQL folds them to lower case)');
+  }
+
+  const { fingerprint, status } = fingerprintOf(
+    { tag, vector: VECTOR_FORM },
+    { engine: 'postgresql', columns, idColumn, languageColumn, vectorColumn },
+  );
+  const analyzerFor = analyzerCache(tag);
+
+  const vector = (languages: Languages, values: readonly TextInput[]) => {
+    if (values.length !== columns.length) throw new RangeError(`Expected ${columns.length} values, got ${values.length}`);
+    const analyzers = toArray(languages).map(analyzerFor);
+    const positions = new Map<string, string[]>();
+    let bytes = 0;
+    let position = 0;
+    const add = (text: string, label: string) => {
+      position++;
+      const list = positions.get(text);
+      if (list && list.length >= MAX_POSITIONS) return;
+      const length = list ? 0 : utf8Length(text);
+      // Too long to be a lexeme: PostgreSQL would refuse the row.
+      if (!list && (!length || length > MAX_LEXEME)) return;
+      // What the lexeme and its positions take in the tsvector: its bytes, aligned to two, a count
+      // of positions and each position, two bytes apiece. Past the limit, PostgreSQL refuses the row.
+      const size = list ? 2 : ((length + 1) & ~1) + 4;
+      if (bytes + size > MAX_SIZE) return;
+      bytes += size;
+      const entry = `${Math.min(position, MAX_POSITION)}${label}`;
+      if (list) list.push(entry);
+      else positions.set(text, [entry]);
+    };
+    // A position left empty after each column, so no phrase runs from one column into the next.
+    values.forEach((v, i) => {
+      for (const t of tokensOf(stored(v) ?? '')) add(t.key, EXACT[i ? 1 : 0]);
+      position++;
+    });
+    values.forEach((v, i) => {
+      for (const a of analyzers) for (const s of a.analyzeText(v).split(' ')) if (s) add(key(s), STEMS[i ? 1 : 0]);
+      position++;
+    });
+    return [...positions].map(([text, list]) => `${lexeme(text)}:${list.join(',')}`).join(' ');
+  };
+
+  const createSql = () => [
+    `CREATE TABLE IF NOT EXISTS ${META_TABLE} (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
+    `CREATE TABLE IF NOT EXISTS ${name} (${idColumn} ${idType} PRIMARY KEY, ${columns.map((c) => `${c} TEXT`).join(', ')}, ${languageColumn} TEXT, ${vectorColumn} TSVECTOR NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS ${name}_${vectorColumn}_idx ON ${name} USING GIN (${vectorColumn})`,
+  ];
+  const readFingerprint = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = $1`, params: [name] as [string] });
+  const writeFingerprint = () => ({
+    sql: `INSERT INTO ${META_TABLE} (name, value) VALUES ($1, $2) ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value`,
+    params: [name, fingerprint] as [string, string],
+  });
+
+  const select = `SELECT ${idColumn} AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
+  const rebuildStems = (runner: SqlRunner, rebuildOptions: RebuildOptions) =>
+    rebuildRows(
+      runner,
+      {
+        name,
+        columns,
+        languageColumn,
+        first: `${select} ORDER BY ${idColumn} LIMIT $1`,
+        next: `${select} WHERE ${idColumn} > $1 ORDER BY ${idColumn} LIMIT $2`,
+        update: `UPDATE ${name} SET ${vectorColumn} = $1::tsvector WHERE ${idColumn} = $2`,
+        values: (languages: readonly Language[], text: readonly (string | null)[]) => [vector(languages, text)],
+        writeFingerprint,
+      },
+      rebuildOptions,
+    );
+
+  const written = [...columns, languageColumn, vectorColumn];
+  return {
+    name,
+    columns,
+    idColumn,
+    languageColumn,
+    vectorColumn,
+    fingerprint,
+    createSql,
+    migrationSql: () => [
+      ...createSql(),
+      `INSERT INTO ${META_TABLE} (name, value) VALUES (${sqlString(name)}, ${sqlString(fingerprint)}) ON CONFLICT (name) DO NOTHING`,
+    ],
+    dropSql: () => `DROP TABLE IF EXISTS ${name}`,
+    writeFingerprint,
+    readFingerprint,
+    status,
+    isStale: (s) => status(s) !== 'current',
+    rebuildStems,
+    upgrade: (runner, rebuildOptions) => upgradeWith(runner, readFingerprint, status, () => rebuildStems(runner, rebuildOptions)),
+    vector,
+    insertSql: () =>
+      `INSERT INTO ${name} (${[idColumn, ...written].join(', ')}) VALUES ($1, ${columns.map((_, i) => `$${i + 2}`).join(', ')}, $${columns.length + 2}, $${columns.length + 3}::tsvector) ` +
+      `ON CONFLICT (${idColumn}) DO UPDATE SET ${written.map((c) => `${c} = EXCLUDED.${c}`).join(', ')}`,
+    insertParams: (id, languages, values) => [id, ...values.map(stored), codesOf(languages), vector(languages, values)],
+    match: (query, languages, matchOptions = {}) => {
+      const { groups, excluded } = plan(query, toArray(languages).map(analyzerFor), tag, matchOptions);
+      const any = matchOptions.mode === 'any';
+      // FTS5 folds case and accents in every column, the stems' too.
+      const one = (text: string, labels: string, prefix: boolean) => `${lexeme(key(text))}:${prefix ? '*' : ''}${labels}`;
+      const inOrder = (parts: readonly string[]) => (parts.length === 1 ? (parts[0] as string) : `(${parts.join(' <-> ')})`);
+      // As FTS5 does for the stem columns: in order for a phrase or an exclusion, else as the mode says.
+      const splitMatch = ({ stems, prefix }: TermSplit, ordered: boolean) => {
+        const last = stems.length - 1;
+        if (ordered) return [inOrder(stems.map((s, i) => one(s, 'CD', prefix && i === last)))];
+        const each = [...new Set(stems.map((s, i) => one(s, 'CD', prefix && i === last)))];
+        return any || each.length === 1 ? each : [`(${each.join(' & ')})`];
+      };
+      // Null when the term can match nothing: its words fold to nothing, and it has no stems.
+      const term = (t: PlannedTerm, isExcluded = false): string | null => {
+        if (t.parts) {
+          const parts = t.parts.map((p) => term(p, isExcluded));
+          return parts.includes(null) ? null : `(${parts.join(' & ')})`;
+        }
+        const keys = tokensOf(t.words.join(' '))
+          .map((k) => k.key)
+          .filter(Boolean);
+        const exact = keys.length ? [inOrder(keys.map((k, i) => one(k, 'AB', t.prefix && i === keys.length - 1)))] : [];
+        const stems = t.stems.map((s) => one(s, 'CD', false));
+        const alternatives = [...new Set([...exact, ...stems, ...t.splits.flatMap((s) => splitMatch(s, t.phrase || isExcluded))])];
+        if (!alternatives.length) return null;
+        return alternatives.length === 1 ? (alternatives[0] as string) : `(${alternatives.join(' | ')})`;
+      };
+      const group = (g: readonly PlannedTerm[]) => {
+        const terms = g.map((t) => term(t)).filter((t) => t !== null);
+        return terms.length ? (terms.length === 1 ? (terms[0] as string) : `(${terms.join(' | ')})`) : null;
+      };
+      const built = groups.map(group);
+      // In `all` mode, a group that can match nothing means no row can match.
+      if (!any && built.includes(null)) return null;
+      const positive = built.filter((g) => g !== null);
+      if (!positive.length) return null;
+      const joined = positive.join(any ? ' | ' : ' & ');
+      const excludedTerms = excluded.map((t) => term(t, true)).filter((t) => t !== null);
+      if (!excludedTerms.length) return joined;
+      return `(${joined}) & !(${excludedTerms.join(' | ')})`;
+    },
+    highlighter: (query, languages, matchOptions = {}) => {
+      const analyzersFor = (l: Languages) => toArray(l).map(analyzerFor);
+      const queryAnalyzers = analyzersFor(languages);
+      const terms = plan(query, queryAnalyzers, tag, matchOptions).groups.flatMap((g) => g.flatMap((t) => t.parts ?? [t]));
+      return createHighlighter(terms, queryAnalyzers, analyzersFor);
+    },
+    rank: ({ query = '$1', weights = {}, stemWeight = 4, normalization = 0 } = {}) => {
+      if (!PARAMETER.test(query)) throw new RangeError(`query must be a parameter such as $1, got "${query}"`);
+      if (!Number.isInteger(normalization) || normalization < 0 || normalization > 63) {
+        throw new RangeError(`normalization must be an integer from 0 to 63, got ${normalization}`);
+      }
+      const w = columns.map((c) => weights[c] ?? 1);
+      for (const x of [...w, stemWeight]) {
+        if (!Number.isFinite(x) || x < 0) throw new RangeError(`Weights must be finite and not negative, got ${x}`);
+      }
+      // Four labels: the first column, and the others together.
+      const rest = w.slice(1);
+      if (rest.some((x) => x !== rest[0])) {
+        throw new RangeError('PostgreSQL ranks the columns after the first together: give them the same weight');
+      }
+      const a = w[0] as number;
+      const b = rest[0] ?? a;
+      // ts_rank takes weights from 0 to 1, in the order D, C, B, A; only their ratios matter.
+      const raw = [b * stemWeight, a * stemWeight, b, a];
+      const top = Math.max(...raw);
+      const scaled = raw.map((x) => (top ? x / top : 0));
+      return `ts_rank('{${scaled.join(',')}}', ${vectorColumn}, ${query}::tsquery, ${normalization})`;
+    },
+  };
+}
+
+/** A runner for {@link PostgresTable.rebuildStems} and upgrade over node-postgres or PGlite. */
+export const postgresRunner = (client: PostgresClientLike): SqlRunner => ({
+  all: async (sql, params) => (await client.query(sql, [...params])).rows,
+  run: (sql, params) => client.query(sql, [...params]),
+});
