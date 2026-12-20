@@ -1,7 +1,8 @@
 name: Release
 # Releases a version tag (for example v0.1.0-alpha.2): the full checks, then a tarball built once from
 # that commit, staged on npm with provenance, and a GitHub release with the changelog section, the
-# CycloneDX SBOM and the tarball's signed build provenance.
+# CycloneDX SBOM and the tarball's signed build provenance. Then the same commit's TypeScript source
+# on JSR as @mmcintosh/fts5-stem, installed back from JSR with Deno and Bun and checked.
 #
 # - The tag must match package.json's version, be on main, and have a section in CHANGELOG.md.
 # - Publishing waits for two approvals: the `npm` environment's on GitHub, then the staged version's
@@ -13,6 +14,9 @@ name: Release
 #   version moves it there, and until there is one it's moved by hand.
 # - A version already on npm (0.1.0-alpha.1, published by hand: npm sets up trusted publishing only
 #   for a package that exists) isn't staged again; the GitHub release is still made, with the SBOM.
+# - JSR: published after the npm job, so behind the same approval, with GitHub's OIDC token: the
+#   package on jsr.io is linked to this repository, and JSR records the provenance itself. No token
+#   is stored. A version already on JSR isn't published again.
 # - Run it by hand on main (Actions > Release > Run workflow) for a dry run: everything except
 #   staging and the GitHub release, with the tarball and SBOM kept as workflow artifacts.
 on:
@@ -134,3 +138,74 @@ jobs:
           [ -s notes.md ] || { echo "::error::CHANGELOG.md has no section for $VERSION"; exit 1; }
           pre=""; [ "$TAG" = latest ] || pre="--prerelease"
           gh release create "v$VERSION" out/* --title "$VERSION" --notes-file notes.md --verify-tag $pre --repo "$GITHUB_REPOSITORY"
+
+  # Publish the same commit's TypeScript source to JSR (tools/jsr-publish.sh). Runs only after the
+  # npm job, which waits for the `npm` environment's approval.
+  jsr:
+    needs: [package, publish]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with: { deno-version: v2.9.9 }
+      - env: { VERSION: "${{ needs.package.outputs.version }}" }
+        run: |
+          test "$(node -p "require('./jsr.json').version")" = "$VERSION"
+          if curl -sf -o /dev/null "https://jsr.io/@mmcintosh/fts5-stem/${VERSION}_meta.json"; then
+            echo "@mmcintosh/fts5-stem@$VERSION is already on JSR: not publishing it again."
+          else
+            tools/jsr-publish.sh
+          fi
+
+  # Install the version just published from JSR, as users do, and check it: the package's search on
+  # the runtime's own SQLite, and every language analyzed exactly as the npm build does
+  # (test/runtimes/jsr.mjs). Bun's copy is the npm-compatible build JSR makes from the source.
+  jsr-install:
+    needs: [package, jsr]
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [deno, bun]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with: { mode: firewall-free }
+      - run: sfw pnpm install --frozen-lockfile && pnpm build
+      - if: matrix.runtime == 'deno'
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with: { deno-version: v2.x }
+      - if: matrix.runtime == 'bun'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      # A folder with nothing of this repository's but the check, its fixtures and the install.
+      # Bun installs from JSR's npm registry, as `bunx jsr add` sets it up.
+      - env: { VERSION: "${{ needs.package.outputs.version }}", RUNTIME: "${{ matrix.runtime }}" }
+        run: |
+          t=$(mktemp -d)
+          mkdir -p "$t/runtimes" "$t/fixtures"
+          cp test/runtimes/jsr.mjs test/runtimes/fingerprint.mjs "$t/runtimes/"
+          cp test/fixtures/snowball-sample.json test/fixtures/ported-sample.json test/fixtures/unspaced-sample.json "$t/fixtures/"
+          cd "$t"
+          install() {
+            if [ "$RUNTIME" = deno ]; then
+              echo '{}' > deno.json && deno add "jsr:@mmcintosh/fts5-stem@$VERSION"
+            else
+              echo '{ "private": true, "type": "module" }' > package.json
+              echo '@jsr:registry=https://npm.jsr.io' > .npmrc
+              bun add "@mmcintosh/fts5-stem@npm:@jsr/mmcintosh__fts5-stem@$VERSION"
+            fi
+          }
+          # A version just published can take a few minutes to reach every JSR endpoint.
+          for i in 1 2 3 4 5 6 7 8 9 10; do install && break; [ "$i" = 10 ] && exit 1; sleep 30; done
+          if [ "$RUNTIME" = deno ]; then deno run -A runtimes/jsr.mjs | tee out.txt; else bun runtimes/jsr.mjs | tee out.txt; fi
+          cd "$GITHUB_WORKSPACE"
+          node test/runtimes/compare-hashes.mjs "$RUNTIME, from JSR" "$t/out.txt"

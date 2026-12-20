@@ -21,7 +21,7 @@ jobs:
       - uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with: { mode: firewall-free }
       - run: sfw pnpm install --frozen-lockfile
-      - run: pnpm gen:check     # language entry points and package.json exports match tools/languages.mjs
+      - run: pnpm gen:check     # language entry points, and the exports in package.json and jsr.json, match tools/languages.mjs
       - run: pnpm typecheck
       - run: pnpm lint          # Biome
       - run: pnpm build
@@ -132,6 +132,20 @@ jobs:
       - run: sfw pnpm install --frozen-lockfile
       - run: pnpm vitest run test/mysql.test.ts
         env: { MYSQL_URL: "mysql://root:test@127.0.0.1:3306/test" }
+
+  # The JSR package (jsr.json): what Deno checks before publishing it, slow types and a full type
+  # check of what is uploaded, without publishing. The release workflow publishes it the same way,
+  # with the same Deno.
+  jsr:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with: { deno-version: v2.9.9 }
+      - run: tools/jsr-publish.sh --dry-run
 
   # Secret scan over the full git history.
   secrets:
