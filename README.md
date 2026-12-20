@@ -427,7 +427,7 @@ const keyword = match
   ? (await env.DB.prepare(`SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank()} LIMIT 100`).bind(match).all())
       .results.map((r) => String(r.rowid))
   : [];
-const { data } = await env.AI.run('@cf/baai/bge-m3', { text: [userInput] });
+const { data } = (await env.AI.run('@cf/baai/bge-m3', { text: [userInput] })) as { data: number[][] };
 const vector = (await env.VECTORS.query(data[0], { topK: 100 })).matches.map((m) => m.id);
 
 const results = fuseRankings([keyword, vector], { limit: 20 }); // [{ id, score, ranks: [keyword rank, vector rank] }, …]
@@ -437,7 +437,7 @@ const results = fuseRankings([keyword, vector], { limit: 20 }); // [{ id, score,
 - **Take up to 100 from each.** Vectorize returns at most 100 matches, or 50 with their values or metadata.
 - **The defaults are k 60 and equal weights**, as in Elasticsearch and OpenSearch. `weights` takes one weight per list, and `k` a smaller number to favour first places.
 
-On MIRACL Spanish, with `bge-m3` through Workers AI, 249,591 passages and 648 questions ([bench/hybrid](bench/hybrid)), nDCG@10:
+On MIRACL Spanish, with `bge-m3` through Workers AI, 249,591 passages and 648 questions, 643 of them with two words or more ([bench/hybrid](bench/hybrid)), nDCG@10:
 
 | | Full questions | Two words |
 |---|---|---|
@@ -447,7 +447,9 @@ On MIRACL Spanish, with `bge-m3` through Workers AI, 249,591 passages and 648 qu
 | `fuseRankings()`, keyword weight 0.5, k 10 | 0.806 | 0.359 |
 
 - **For short searches, as typed in a search box, use the defaults.** With each question cut to its two longest words, merging beat vector search alone by 0.034 and keyword search alone by 0.111 (p < 0.001 each).
-- **For long, question-like searches, give the keyword list less weight.** On full questions, the defaults scored 0.044 below `bge-m3` alone. A keyword weight of 0.5 with k 10 (`weights: [0.5, 1], k: 10`) did well on both: 0.005 above vector alone on full questions and 0.026 on two words. It was chosen on the same questions, so that's optimistic.
+- **For long, question-like searches, give the keyword list less weight.** On full questions, the defaults scored 0.044 below `bge-m3` alone. A keyword weight of 0.25 with k 10, chosen by cross-validation, scored 0.009 above it (p 0.003). A keyword weight of 0.5 with k 10 (`weights: [0.5, 1], k: 10`) matched vector alone on full questions (+0.005, p 0.31) and kept most of the gain on two words (+0.026, p < 0.001); it was chosen on these same questions, so that's optimistic.
+- **List order hardly matters.** At equal weights, a tie goes to the first list; with the vector list first, the defaults scored 0.761 on full questions and 0.366 on two words.
+- **The keyword search measured**: for full questions, `{ mode: 'any', stopWords: spanishStopWords }` with the title weighing 5 times the body; for two words, the defaults, every word required. A long question in the default mode finds little, and the merged list is then mostly the vector one.
 - **This test favours the vectors.** `bge-m3` was fine-tuned on MIRACL's training data, and MIRACL's questions are natural-language questions, where vectors do well. Keyword search earns more on names, codes and rare words, which it doesn't test.
 
 ## Where it runs

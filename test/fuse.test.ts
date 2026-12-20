@@ -35,6 +35,20 @@ describe('fuseRankings', () => {
     expect(fuseRankings([['p', 'q'], ['r', 'q']], { k: 0 }).map((r) => r.id)).toEqual(['p', 'r', 'q']);
   });
 
+  it('ties exactly over three or more lists, whatever order the terms come in', () => {
+    // x, y and z each have ranks 1, 2 and 3, in a different list each: equal sums, so the first to
+    // appear wins, at every k (added in list order, floating point would split them at some).
+    for (let k = 0; k <= 100; k++) {
+      const fused = fuseRankings([['x', 'y', 'z'], ['y', 'z', 'x'], ['z', 'x', 'y']], { k });
+      expect(fused.map((r) => r.id)).toEqual(['x', 'y', 'z']);
+      expect(new Set(fused.map((r) => r.score)).size).toBe(1);
+    }
+  });
+
+  it('returns every id when the limit is larger than the lists', () => {
+    expect(fuseRankings([['a'], ['b']], { limit: 10 }).map((r) => r.id)).toEqual(['a', 'b']);
+  });
+
   it('counts a repeated id once, at its first place, and keeps the places after it', () => {
     expect(fuseRankings([['a', 'b', 'a', 'c']])).toEqual([
       { id: 'a', score: 1 / 61, ranks: [1] },
@@ -76,16 +90,22 @@ describe('fuseRankings', () => {
       const k = rand(100);
       const fused = fuseRankings(lists, { k, weights });
       const want = new Map<number, number>();
+      const ranks = new Map<number, (number | null)[]>();
       lists.forEach((list, i) => {
         const seen = new Set<number>();
         list.forEach((id, index) => {
           if (seen.has(id)) return;
           seen.add(id);
           want.set(id, (want.get(id) ?? 0) + (weights[i] ?? 0) / (k + index + 1));
+          if (!ranks.has(id)) ranks.set(id, lists.map(() => null));
+          (ranks.get(id) ?? [])[i] = index + 1;
         });
       });
       expect(fused.length).toBe(want.size);
-      for (const r of fused) expect(r.score).toBeCloseTo(want.get(r.id) ?? Number.NaN, 12);
+      for (const r of fused) {
+        expect(r.score).toBeCloseTo(want.get(r.id) ?? Number.NaN, 12);
+        expect(r.ranks).toEqual(ranks.get(r.id));
+      }
       for (let i = 1; i < fused.length; i++) expect((fused[i - 1]?.score ?? 0) >= (fused[i]?.score ?? 0)).toBe(true);
     }
   });

@@ -6,13 +6,16 @@
 // - Vector: the 100 passages nearest the question by cosine similarity, exact, over bge-m3
 //   embeddings from embed.mjs.
 // - Merged by fuseRankings() at its defaults (k 60, equal weights), and over a grid of k and weights.
+// - Merged by fuseRankings() at its defaults with the vector list first, since at equal weights
+//   ties go to the first list.
 // - Merged by a score blend instead, as Elasticsearch's linear retriever and OpenSearch's
-//   normalization processor do: each list's scores scaled to 0..1 (min-max), then
+//   normalization processor can do: each list's scores scaled to 0..1 (min-max), then
 //   a * keyword + (1 - a) * vector, 0 for a passage missing from a list.
 //
 // The grids' best settings are chosen by 2-fold cross-validation over the dev questions (each half
 // chooses for the other), since only the dev questions are judged against these passages; the
 // chosen settings' scores are the out-of-fold ones. Writes results/LANG.txt and LANG.json.
+// The two searches' results are kept in work/; REUSE=1 reads them from there instead of searching.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { defineSearchTable, findLanguage, fuseRankings } from '../../dist/index.js';
@@ -55,16 +58,19 @@ const docids = db.prepare('SELECT docid FROM ids ORDER BY rowid').all().map((r) 
 const fts = defineSearchTable({ name: 'docs', columns: ['title', 'body'] });
 const rankSql = fts.rank({ weights: { title: 5 } });
 const ftsTop = db.prepare(`SELECT rowid, ${rankSql} AS score FROM docs WHERE docs MATCH ? ORDER BY ${rankSql} LIMIT 100`);
-const keyword = topics.map(({ text }) => {
+const CACHE = `${WORK}/${L}.${tag}.lists.json`;
+const cached = process.env.REUSE === '1' ? JSON.parse(readFileSync(CACHE, 'utf8')) : null;
+if (cached && cached.questions.join() !== topics.map((t) => t.q).join()) throw new Error(`${CACHE} is for other questions`);
+const keyword = cached?.keyword ?? topics.map(({ text }) => {
   const m = fts.match(text, language, { mode: SHORT ? 'all' : 'any', stopWords: stop });
   return m ? ftsTop.all(m).map((r) => ({ id: docids[r.rowid - 1], score: -r.score })) : [];
 });
 console.log(`keyword: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 
 // Vector: exact cosine (bge-m3's vectors are normalized, so a dot product), the 100 nearest.
-const pvec = new Float32Array(readFileSync(`${WORK}/${L}.passages.f32`).buffer.slice(0));
-if (pvec.length !== docids.length * DIM) throw new Error(`${pvec.length / DIM} vectors for ${docids.length} passages`);
-const vector = topics.map(({ v }) => {
+const pvec = cached ? null : new Float32Array(readFileSync(`${WORK}/${L}.passages.f32`).buffer.slice(0));
+if (pvec && pvec.length !== docids.length * DIM) throw new Error(`${pvec.length / DIM} vectors for ${docids.length} passages`);
+const vector = cached?.vector ?? topics.map(({ v }) => {
   const best = [];
   let floor = -Infinity;
   for (let p = 0; p < docids.length; p++) {
@@ -83,9 +89,11 @@ const vector = topics.map(({ v }) => {
   return best.sort((a, b) => b.score - a.score);
 });
 console.log(`vector: ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+if (!cached) writeFileSync(CACHE, JSON.stringify({ questions: topics.map((t) => t.q), keyword, vector }));
 
 const ids = (list) => list.map((r) => r.id);
 const rrf = (k, w) => topics.map((_, i) => ids(fuseRankings([ids(keyword[i]), ids(vector[i])], { k, weights: [w, 1], limit: 100 })));
+const rrfVectorFirst = () => topics.map((_, i) => ids(fuseRankings([ids(vector[i]), ids(keyword[i])], { limit: 100 })));
 const minmax = (list) => {
   if (!list.length) return new Map();
   const hi = list[0].score;
@@ -179,6 +187,7 @@ const scores = {
   keyword: score(keyword.map(ids)),
   vector: score(vector.map(ids)),
   'fuseRankings, defaults (k 60, equal weights)': score(rrf(60, 1)),
+  'fuseRankings, defaults, vector list first': score(rrfVectorFirst()),
 };
 for (const [name, grid] of Object.entries(grids)) scores[name] = crossValidated(grid);
 const lines = [
