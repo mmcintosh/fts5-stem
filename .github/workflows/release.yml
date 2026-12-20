@@ -16,10 +16,8 @@ name: Release
 #   for a package that exists) isn't staged again; the GitHub release is still made, with the SBOM.
 # - JSR: published after the npm job, by a job in the same `npm` environment, so it waits for an
 #   approval of its own: give it after approving the staged version on npmjs.com, since a version on
-#   JSR can't be withdrawn. It publishes with GitHub's OIDC token, which JSR accepts from this
-#   repository (the package on jsr.io is linked to it) when the account that pushed the tag is a
-#   member of the @mmcintosh scope. JSR records the provenance itself. No token is stored. A version
-#   already on JSR isn't published again.
+#   JSR can't be withdrawn. It publishes with GitHub's OIDC token, and JSR records the provenance
+#   itself. No token is stored. A version already on JSR isn't published again.
 # - Run it by hand on main (Actions > Release > Run workflow) for a dry run: everything except
 #   staging and the GitHub release, with the tarball and SBOM kept as workflow artifacts.
 on:
