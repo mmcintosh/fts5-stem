@@ -26,4 +26,10 @@
   - `match`: a query, its language codes and options, what `parseQuery` reads, and the MATCH expression (null when there is nothing to search for). An option `stopWords: "es"` means the `es` list in `stopWords`, and `synonyms: "es"` the `es` rules in `synonyms`;
   - `highlight`: a query, its languages and options, a row's text (one case for each sample text in one of the query's languages, read as a row in that language), and the ranges `highlighter().ranges()` marks, in UTF-16 code units.
 
+- **`postgres`**: the same for `definePostgresTable({ name: 'docs_search', columns: ['title', 'body'] })` from `fts5-stem/postgres`:
+  - `createSql`, `migrationSql`, `insertSql`, `fingerprint`;
+  - `rank`: the default, then `{ query: '$2', weights: { title: 5 }, stemWeight: 2, normalization: 1 }`;
+  - `rows`: the parameters `insertParams` gives (with id 1), the last of them the tsvector as text;
+  - `match`: the same queries and options as `table.match`, and the tsquery as text (null when there is nothing to search for). The highlighter is the same as the FTS5 table's.
+
 Offsets are in UTF-16 code units, as JavaScript strings count them. A port in a language that counts bytes or code points converts them.

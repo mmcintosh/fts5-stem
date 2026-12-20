@@ -6,6 +6,8 @@ The analyzer and the search table are unchanged, so an existing index stays curr
 
 - **Synonyms**: `defineSynonyms()` reads a synonym list for one language, in the format Solr and Elasticsearch read (`coche, auto, automóvil` and `portátil => laptop`), and `match()`, `highlighter()` and `correct()` take it as the `synonyms` option. Words are compared through their stems, an entry of several words is searched as a phrase, and a search never finds less than without the list. Each synonym costs a search some time: on a million passages, a two-word search went from a median 4 ms to 15 ms with one synonym per word, and 122 ms with ten.
 
+- **PostgreSQL**: `fts5-stem/postgres` has `definePostgresTable()`, the search table's counterpart for PostgreSQL 14 and later. The package writes each row's words and stems into a `tsvector` and each query into a `tsquery` itself, so PostgreSQL's parser and the database's locale play no part. It takes the same options as the FTS5 table's `match()` and `highlighter()`, and a fuzz test checks that it finds the same rows as FTS5. It has `rank()`, with PostgreSQL's `ts_rank`, which orders results less well than FTS5's `bm25` (nDCG@10 0.453 against 0.576 on Spanish MIRACL questions; see bench/postgres), `upgrade()` and `rebuildStems()`, and `postgresRunner()` for node-postgres and PGlite. CI runs it on PostgreSQL 14 and 19 and on PGlite. Typo correction is FTS5 only for now.
+
 ## 0.1.0-alpha.5 (2026-12-18)
 
 Existing indexes stay current: nothing changes for the 35 languages there were.

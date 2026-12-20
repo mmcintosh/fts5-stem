@@ -87,7 +87,7 @@ ${aliases.join('\n')}
 };
 `);
 
-// package.json "exports": the core, ./all, ./stopwords, and one entry per language, each as ESM and CommonJS.
+// package.json "exports": the core, ./all, ./stopwords, ./postgres, and one entry per language, each as ESM and CommonJS.
 const entry = (base) => ({
   import: { types: `./dist/${base}.d.ts`, default: `./dist/${base}.js` },
   require: { types: `./dist/${base}.d.cts`, default: `./dist/${base}.cjs` },
@@ -98,6 +98,7 @@ pkg.exports = {
   '.': entry('index'),
   './all': entry('all'),
   './stopwords': entry('stopwords'),
+  './postgres': entry('postgres'),
   ...Object.fromEntries(LANGUAGES.map((l) => [`./${l.code}`, entry(`languages/${l.code}`)])),
   './package.json': './package.json',
 };

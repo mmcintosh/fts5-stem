@@ -1,5 +1,5 @@
 import { findLanguage } from './analyzer';
-import type { Languages } from './fts5';
+import type { Languages } from './search';
 import type { Language } from './language';
 
 export interface PickLanguagesOptions {

@@ -1,6 +1,6 @@
 // Ready-made SqlRunners for the common SQLite clients, for rebuildStems() and upgrade(). Each takes
 // the client itself and imports nothing, so the package keeps no runtime dependencies.
-import type { SqlRunner, SqlValue } from './fts5';
+import type { SqlRunner, SqlValue } from './search';
 
 /** A D1 prepared statement, as much of it as the runner uses. */
 export interface D1StatementLike {
