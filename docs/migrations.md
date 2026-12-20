@@ -129,6 +129,19 @@ Like the others, they create only what is missing. With the default names the ta
 
 `dropSql()` removes them. If you drop the search table and create it again, the word list can stay: call `refresh()` after refilling the table.
 
+## PostgreSQL, MySQL and MariaDB
+
+`definePostgresTable()` (from `fts5-stem/postgres`) and `defineMysqlTable()` (from `fts5-stem/mysql`) have the same `migrationSql()`, `upgrade()`, `status()` and `dropSql()`, and record their fingerprint in a `fts5_stem_meta` table of their own database. Generate the migration the same way, with the table's own options, and run its statements in order, one at a time:
+
+```js
+import { defineMysqlTable } from 'fts5-stem/mysql';
+
+const docs = defineMysqlTable({ name: 'docs_search', columns: ['title', 'body'], weights: { title: 3 } });
+console.log(docs.migrationSql().map((s) => `${s};`).join('\n'));
+```
+
+After an upgrade, pass `postgresRunner(client)` (node-postgres or PGlite) or `mysqlRunner(connection)` (mysql2) to `upgrade()`. A rebuild there rewrites each row's `tsvector`, or its search text, in place. For the MySQL table, changing `weights` also gives `stems`: the rebuild writes the columns as many times as the new weights say.
+
 ## After an upgrade of this package
 
 ```ts
