@@ -438,7 +438,8 @@ The alphas so far cover:
 - correcting typos, from a list of the table's own words;
 - synonyms, from your own lists;
 - PostgreSQL, MySQL and MariaDB, with the same rows found as in FTS5;
-- the runtime matrix, and test vectors for ports.
+- the runtime matrix, and test vectors for ports;
+- releases on npm and JSR, with provenance.
 
 Potential future improvements, each tracked in an issue:
 
