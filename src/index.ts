@@ -11,6 +11,7 @@ export {
   type TokenSpan,
 } from './analyzer';
 export { pickLanguages, type PickLanguagesOptions } from './detect';
+export { type FusedResult, type FuseOptions, fuseRankings } from './fuse';
 export {
   defineSearchTable,
   type IndexStatus,

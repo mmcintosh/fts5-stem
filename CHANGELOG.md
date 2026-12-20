@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Hybrid search**: `fuseRankings()` merges ranked lists of ids, such as an FTS5 search's rowids and a vector index's matches, by reciprocal rank fusion, with `k` (default 60), a weight per list and a `limit`. On MIRACL Spanish with `bge-m3` through Workers AI ([bench/hybrid](bench/hybrid)), merging at the defaults beat vector search alone by 0.034 nDCG@10 on two-word searches, and scored 0.044 below it on full questions, where a lower keyword weight helps. The README gives the numbers and the settings.
+
 ## 0.1.0-alpha.7 (2026-12-20)
 
 The analyzer and the search tables are unchanged, so an existing index stays current.

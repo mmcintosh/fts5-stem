@@ -6,3 +6,5 @@ coverage/
 bench/miracl/work/
 bench/stemmers/work/
 bench/postgres/work/
+bench/hybrid/work/
+bench/hybrid/worker/.wrangler/

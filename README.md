@@ -35,6 +35,7 @@ Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-
 - Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
 - Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. `upgrade()` does both, after an upgrade of this package. The tests run it in D1 and Durable Object SQLite.
 - Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3`, `bun:sqlite`, node-postgres, PGlite and mysql2 run the rebuild.
+- Hybrid search. `fuseRankings()` merges FTS5's results with a vector index's (Cloudflare Vectorize, pgvector, any other) by reciprocal rank fusion, measured on MIRACL with `bge-m3` ([Hybrid search](#hybrid-search)).
 - PostgreSQL, MySQL and MariaDB too: `fts5-stem/postgres` and `fts5-stem/mysql` write the same words and stems, and the same queries, in each database's own form, and find the same rows as FTS5 ([PostgreSQL](#postgresql), [MySQL and MariaDB](#mysql-and-mariadb)).
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
@@ -414,6 +415,43 @@ if (query) {
 - **MySQL's limits**, which FTS5 doesn't have: a word longer than 84 characters as written (82 letters, fewer with written-out characters) isn't indexed, the server's `innodb_ft_min_token_size` must stay at 3 or less (the default), and rows are found once their transaction commits.
 - **Not yet**: typo correction (`defineWordList()`) works with FTS5 only.
 
+## Hybrid search
+
+`fuseRankings()` merges ranked lists of ids into one ranking, by reciprocal rank fusion: each id scores 1 / (k + rank) in each list it's in, and the scores add up. Only ranks count, so an FTS5 search and a vector index merge without putting their scores on one scale. On Cloudflare, with D1, Workers AI and Vectorize:
+
+```ts
+import { fuseRankings } from 'fts5-stem';
+
+const match = docs.match(userInput, spanish);
+const keyword = match
+  ? (await env.DB.prepare(`SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank()} LIMIT 100`).bind(match).all())
+      .results.map((r) => String(r.rowid))
+  : [];
+const { data } = (await env.AI.run('@cf/baai/bge-m3', { text: [userInput] })) as { data: number[][] };
+const vector = (await env.VECTORS.query(data[0], { topK: 100 })).matches.map((m) => m.id);
+
+const results = fuseRankings([keyword, vector], { limit: 20 }); // [{ id, score, ranks: [keyword rank, vector rank] }, …]
+```
+
+- **Give each passage the same id in both.** Here the vector's id is the FTS5 rowid as a string: Vectorize's ids are strings, and `fuseRankings()` throws if the lists mix strings and numbers, which would never match.
+- **Take up to 100 from each.** Vectorize returns at most 100 matches, or 50 with their values or metadata.
+- **The defaults are k 60 and equal weights**, as in Elasticsearch and OpenSearch. `weights` takes one weight per list, and `k` a smaller number to favour first places.
+
+On MIRACL Spanish, with `bge-m3` through Workers AI, 249,591 passages and 648 questions, 643 of them with two words or more ([bench/hybrid](bench/hybrid)), nDCG@10:
+
+| | Full questions | Two words |
+|---|---|---|
+| Keyword: this package's FTS5 search | 0.576 | 0.255 |
+| Vector: `bge-m3` | 0.801 | 0.333 |
+| `fuseRankings()`, defaults | 0.757 | 0.366 |
+| `fuseRankings()`, keyword weight 0.5, k 10 | 0.806 | 0.359 |
+
+- **For short searches, as typed in a search box, use the defaults.** With each question cut to its two longest words, merging beat vector search alone by 0.034 and keyword search alone by 0.111 (p < 0.001 each).
+- **For long, question-like searches, give the keyword list less weight.** On full questions, the defaults scored 0.044 below `bge-m3` alone. A keyword weight of 0.25 with k 10, chosen by cross-validation, scored 0.009 above it (p 0.003). A keyword weight of 0.5 with k 10 (`weights: [0.5, 1], k: 10`) matched vector alone on full questions (+0.005, p 0.31) and kept most of the gain on two words (+0.026, p < 0.001); it was chosen on these same questions, so that's optimistic.
+- **List order hardly matters.** At equal weights, a tie goes to the first list; with the vector list first, the defaults scored 0.761 on full questions and 0.366 on two words.
+- **The keyword search measured**: for full questions, `{ mode: 'any', stopWords: spanishStopWords }` with the title weighing 5 times the body; for two words, the defaults, every word required. A long question in the default mode finds little, and the merged list is then mostly the vector one.
+- **This test favours the vectors.** `bge-m3` was fine-tuned on MIRACL's training data, and MIRACL's questions are natural-language questions, where vectors do well. Keyword search earns more on names, codes and rare words, which it doesn't test.
+
 ## Where it runs
 
 Anywhere JavaScript runs in front of SQLite with FTS5, PostgreSQL 14 or later, MySQL 8.4 or later, or MariaDB 10.11 or later.
@@ -439,12 +477,12 @@ The alphas so far cover:
 - synonyms, from your own lists;
 - PostgreSQL, MySQL and MariaDB, with the same rows found as in FTS5;
 - the runtime matrix, and test vectors for ports;
-- releases on npm and JSR, with provenance.
+- releases on npm and JSR, with provenance;
+- hybrid search, merging keyword and vector rankings.
 
 Potential future improvements, each tracked in an issue:
 
 - Compound splitting for German, Dutch, Swedish, Finnish and Norwegian ([#1](https://github.com/mmcintosh/fts5-stem/issues/1)).
-- Hybrid search, merging keyword and vector rankings ([#7](https://github.com/mmcintosh/fts5-stem/issues/7)).
 
 [All open issues](https://github.com/mmcintosh/fts5-stem/issues).
 
