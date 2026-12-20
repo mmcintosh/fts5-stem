@@ -28,11 +28,11 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
 - Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. `upgrade()` does both, after an upgrade of this package. The tests run it in D1 and Durable Object SQLite.
 - Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3` and `bun:sqlite` run the rebuild.
-- PostgreSQL too: `fts5-stem/postgres` writes the same words and stems into a `tsvector`, and the same queries as a `tsquery`, and finds the same rows as FTS5 ([PostgreSQL](#postgresql)).
+- PostgreSQL, MySQL and MariaDB too: `fts5-stem/postgres` and `fts5-stem/mysql` write the same words and stems, and the same queries, in each database's own form, and find the same rows as FTS5 ([PostgreSQL](#postgresql), [MySQL and MariaDB](#mysql-and-mariadb)).
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.0 KB with the table helpers, 7.5 KB with synonyms too and 9.4 KB with typo correction (7.8 KB with the PostgreSQL table instead), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the seven ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 45 is 80 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.0 KB with the table helpers, 7.5 KB with synonyms too and 9.4 KB with typo correction (7.8 KB with the PostgreSQL table instead, 8.6 KB with the MySQL one), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the seven ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 45 is 80 KB.
 
 ## How it works
 
@@ -368,6 +368,45 @@ if (query) {
 - **PostgreSQL's limits**, which FTS5 doesn't have: a phrase isn't found past the 16,383rd word of a row, a word that comes more than 256 times in a row keeps only its first 256 places for phrases, a word longer than 2,047 bytes is left out, and so are the words that would take a row's `tsvector` past 1 MB. NUL characters, which PostgreSQL's text can't hold, are removed.
 - **Not yet**: typo correction (`defineWordList()`) works with FTS5 only.
 
+## MySQL and MariaDB
+
+`fts5-stem/mysql` gives the same search on MySQL 8.4 and later and MariaDB 10.11 and later, with InnoDB's FULLTEXT index: the same words, stems and query syntax, with stop words, synonyms and highlighting. The package writes the indexed text and the boolean mode query itself, so InnoDB's parser, its stop words and the column's collation play no part, and every language is split into words and folded as in FTS5.
+
+```ts
+import { defineMysqlTable, mysqlRunner } from 'fts5-stem/mysql';
+import { spanish } from 'fts5-stem/es';
+
+// The title is written 3 times into the index, so it counts 3 times in ranking.
+const docs = defineMysqlTable({ name: 'docs_search', columns: ['title', 'body'], weights: { title: 3 } });
+
+// Once, or in a migration: the table, its FULLTEXT index, and the fingerprint.
+for (const sql of docs.migrationSql()) await connection.query(sql);
+
+// Each row, stemmed in the row's language. A row inserted again replaces the one there.
+await connection.query(docs.insertSql(), docs.insertParams(id, spanish, [title, body]));
+
+// After an upgrade of this package: rebuilds the indexed text in place if the analyzer changed.
+await docs.upgrade(mysqlRunner(connection), { languages: [spanish] });
+
+// Searching, in the searcher's language: null when there is nothing to search for.
+const query = docs.match(userInput, spanish);
+if (query) {
+  const [rows] = await connection.query(
+    `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.rank()} DESC LIMIT 20`,
+    [query, query],
+  );
+}
+```
+
+`connection` is a mysql2 connection or pool (`mysql2/promise`); with another client, pass `match()`'s text as both parameters. The table has an `id` (`BIGINT` unless `idType` says otherwise, such as `VARCHAR(64)`), the text columns, each row's language codes, and a `search` column with the words of every column, as FTS5 folds them, and their tagged stems.
+
+- **The same rows as FTS5.** The same fuzz test as PostgreSQL's, on MySQL 8.4 and MariaDB 10.11 and 11.8 in CI, requires the same rows from both every time. The one difference: boolean mode has no prefix inside a phrase, so a word being typed that FTS5 splits, such as `l'avio`, finds `l` and `avio…` anywhere in the row, not only side by side.
+- **How words are written.** InnoDB's tables of letters are old: it would split words on thousands of letters, marks and digits it doesn't know (about 2,900 in Unicode 16), on the private use area, and on every character past U+FFFF. The package keeps only the characters InnoDB keeps, from a list measured on the servers, and writes each other one as `_` and four digits, so InnoDB keeps every word whole, whatever Unicode version the JavaScript runtime has. Each word also gets a two-character label, so no word is too short for InnoDB to index or on its list of stop words.
+- **Ranking is weaker than FTS5's.** `rank()` is InnoDB's relevance, which has no column weights: `weights` writes a column more than once instead. On the same 648 Spanish questions as PostgreSQL, it scores nDCG@10 0.437 with the title written 3 times and 0.392 without, where FTS5's `bm25` scores 0.576 and PostgreSQL 0.453. Details are in [bench/mysql](bench/mysql).
+- **Speed**: the 10 best rows for a question took a median 23 ms in MySQL and 1.8 ms in FTS5 when every word must match, and 115 ms and 18 ms when any word may match (MySQL 8.4 in Docker, with a 1 GB buffer pool).
+- **MySQL's limits**, which FTS5 doesn't have: a word longer than 84 characters as written (82 letters, fewer with written-out characters) isn't indexed, the server's `innodb_ft_min_token_size` must stay at 3 or less (the default), and rows are found once their transaction commits.
+- **Not yet**: typo correction (`defineWordList()`) works with FTS5 only.
+
 ## Where it runs
 
 Anywhere JavaScript runs in front of SQLite with FTS5.
@@ -376,7 +415,7 @@ In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and
 
 On Cloudflare, the same checks run against a real D1 database, through the stage Worker in [examples/d1-demo](examples/d1-demo), which is also a working example of search on D1, with search as you type and "Showing results for …".
 
-PostgreSQL has its own entry point, tested in CI on PostgreSQL 14 and 19 and on PGlite: see [PostgreSQL](#postgresql). MySQL, MongoDB and in-memory engines such as MiniSearch are planned too ([#9](https://github.com/mmcintosh/fts5-stem/issues/9)).
+PostgreSQL has its own entry point, tested in CI on PostgreSQL 14 and 19 and on PGlite: see [PostgreSQL](#postgresql). So do MySQL and MariaDB, tested in CI on MySQL 8.4 and MariaDB 10.11 and 11.8: see [MySQL and MariaDB](#mysql-and-mariadb). MongoDB and in-memory engines such as MiniSearch are planned too ([#9](https://github.com/mmcintosh/fts5-stem/issues/9)).
 
 ## What's next
 
@@ -391,7 +430,7 @@ The alphas so far cover:
 - choosing the language of untagged rows and queries, from a detector's scores;
 - correcting typos, from a list of the table's own words;
 - synonyms, from your own lists;
-- PostgreSQL, with the same rows found as in FTS5;
+- PostgreSQL, MySQL and MariaDB, with the same rows found as in FTS5;
 - the runtime matrix, and test vectors for ports.
 
 Potential future improvements, each tracked in an issue:

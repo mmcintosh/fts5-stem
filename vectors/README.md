@@ -32,4 +32,9 @@
   - `rows`: the parameters `insertParams` gives (with id 1), the last of them the tsvector as text;
   - `match`: the same queries and options as `table.match`, and the tsquery as text (null when there is nothing to search for). The highlighter is the same as the FTS5 table's.
 
+- **`mysql`**: the same for `defineMysqlTable({ name: 'docs_search', columns: ['title', 'body'] })` from `fts5-stem/mysql`:
+  - `createSql`, `migrationSql`, `insertSql`, `matchSql`, `fingerprint` (`rank()` is the same as `matchSql()`);
+  - `rows`: the parameters `insertParams` gives (with id 1), the last of them the search text;
+  - `match`: the same queries and options, and the boolean mode query (null when there is nothing to search for).
+
 Offsets are in UTF-16 code units, as JavaScript strings count them. A port in a language that counts bytes or code points converts them.

@@ -18,6 +18,7 @@ import {
   type UpgradeResult,
 } from 'fts5-stem';
 import { languages } from 'fts5-stem/all';
+import { defineMysqlTable, type MysqlTable, mysqlRunner } from 'fts5-stem/mysql';
 import { definePostgresTable, type PostgresTable, postgresRunner } from 'fts5-stem/postgres';
 import { spanish } from 'fts5-stem/es';
 import { spanishStopWords } from 'fts5-stem/stopwords';
@@ -45,6 +46,10 @@ const tsquery: string | null = pgTable.match('noches', spanish, { synonyms, stop
 const pgParams = pgTable.insertParams('3f1c', spanish, ['Título', null]);
 const pgRank: string = pgTable.rank({ query: '$2', weights: { title: 5 } });
 const pgUpgraded: Promise<UpgradeResult> = pgTable.upgrade(postgresRunner({ query: async () => ({ rows: [] }) }), { languages: [spanish] });
+const myTable: MysqlTable = defineMysqlTable({ name: 'docs_search', columns: ['title', 'body'], idType: 'VARCHAR(64)' });
+const booleanQuery: string | null = myTable.match('noches', spanish, { synonyms, stopWords: spanishStopWords, mode: 'any' });
+const myRank: string = myTable.rank();
+const myUpgraded: Promise<UpgradeResult> = myTable.upgrade(mysqlRunner({ query: async () => [[], []] }), { languages: [spanish] });
 // @ts-expect-error the id is a SQL value
 pgTable.insertParams({ id: 1 }, spanish, ['x', 'y']);
 // @ts-expect-error rules are strings
@@ -53,4 +58,4 @@ defineSynonyms(spanish, [['coche', 'auto']]);
 createAnalyzer(spanish, { tag: 'yes' });
 // @ts-expect-error syntax is 'web' or 'words'
 parseQuery('x', { syntax: 'google' });
-export { alternatives, codes, expanded, found, migration, parsed, pgParams, pgRank, pgUpgraded, pieces, query, stems, stop, tsquery, upgraded, version };
+export { alternatives, booleanQuery, codes, expanded, found, migration, myRank, myUpgraded, parsed, pgParams, pgRank, pgUpgraded, pieces, query, stems, stop, tsquery, upgraded, version };

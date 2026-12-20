@@ -97,6 +97,42 @@ jobs:
       - run: pnpm vitest run test/postgres.test.ts
         env: { POSTGRES_URL: "postgres://postgres:test@localhost:5432/postgres" }
 
+  # defineMysqlTable on MySQL and MariaDB servers: the long-term releases, oldest and newest. No
+  # server runs in the test job, which runs only the tests that need none.
+  mysql:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: MySQL 8.4
+            image: "mysql:8.4@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac"
+            health: "mysqladmin ping -h 127.0.0.1 -uroot -ptest"
+          - name: MariaDB 10.11
+            image: "mariadb:10.11@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71"
+            health: "healthcheck.sh --connect --innodb_initialized"
+          - name: MariaDB 11.8
+            image: "mariadb:11.8@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8"
+            health: "healthcheck.sh --connect --innodb_initialized"
+    name: mysql (${{ matrix.name }})
+    services:
+      mysql:
+        image: ${{ matrix.image }}
+        env: { MYSQL_ROOT_PASSWORD: test, MYSQL_DATABASE: test, MARIADB_ROOT_PASSWORD: test, MARIADB_DATABASE: test }
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "${{ matrix.health }}" --health-interval 2s --health-timeout 5s --health-retries 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: pnpm }
+      - uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
+        with: { mode: firewall-free }
+      - run: sfw pnpm install --frozen-lockfile
+      - run: pnpm vitest run test/mysql.test.ts
+        env: { MYSQL_URL: "mysql://root:test@127.0.0.1:3306/test" }
+
   # Secret scan over the full git history.
   secrets:
     runs-on: ubuntu-24.04

@@ -12,6 +12,7 @@ import {
   parseQuery,
 } from 'fts5-stem';
 import { languages } from 'fts5-stem/all';
+import { defineMysqlTable } from 'fts5-stem/mysql';
 import { definePostgresTable } from 'fts5-stem/postgres';
 import { spanish } from 'fts5-stem/es';
 import { spanishStopWords } from 'fts5-stem/stopwords';
@@ -28,8 +29,9 @@ const pieces: HighlightPiece[] = defineSearchTable({ name: 'docs', columns: ['bo
   .highlighter('noches', spanish, { stopWords: spanishStopWords })
   .snippet('Las noches', { length: 100 }, [spanish]);
 const tsquery: string | null = definePostgresTable({ name: 'docs_search', columns: ['body'] }).match('noches', spanish);
+const booleanQuery: string | null = defineMysqlTable({ name: 'docs_search', columns: ['body'] }).match('noches', spanish);
 // @ts-expect-error tag must be a boolean
 createAnalyzer(spanish, { tag: 'yes' });
 // @ts-expect-error syntax is 'web' or 'words'
 parseQuery('x', { syntax: 'google' });
-export { codes, found, parsed, pieces, query, stems, stop, tsquery, version };
+export { booleanQuery, codes, found, parsed, pieces, query, stems, stop, tsquery, version };

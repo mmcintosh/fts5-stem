@@ -31,4 +31,13 @@ describe.skipIf(!built)('built package', () => {
     expect(a).toBe("('noches':AB | 'esnoch':CD)");
     expect(b).toBe(a);
   });
+
+  it('exposes the MySQL table through import and require, with the same result', async () => {
+    const esm = await import(new URL('mysql.js', dist).href);
+    const cjs = createRequire(import.meta.url)(new URL('mysql.cjs', dist).pathname);
+    const { spanish } = await import(new URL('languages/es.js', dist).href);
+    const [a, b] = [esm, cjs].map((m) => m.defineMysqlTable({ name: 'docs', columns: ['body'] }).match('noches', spanish));
+    expect(a).toBe('+(0wnoches 0sesnoch)');
+    expect(b).toBe(a);
+  });
 });

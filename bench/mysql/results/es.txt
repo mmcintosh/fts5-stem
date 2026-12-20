@@ -1,0 +1,7 @@
+== es: 648 dev questions, 249591 passages (every judged one, and a sample), any word, stop words left out; 8.4.13, buffer pool 1024 MB; 1085 s
+nDCG@10 and Recall@100; the difference against FTS5, with a 95% interval and p.
+FTS5 bm25 (rank() default)   0.576  R@100 0.927
+InnoDB relevance, title x3   0.437  R@100 0.875  -0.138 [-0.162, -0.115], p <0.001
+Time for the 10 best rows, 648 dev questions, stop words left out:
+all words: FTS5 median 1.8 ms, p90 4.6, p99 9.9, max 14.1; MySQL median 23.4 ms, p90 60.1, p99 140.8, max 340.0
+any words: FTS5 median 17.7 ms, p90 43.6, p99 78.2, max 243.7; MySQL median 114.8 ms, p90 294.4, p99 554.7, max 1081.4
