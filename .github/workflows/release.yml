@@ -205,7 +205,8 @@ jobs:
           cd "$t"
           install() {
             if [ "$RUNTIME" = deno ]; then
-              echo '{}' > deno.json && deno add "jsr:@mmcintosh/fts5-stem@$VERSION"
+              # Deno refuses versions under 24 hours old by default, and this one is minutes old.
+              echo '{ "minimumDependencyAge": 0 }' > deno.json && deno add "jsr:@mmcintosh/fts5-stem@$VERSION"
             else
               echo '{ "private": true, "type": "module" }' > package.json
               echo '@jsr:registry=https://npm.jsr.io' > .npmrc
