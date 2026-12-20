@@ -1,6 +1,6 @@
 # fts5-stem
 
-Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite, which have no Snowball tokenizer and can't load extensions. Stemming happens in your code. When you index a row, its text is stemmed in the row's language; when you query, the search terms are stemmed in the searcher's language; FTS5 matches the two. Chinese, Japanese and Thai, which are written without spaces, are split into words instead. The stemmers are the official [Snowball](https://snowballstem.org) algorithms, generated from upstream source and verified word for word against upstream's test vocabularies, and for seven languages Snowball doesn't cover, stemmers ported from Apache Lucene and Orama and checked against upstream's own code. The package is plain JavaScript with no native code and no runtime dependencies.
+Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite, which have no Snowball tokenizer and can't load extensions. Stemming happens in your code. When you index a row, its text is stemmed in the row's language; when you query, the search terms are stemmed in the searcher's language; FTS5 matches the two. Chinese, Japanese and Thai, which are written without spaces, are split into words instead. The stemmers are the official [Snowball](https://snowballstem.org) algorithms, generated from upstream source and verified word for word against upstream's test vocabularies, and for seven languages Snowball doesn't cover, stemmers ported from Apache Lucene and Orama and checked against upstream's own code. The same search, with the same rows found, also runs on [PostgreSQL](#postgresql), [MySQL and MariaDB](#mysql-and-mariadb). The package is plain JavaScript with no native code and no runtime dependencies.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Snowball](https://img.shields.io/badge/Snowball-3.2.1-informational)](https://snowballstem.org)
@@ -27,7 +27,7 @@ It ships as ES modules and CommonJS, with TypeScript types.
 - Synonyms, from your own lists, added at search time: changing a list needs no reindexing. Matched through stems, so a rule for `coche` works for `coches` too.
 - Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
 - Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. `upgrade()` does both, after an upgrade of this package. The tests run it in D1 and Durable Object SQLite.
-- Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3` and `bun:sqlite` run the rebuild.
+- Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3`, `bun:sqlite`, node-postgres, PGlite and mysql2 run the rebuild.
 - PostgreSQL, MySQL and MariaDB too: `fts5-stem/postgres` and `fts5-stem/mysql` write the same words and stems, and the same queries, in each database's own form, and find the same rows as FTS5 ([PostgreSQL](#postgresql), [MySQL and MariaDB](#mysql-and-mariadb)).
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
@@ -409,7 +409,7 @@ if (query) {
 
 ## Where it runs
 
-Anywhere JavaScript runs in front of SQLite with FTS5.
+Anywhere JavaScript runs in front of SQLite with FTS5, PostgreSQL 14 or later, MySQL 8.4 or later, or MariaDB 10.11 or later.
 
 In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and 26, `better-sqlite3`, `bun:sqlite` on Bun, `node:sqlite` on Deno, D1 and Durable Object SQLite in workerd through Miniflare, and a browser (Chrome, with SQLite's official WebAssembly build). Each runs the same checks: every language's output against Node's, and the table helpers, from a table created by a migration to upgrading its stems, highlighting and correcting typos.
 

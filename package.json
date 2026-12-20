@@ -1,7 +1,7 @@
 {
   "name": "fts5-stem",
   "version": "0.1.0-alpha.5",
-  "description": "Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite",
+  "description": "Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Object SQLite, and for PostgreSQL, MySQL and MariaDB",
   "license": "MIT",
   "author": "Mark McIntosh",
   "repository": {
@@ -575,6 +575,9 @@
     "cloudflare-d1",
     "durable-objects",
     "multilingual",
+    "postgresql",
+    "mysql",
+    "mariadb",
     "search"
   ]
 }
