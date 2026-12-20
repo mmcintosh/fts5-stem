@@ -12,7 +12,14 @@ Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Objec
 npm install fts5-stem@alpha
 ```
 
-It ships as ES modules and CommonJS, with TypeScript types.
+It ships as ES modules and CommonJS, with TypeScript types. For Deno and Bun, it's also on [JSR](https://jsr.io/@mmcintosh/fts5-stem) as `@mmcintosh/fts5-stem`, as TypeScript source:
+
+```sh
+deno add jsr:@mmcintosh/fts5-stem@^0.1.0-alpha.7
+bunx jsr add @mmcintosh/fts5-stem@^0.1.0-alpha.7
+```
+
+Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-stem`, and the same entry points: `@mmcintosh/fts5-stem/es`.
 
 ## Features
 
@@ -411,7 +418,7 @@ if (query) {
 
 Anywhere JavaScript runs in front of SQLite with FTS5, PostgreSQL 14 or later, MySQL 8.4 or later, or MariaDB 10.11 or later.
 
-In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and 26, `better-sqlite3`, `bun:sqlite` on Bun, `node:sqlite` on Deno, D1 and Durable Object SQLite in workerd through Miniflare, and a browser (Chrome, with SQLite's official WebAssembly build). Each runs the same checks: every language's output against Node's, and the table helpers, from a table created by a migration to upgrading its stems, highlighting and correcting typos.
+In CI, the built package is tested with FTS5 in `node:sqlite` on Node 22, 24 and 26, `better-sqlite3`, `bun:sqlite` on Bun, `node:sqlite` on Deno, D1 and Durable Object SQLite in workerd through Miniflare, and a browser (Chrome, with SQLite's official WebAssembly build). Each runs the same checks: every language's output against Node's, and the table helpers, from a table created by a migration to upgrading its stems, highlighting and correcting typos. Each release is also installed back from JSR with Deno and Bun, and every language's output checked against Node's again.
 
 On Cloudflare, the same checks run against a real D1 database, through the stage Worker in [examples/d1-demo](examples/d1-demo), which is also a working example of search on D1, with search as you type and "Showing results for …".
 

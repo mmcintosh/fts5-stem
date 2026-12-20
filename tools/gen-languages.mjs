@@ -1,5 +1,6 @@
 // Writes src/languages/<code>.ts (one entry point per language) and src/all.ts from
-// tools/languages.mjs. --check fails if the committed files differ.
+// tools/languages.mjs, and the exports in package.json and jsr.json. --check fails if the committed
+// files differ.
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { LANGUAGES } from './languages.mjs';
 
@@ -104,6 +105,21 @@ pkg.exports = {
   './package.json': './package.json',
 };
 files.set('package.json', `${JSON.stringify(pkg, null, 2)}\n`);
+
+// jsr.json: the same entry points as TypeScript source, and package.json's version, for JSR. Deno
+// publishes it (`deno publish --sloppy-imports`), rewriting the extensionless imports to the files.
+const jsr = {
+  name: '@mmcintosh/fts5-stem',
+  version: pkg.version,
+  license: pkg.license,
+  exports: Object.fromEntries(
+    Object.entries(pkg.exports)
+      .filter(([k]) => k !== './package.json')
+      .map(([k, v]) => [k, v.import.default.replace(/^\.\/dist\//, './src/').replace(/\.js$/, '.ts')]),
+  ),
+  publish: { include: ['src', 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md'] },
+};
+files.set('jsr.json', `${JSON.stringify(jsr, null, 2)}\n`);
 
 if (process.argv.includes('--check')) {
   const stale = [...files].filter(([f, text]) => {

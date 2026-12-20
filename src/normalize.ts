@@ -10,7 +10,7 @@ const WORD_SOURCE = `[\\p{L}\\p{N}\\p{M}]+(?:[${JOINERS}][\\p{L}\\p{N}\\p{M}]+)*
  *
  * Not global, so it holds no state between calls. For matchAll, use `new RegExp(WORD_PATTERN, 'gu')`.
  */
-export const WORD_PATTERN = new RegExp(WORD_SOURCE, 'u');
+export const WORD_PATTERN: RegExp = new RegExp(WORD_SOURCE, 'u');
 
 /** A letter of a script written without spaces between words. */
 export const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
