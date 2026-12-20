@@ -55,6 +55,16 @@
         "default": "./dist/postgres.cjs"
       }
     },
+    "./mysql": {
+      "import": {
+        "types": "./dist/mysql.d.ts",
+        "default": "./dist/mysql.js"
+      },
+      "require": {
+        "types": "./dist/mysql.d.cts",
+        "default": "./dist/mysql.cjs"
+      }
+    },
     "./sq": {
       "import": {
         "types": "./dist/languages/sq.d.ts",
@@ -547,6 +557,7 @@
     "esbuild": "^0.28.2",
     "kysely": "^0.29.9",
     "miniflare": "^5.20261208.1",
+    "mysql2": "^3.27.0",
     "pg": "^8.23.1",
     "playwright-core": "^1.65.2",
     "publint": "^0.3.25",

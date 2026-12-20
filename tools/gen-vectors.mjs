@@ -18,6 +18,7 @@ import {
   TOKENIZER,
 } from '../dist/index.js';
 import { languages } from '../dist/all.js';
+import { defineMysqlTable } from '../dist/mysql.js';
 import { definePostgresTable } from '../dist/postgres.js';
 
 const FILE = new URL('../vectors/vectors.json', import.meta.url);
@@ -153,6 +154,23 @@ const postgres = {
   match: QUERIES.map(([query, codes, o]) => ({ query, languages: codes, options: o, match: pgDocs.match(query, codes.map(lang), options(o)) })),
 };
 
+// The MySQL table, with the same columns, rows and queries.
+const myDocs = defineMysqlTable({ name: 'docs_search', columns: ['title', 'body'] });
+const mysql = {
+  definition: { name: myDocs.name, columns: myDocs.columns },
+  createSql: myDocs.createSql(),
+  migrationSql: myDocs.migrationSql(),
+  insertSql: myDocs.insertSql(),
+  matchSql: myDocs.matchSql(),
+  fingerprint: myDocs.fingerprint,
+  rows: TEXTS.map(([code, text]) => ({
+    language: code,
+    values: [text, text.toUpperCase()],
+    insertParams: myDocs.insertParams(1, lang(code), [text, text.toUpperCase()]),
+  })),
+  match: QUERIES.map(([query, codes, o]) => ({ query, languages: codes, options: o, match: myDocs.match(query, codes.map(lang), options(o)) })),
+};
+
 const vectors = {
   about: 'Inputs and fts5-stem outputs, for ports to prove they match exactly. Format: vectors/README.md.',
   analyzerVersion: ANALYZER_VERSION,
@@ -175,6 +193,7 @@ const vectors = {
     highlight,
   },
   postgres,
+  mysql,
 };
 const text = `${JSON.stringify(vectors, null, 1)}\n`;
 if (process.argv.includes('--check')) {
