@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.7 (2026-12-20)
+
+The analyzer and the search tables are unchanged, so an existing index stays current.
 
 - **JSR**: the package is also on [JSR](https://jsr.io/@mmcintosh/fts5-stem) as `@mmcintosh/fts5-stem`, for Deno and Bun, published as TypeScript source from the same release workflow as npm, with provenance. Each release is installed back from JSR with Deno and Bun and checked against the npm build in every language. `WORD_PATTERN` is now declared as a `RegExp`, as JSR requires of exported values; it was one already.
 
