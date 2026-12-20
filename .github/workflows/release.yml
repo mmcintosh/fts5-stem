@@ -14,9 +14,12 @@ name: Release
 #   version moves it there, and until there is one it's moved by hand.
 # - A version already on npm (0.1.0-alpha.1, published by hand: npm sets up trusted publishing only
 #   for a package that exists) isn't staged again; the GitHub release is still made, with the SBOM.
-# - JSR: published after the npm job, so behind the same approval, with GitHub's OIDC token: the
-#   package on jsr.io is linked to this repository, and JSR records the provenance itself. No token
-#   is stored. A version already on JSR isn't published again.
+# - JSR: published after the npm job, by a job in the same `npm` environment, so it waits for an
+#   approval of its own: give it after approving the staged version on npmjs.com, since a version on
+#   JSR can't be withdrawn. It publishes with GitHub's OIDC token, which JSR accepts from this
+#   repository (the package on jsr.io is linked to it) when the account that pushed the tag is a
+#   member of the @mmcintosh scope. JSR records the provenance itself. No token is stored. A version
+#   already on JSR isn't published again.
 # - Run it by hand on main (Actions > Release > Run workflow) for a dry run: everything except
 #   staging and the GitHub release, with the tarball and SBOM kept as workflow artifacts.
 on:
@@ -57,6 +60,11 @@ jobs:
       - run: node test/runtimes/browser.mjs
       - run: pnpm types:check
       - run: pnpm pack:check
+      # JSR's checks too (slow types, a full type check), so a problem there stops the release
+      # before anything is published.
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with: { deno-version: v2.9.9 }
+      - run: tools/jsr-publish.sh --dry-run
 
   # Build the tarball and its SBOM. No secrets and no write access here.
   package:
@@ -140,11 +148,12 @@ jobs:
           gh release create "v$VERSION" out/* --title "$VERSION" --notes-file notes.md --verify-tag $pre --repo "$GITHUB_REPOSITORY"
 
   # Publish the same commit's TypeScript source to JSR (tools/jsr-publish.sh). Runs only after the
-  # npm job, which waits for the `npm` environment's approval.
+  # npm job, and waits for its own approval in the `npm` environment.
   jsr:
     needs: [package, publish]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
+    environment: npm
     permissions: { contents: read, id-token: write }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -190,6 +199,7 @@ jobs:
       # Bun installs from JSR's npm registry, as `bunx jsr add` sets it up.
       - env: { VERSION: "${{ needs.package.outputs.version }}", RUNTIME: "${{ matrix.runtime }}" }
         run: |
+          set -o pipefail
           t=$(mktemp -d)
           mkdir -p "$t/runtimes" "$t/fixtures"
           cp test/runtimes/jsr.mjs test/runtimes/fingerprint.mjs "$t/runtimes/"
@@ -201,10 +211,11 @@ jobs:
             else
               echo '{ "private": true, "type": "module" }' > package.json
               echo '@jsr:registry=https://npm.jsr.io' > .npmrc
-              bun add "@mmcintosh/fts5-stem@npm:@jsr/mmcintosh__fts5-stem@$VERSION"
+              bun add --no-cache "@mmcintosh/fts5-stem@npm:@jsr/mmcintosh__fts5-stem@$VERSION"
             fi
           }
-          # A version just published can take a few minutes to reach every JSR endpoint.
+          # A version just published can take a few minutes to reach every JSR endpoint. --no-cache:
+          # otherwise Bun keeps the answer from its first try for minutes.
           for i in 1 2 3 4 5 6 7 8 9 10; do install && break; [ "$i" = 10 ] && exit 1; sleep 30; done
           if [ "$RUNTIME" = deno ]; then deno run -A runtimes/jsr.mjs | tee out.txt; else bun runtimes/jsr.mjs | tee out.txt; fi
           cd "$GITHUB_WORKSPACE"
