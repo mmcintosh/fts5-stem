@@ -578,6 +578,9 @@
     "postgresql",
     "mysql",
     "mariadb",
-    "search"
+    "search",
+    "deno",
+    "bun",
+    "jsr"
   ]
 }
