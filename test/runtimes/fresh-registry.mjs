@@ -5,7 +5,8 @@
 //   node test/runtimes/fresh-registry.mjs PORT
 //
 // /jsr/... goes to jsr.io, for Deno (JSR_URL=http://127.0.0.1:PORT/jsr/), and /npm/... to
-// npm.jsr.io, JSR's npm registry, for Bun. Only the publish times are changed.
+// npm.jsr.io, JSR's npm registry, for Bun. Only the publish times are changed. Bun fetches the
+// package's tarball from npm.jsr.io itself, at the address the metadata gives.
 import { createServer } from 'node:http';
 
 const port = Number(process.argv[2]);

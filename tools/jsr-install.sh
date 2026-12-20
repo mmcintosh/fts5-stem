@@ -8,7 +8,8 @@
 #
 # Both runtimes can refuse a version younger than a set age: Deno by default (24 hours, from 2.9),
 # Bun when configured. A release checks a version minutes old, so the age limit is set to 0 here.
-# Deno reads JSR_URL for its registry; JSR_NPM_REGISTRY sets Bun's (default https://npm.jsr.io).
+# Deno reads JSR_URL for its registry. For Bun, this script's JSR_NPM_REGISTRY sets the registry
+# it writes to .npmrc (default https://npm.jsr.io).
 set -euo pipefail
 runtime=$1
 version=$2

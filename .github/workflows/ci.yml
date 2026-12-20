@@ -151,7 +151,8 @@ jobs:
   # jsr-install job, with tools/jsr-install.sh). Deno and Bun can refuse a version that young, so
   # this runs the same install, with the same pinned runtimes, through a stand-in registry that
   # makes the latest version on JSR look a minute old (test/runtimes/fresh-registry.mjs). First it
-  # checks the stand-in works: the runtime refuses that version when told to wait an hour.
+  # checks the stand-in works: the runtime refuses that version when told to wait an hour. Bun has
+  # no age limit by default (1.4.2), so for Bun this guards a future default, when the pin moves.
   jsr-install:
     runs-on: ubuntu-24.04
     strategy:
@@ -173,10 +174,15 @@ jobs:
       - env: { RUNTIME: "${{ matrix.runtime }}" }
         run: |
           node test/runtimes/fresh-registry.mjs 8766 &
-          for _ in $(seq 1 20); do curl -sf -o /dev/null http://127.0.0.1:8766/jsr/@mmcintosh/fts5-stem/meta.json && break; sleep 1; done
+          for i in $(seq 1 20); do
+            curl -sf -o /dev/null http://127.0.0.1:8766/jsr/@mmcintosh/fts5-stem/meta.json && break
+            [ "$i" = 20 ] && { echo "::error::the stand-in registry didn't answer: is jsr.io reachable?"; exit 1; }
+            sleep 1
+          done
           version=$(curl -sf https://jsr.io/@mmcintosh/fts5-stem/meta.json | node -e '
             const { versions } = JSON.parse(require("fs").readFileSync(0, "utf8"));
-            console.log(Object.entries(versions).sort((a, b) => b[1].createdAt.localeCompare(a[1].createdAt))[0][0]);')
+            const live = Object.entries(versions).filter(([, v]) => !v.yanked);
+            console.log(live.sort((a, b) => b[1].createdAt.localeCompare(a[1].createdAt))[0][0]);')
           echo "Installing $version, made to look a minute old"
           export JSR_URL=http://127.0.0.1:8766/jsr/ JSR_NPM_REGISTRY=http://127.0.0.1:8766/npm/
           spec="@mmcintosh/fts5-stem@npm:@jsr/mmcintosh__fts5-stem@$version"
@@ -190,7 +196,7 @@ jobs:
             bun add --no-cache --minimum-release-age=3600 "$spec" > refused.txt 2>&1 || true
             refusal='blocked by minimum-release-age'
           fi
-          grep -q "$refusal" refused.txt || { cat refused.txt; echo "::error::the stand-in registry didn't make $version look under an hour old"; exit 1; }
+          grep -q "$refusal" refused.txt || { cat refused.txt; echo "::error::$RUNTIME didn't refuse $version as under an hour old: see its output above (a network error, or the stand-in didn't change its publish time)"; exit 1; }
           cd "$(mktemp -d)" && "$GITHUB_WORKSPACE/tools/jsr-install.sh" "$RUNTIME" "$version"
 
   # Secret scan over the full git history.
