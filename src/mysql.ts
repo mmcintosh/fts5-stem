@@ -134,30 +134,33 @@ const MAX_TOKEN = 84;
 const TEXT_FORM = 1;
 
 /**
- * The code points of the Basic Multilingual Plane, among those FTS5 keeps in tokens (letters,
- * numbers, marks and private use), that InnoDB's parser takes as separators in utf8mb4 in MySQL 8.4
- * and MariaDB 11.4: start in base 36, then "-" and the length less one. Code points above U+FFFF are
- * all separators. Each is written as "_" and four base-36 digits. test/mysql.test.ts checks this list
- * against the server.
+ * The code points past ASCII that InnoDB's parser keeps inside a word in utf8mb4, measured over the
+ * whole Basic Multilingual Plane on MySQL 8.4 and MariaDB 11.4 (the same on both): its own tables of
+ * letters, which are older than JavaScript's. Each range is the gap after the one before (from
+ * U+007F), in base 36, then "-" and its length less one. Every other code point, ASCII but letters
+ * and digits, and all past U+FFFF, is written as "_" and four base-36 digits, so what InnoDB indexes
+ * doesn't depend on the Unicode version of the JavaScript runtime. test/mysql.test.ts checks this
+ * list against the server.
  */
-const SEPARATORS =
-  'ks og-7 ov r3 w7 104-r 128 13c 167 17a-a 18b-4 19b 1gu-h 1kt-77 1tm-1 1u6-1 1ud-2 1v5-9 1vk 1z0-2 21d 22d 261-6 284 28l 28y-1 29e-5 2c0 2dc 2dg 2es 2f0-1 2fs-5 2g2-1 2go-9 2jh 2k1-g 2kk 2ll 2m2-3 2mc 2mm-8 2mw-7 2n6-1 2nk-h 2qu-9 2va 2vd 2vg 2vi-5 2vs 2w0 2w8-1 2wc 2wq 2xa 2xq-1 31n-1 32k-3 36q 36w 36z 377-2 37e-5 38a-1v 3bb-6 3ct-2 3fe-4 3hf-4 3ju-5 3tp-1 3xx-8 4fr-8 4j5-7 4jx 4k5-a 4ok-1 4r3 4u0 4ve-23 4yl-1 52i-1 53u 55s-4u 5e4 5fk-ai 5vv-1e 61o-3 64a-5 6fp-7 6i8 6kw-2 6md-4 8q7 8rj 8rx-6 8s8-7 8vf-8 8x3-6 8yu-1 8zj 928-27 9pp-2 9tk-7 9xk-7 fcm-9 vja-k vjw-1v wk0-f5 x0b-6c x7w-9 xa8-op 16ls-6kv 1df2-1 1dgr-2 1e78-b';
-let separators: Uint8Array | undefined;
-/** What FTS5 keeps in a token. The list above covers these; anything else is written out too. */
-const TOKEN_CHAR = /^[\p{L}\p{N}\p{Co}\p{M}]$/u;
+const KEPT =
+  '16 7-1 1 3-1 1-2 1-m 1-u 1-cp 4-b e-4 9 h-33 a-3 8 1-2 1 1-j 1-17 1-11 1-3u 1-3 1-3v t-11 2 7-12 9-18 1 1-1 1-1 1 8-q 5-2 t-5 b-p 5-u 1-9 4-2t 1-7 1-a 1-i 2 g-1m 2-w i-1d e-1h 4 7a-1k 2-h 2-4 3-b 2-9 b-4 1-2 1-7 2-1 2-l 1-6 1 3-3 2-8 2-1 2-3 8 4-1 1-4 2-b 2-5 7-2 1-5 4-1 2-l 1-6 1-1 1-1 1-1 2 1-4 4-1 2-2 b-3 1 7-e c-2 1-8 1-2 1-l 1-6 1-1 1-4 2-9 1-2 1-2 2 f-3 2-9 h-2 1-7 2-1 2-l 1-6 1-1 1-4 2-7 3-1 2-2 8-1 4-1 1-2 4-9 1 g-1 1-5 3-2 1-3 3-1 1 1-1 3-1 3-2 3-b 4-4 3-2 1-3 9 e-c e-2 1-7 1-2 1-m 1-9 1-4 4-6 1-2 1-3 7-1 9-1 4-9 i-1 1-7 1-2 1-m 1-9 1-4 2-8 1-2 1-3 7-1 7 1-3 2-9 i-1 1-7 1-2 1-m 1-f 4-5 2-2 1-3 9 8-1 4-9 i-1 1-h 3-n 1-8 1 2-6 3 4-5 1 1-7 i-1 d-1l 5-e 1-9 13-1 1 2-1 1 2 6-3 1-6 1-2 1 1 2-1 1-c 1-2 2-4 1 1-5 2-9 2-1 y n-1 6-j 1 1 1 4-9 1-x 6-j 1-5 4-7 1-z 9 1l-x 1-4 1-1 1-6 3-3 6-9 6-9 1y-11 a-16 1 3-2h 5-1v 5-29 6-20 1-3 2-6 1 1-3 2-14 1-3 2-w 1-3 2-6 1 1-3 2-e 1-1k 1-3 2-1u 4 9-j 3-f g-2c c-h7 2-7 a-p 5-22 3-2 f-c 1-6 b-k b-j c-c 1-2 1-1 c-1f 2-t 3 4-1 2-9 6-9 h-2 2-9 6-2f 8-15 2e-s 3-b 4-b a-13 2-4 b-15 6-p 6-9 12-r 6c-23 4-9 h-8 b0-5m 1f-4d 4-2h 6-l 2-5 2-11 2-5 2-7 1 1 1 1-u 2-1g 1-6 1 3-2 1-6 3-3 2-5 4-c 5-2 1-6 37-1 2-5 5-a 6-4 1n-v i 4 2-9 1 3-4 6 1 1 1-3 1-a 2-3 5-4 4 4-1d kb-1n 26-l hi-t vg-1a 1-1a 1-c 7-3 8-2s o 2-11 a-1h 9 g-m 9-6 1-6 1-6 1-6 1-6 1-6 1-6 1-6 fa-2 p-e 1-4 2-4 4-2d 2-1 2-2 1-2h 1-3 5-13 4-2l 3-3 a-n 1k-f w-9 13-e w-9 13-e 8w-52t 22-g4l l 1w-wc i2-3 6d-13 o-1f p8-8mb 6l8-8d 2-1m 5-2x 12-6 c-4 5-b 1-c 1-4 1 1-1 1-1 1-2z x-a2 i-1r 2-1h 14-b 4-f g-3 24-4 1-3q j-9 7-p 6-p b-2g 3-5 2-5 2-5 2-2';
+let kept: Uint8Array | undefined;
+const ASCII_KEPT = /^[0-9A-Za-z]$/;
 const isSeparator = (cp: number) => {
-  if (cp > 0xffff || !TOKEN_CHAR.test(String.fromCharCode(cp))) return true;
-  if (!separators) {
+  if (cp < 0x80) return !ASCII_KEPT.test(String.fromCharCode(cp));
+  if (cp > 0xffff) return true;
+  if (!kept) {
     const table = new Uint8Array(0x10000);
-    for (const range of SEPARATORS.split(' ')) {
-      const [start, extra] = range.split('-');
-      const from = Number.parseInt(start as string, 36);
-      const to = from + (extra ? Number.parseInt(extra, 36) : 0);
-      table.fill(1, from, to + 1);
+    let last = 0x7f;
+    for (const range of KEPT.split(' ')) {
+      const [gap, extra] = range.split('-');
+      const from = last + 1 + Number.parseInt(gap as string, 36);
+      last = from + (extra ? Number.parseInt(extra, 36) : 0);
+      table.fill(1, from, last + 1);
     }
-    separators = table;
+    kept = table;
   }
-  return separators[cp] === 1;
+  return kept[cp] !== 1;
 };
 /** A token as InnoDB indexes it: the label, then the text, with each code point InnoDB would split on written out. */
 const token = (label: string, text: string) => {
