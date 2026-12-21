@@ -1,0 +1,30 @@
+name: Bug report
+description: Something gives the wrong result, fails, or doesn't match the README.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations: { required: true }
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce it
+      description: The smallest code that shows it, with the input text and language.
+      render: ts
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: fts5-stem version
+      placeholder: 0.1.0-alpha.7
+    validations: { required: true }
+  - type: input
+    id: where
+    attributes:
+      label: Where it runs
+      description: Runtime and database, with versions.
+      placeholder: Node 24, node:sqlite / Cloudflare D1 / PostgreSQL 17 / Bun 1.4
+    validations: { required: true }

@@ -188,13 +188,16 @@ jobs:
       - uses: SocketDev/action@9ba0dc64cc8718a5e775c1cbcad779f4788bf6a6 # v1.4.0
         with: { mode: firewall-free }
       - run: sfw pnpm install --frozen-lockfile && pnpm build
+      # Pinned, with the same versions as ci.yml's jsr-install job, which checks that the install
+      # takes a version minutes old: a new runtime's defaults can refuse it (Deno 2.9 did). Change
+      # them together.
       - if: matrix.runtime == 'deno'
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
-        with: { deno-version: v2.x }
+        with: { deno-version: v2.9.9 }
       - if: matrix.runtime == 'bun'
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version: 1.4.2 }
       # A folder with nothing of this repository's but the check, its fixtures and the install.
-      # Bun installs from JSR's npm registry, as `bunx jsr add` sets it up.
       - env: { VERSION: "${{ needs.package.outputs.version }}", RUNTIME: "${{ matrix.runtime }}" }
         run: |
           set -o pipefail
@@ -203,19 +206,8 @@ jobs:
           cp test/runtimes/jsr.mjs test/runtimes/fingerprint.mjs "$t/runtimes/"
           cp test/fixtures/snowball-sample.json test/fixtures/ported-sample.json test/fixtures/unspaced-sample.json test/fixtures/exact-sample.json "$t/fixtures/"
           cd "$t"
-          install() {
-            if [ "$RUNTIME" = deno ]; then
-              # Deno refuses versions under 24 hours old by default, and this one is minutes old.
-              echo '{ "minimumDependencyAge": 0 }' > deno.json && deno add "jsr:@mmcintosh/fts5-stem@$VERSION"
-            else
-              echo '{ "private": true, "type": "module" }' > package.json
-              echo '@jsr:registry=https://npm.jsr.io' > .npmrc
-              bun add --no-cache "@mmcintosh/fts5-stem@npm:@jsr/mmcintosh__fts5-stem@$VERSION"
-            fi
-          }
-          # A version just published can take a few minutes to reach every JSR endpoint. --no-cache:
-          # otherwise Bun keeps the answer from its first try for minutes.
-          for i in 1 2 3 4 5 6 7 8 9 10; do install && break; [ "$i" = 10 ] && exit 1; sleep 30; done
+          # A version just published can take a few minutes to reach every JSR endpoint.
+          for i in 1 2 3 4 5 6 7 8 9 10; do "$GITHUB_WORKSPACE/tools/jsr-install.sh" "$RUNTIME" "$VERSION" && break; [ "$i" = 10 ] && exit 1; sleep 30; done
           if [ "$RUNTIME" = deno ]; then deno run -A runtimes/jsr.mjs | tee out.txt; else bun runtimes/jsr.mjs | tee out.txt; fi
           cd "$GITHUB_WORKSPACE"
           node test/runtimes/compare-hashes.mjs "$RUNTIME, from JSR" "$t/out.txt"

@@ -147,6 +147,58 @@ jobs:
         with: { deno-version: v2.9.9 }
       - run: tools/jsr-publish.sh --dry-run
 
+  # The release installs each version back from JSR minutes after publishing it (release.yml's
+  # jsr-install job, with tools/jsr-install.sh). Deno and Bun can refuse a version that young, so
+  # this runs the same install, with the same pinned runtimes, through a stand-in registry that
+  # makes the latest version on JSR look a minute old (test/runtimes/fresh-registry.mjs). First it
+  # checks the stand-in works: the runtime refuses that version when told to wait an hour. Bun has
+  # no age limit by default (1.4.2), so for Bun this guards a future default, when the pin moves.
+  jsr-install:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [deno, bun]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      # The same versions as release.yml's jsr-install job: change them together.
+      - if: matrix.runtime == 'deno'
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with: { deno-version: v2.9.9 }
+      - if: matrix.runtime == 'bun'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with: { bun-version: 1.4.2 }
+      - env: { RUNTIME: "${{ matrix.runtime }}" }
+        run: |
+          node test/runtimes/fresh-registry.mjs 8766 &
+          for i in $(seq 1 20); do
+            curl -sf -o /dev/null http://127.0.0.1:8766/jsr/@mmcintosh/fts5-stem/meta.json && break
+            [ "$i" = 20 ] && { echo "::error::the stand-in registry didn't answer: is jsr.io reachable?"; exit 1; }
+            sleep 1
+          done
+          version=$(curl -sf https://jsr.io/@mmcintosh/fts5-stem/meta.json | node -e '
+            const { versions } = JSON.parse(require("fs").readFileSync(0, "utf8"));
+            const live = Object.entries(versions).filter(([, v]) => !v.yanked);
+            console.log(live.sort((a, b) => b[1].createdAt.localeCompare(a[1].createdAt))[0][0]);')
+          echo "Installing $version, made to look a minute old"
+          export JSR_URL=http://127.0.0.1:8766/jsr/ JSR_NPM_REGISTRY=http://127.0.0.1:8766/npm/
+          spec="@mmcintosh/fts5-stem@npm:@jsr/mmcintosh__fts5-stem@$version"
+          check=$(mktemp -d) && cd "$check"
+          if [ "$RUNTIME" = deno ]; then
+            echo '{ "minimumDependencyAge": 60 }' > deno.json
+            deno add "jsr:@mmcintosh/fts5-stem@$version" > refused.txt 2>&1 || true
+            refusal='minimum dependency age'
+          else
+            echo '{ "private": true }' > package.json && echo "@jsr:registry=$JSR_NPM_REGISTRY" > .npmrc
+            bun add --no-cache --minimum-release-age=3600 "$spec" > refused.txt 2>&1 || true
+            refusal='blocked by minimum-release-age'
+          fi
+          grep -q "$refusal" refused.txt || { cat refused.txt; echo "::error::$RUNTIME didn't refuse $version as under an hour old: see its output above (a network error, or the stand-in didn't change its publish time)"; exit 1; }
+          cd "$(mktemp -d)" && "$GITHUB_WORKSPACE/tools/jsr-install.sh" "$RUNTIME" "$version"
+
   # Secret scan over the full git history.
   secrets:
     runs-on: ubuntu-24.04
