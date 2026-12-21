@@ -193,6 +193,8 @@ export function definePostgresTable<const C extends string>(options: PostgresTab
   const { name, idColumn = 'id', idType = 'bigint', languageColumn = 'lang', searchColumn = 'search', tag = true } = options;
   // A copy, so changing the caller's array later changes nothing here.
   const columns: readonly C[] = Object.freeze([...options.columns]);
+  // Names up to 0.1.0-alpha.7, which JavaScript would otherwise ignore for the defaults.
+  if ('vectorColumn' in options) throw new TypeError('The vectorColumn option is now searchColumn');
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
   for (const c of columns) checkIdentifier('Column name', c);
@@ -274,7 +276,9 @@ export function definePostgresTable<const C extends string>(options: PostgresTab
       rebuildOptions,
     );
 
-  const rank = ({ queryParam = '$1', weights, stemWeight = 4, normalization = 0 }: PostgresRankOptions<C> = {}) => {
+  const rank = (rankOptions: PostgresRankOptions<C> = {}) => {
+    if ('query' in rankOptions) throw new TypeError('The query option of rank() is now queryParam');
+    const { queryParam = '$1', weights, stemWeight = 4, normalization = 0 } = rankOptions;
     if (!Number.isInteger(normalization) || normalization < 0 || normalization > 63) {
       throw new RangeError(`normalization must be an integer from 0 to 63, got ${normalization}`);
     }

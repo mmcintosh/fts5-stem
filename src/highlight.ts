@@ -210,8 +210,10 @@ export function createHighlighter(
       return toPieces(s, ranges(s, languages), 0, s.length);
     },
     snippet: (text, languages, options = {}) => {
-      // Before 0.1.0-alpha.8 the options came second: say so rather than read them as a language.
-      if (languages && !Array.isArray(languages) && typeof (languages as { createStemmer?: unknown }).createStemmer !== 'function') {
+      // Up to 0.1.0-alpha.7 the options came second and the languages third: say so, from
+      // JavaScript too, rather than read one as the other.
+      const isLanguage = (x: unknown) => typeof (x as { createStemmer?: unknown } | null)?.createStemmer === 'function';
+      if ((languages && !Array.isArray(languages) && !isLanguage(languages)) || Array.isArray(options) || isLanguage(options)) {
         throw new TypeError('snippet() takes (text, languages, options): pass undefined for the query\'s languages');
       }
       if ('length' in options) throw new TypeError('SnippetOptions.length is now maxLength');

@@ -90,6 +90,10 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     // @ts-expect-error titel isn't a column
     expect(() => docs.rank({ weights: { titel: 5 } })).toThrow(/isn't a column/);
     expect(docs.matchSql()).toBe('search @@ $1::tsquery');
+    // The names up to 0.1.0-alpha.7 throw from JavaScript, rather than fall back to the defaults.
+    expect(() => docs.rank({ query: '$2' } as never)).toThrow(/queryParam/);
+    expect(() => definePostgresTable({ name: 't', columns: ['a'], vectorColumn: 'tsv' } as never)).toThrow(/searchColumn/);
+    expect(definePostgresTable({ name: 't', columns: ['constructor', 'b'] }).rank()).toContain('ts_rank(');
     expect(docs.matchSql({ queryParam: '$2' })).toBe('search @@ $2::tsquery');
     expect(() => docs.matchSql({ queryParam: '1 OR true' })).toThrow(RangeError);
     expect(docs.orderBySql({ weights: { title: 2 } })).toBe(`${docs.rank({ weights: { title: 2 } })} DESC`);

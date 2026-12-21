@@ -67,7 +67,7 @@ export interface SqlRunner {
   /** Runs a statement. */
   run(sql: string, params: readonly SqlValue[]): unknown;
   /** Runs several statements together (D1's batch, or a transaction). Optional: run is used instead. */
-  batch?(statements: readonly SqlStatement[]): unknown;
+  batch?(statements: readonly { readonly sql: string; readonly params: readonly SqlValue[] }[]): unknown;
 }
 
 /** A value bound to a SQL parameter. */
@@ -112,7 +112,7 @@ export interface RankOptions<C extends string = string> {
 /** Each column's weight, in column order: 1 where none is given. Throws for a name that isn't a column. */
 export const weightsOf = (columns: readonly string[], weights: Readonly<Partial<Record<string, number>>>): number[] => {
   for (const c of Object.keys(weights)) if (!columns.includes(c)) throw new RangeError(`weights names "${c}", which isn't a column`);
-  return columns.map((c) => weights[c] ?? 1);
+  return columns.map((c) => (Object.hasOwn(weights, c) ? (weights[c] ?? 1) : 1));
 };
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;

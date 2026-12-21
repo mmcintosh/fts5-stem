@@ -56,13 +56,16 @@ const FTS5_KEEPS = new Set('ǠǡǢǣǮǯǼǽǾǿ');
  * ά stay), and it removes a fixed set of combining marks after any letter.
  */
 export function foldDiacritics(text: string): string {
-  return text
-    .normalize('NFC')
+  return removeDiacritics(text.normalize('NFC'));
+}
+
+/** foldDiacritics without the NFC step, which could join a letter and a mark that FTS5 keeps apart. */
+const removeDiacritics = (text: string) =>
+  text
     .replace(/\p{Script=Latin}/gu, (ch) =>
       FTS5_KEEPS.has(ch) ? ch : ch === 'ẛ' ? 's' : ch.normalize('NFD').replace(FTS5_DIACRITICS, ''),
     )
     .replace(FTS5_DIACRITICS, '');
-}
 
 /**
  * Letters FTS5's unicode61 tokenizer folds into others and JavaScript's toLowerCase leaves: Greek
@@ -83,13 +86,18 @@ const FTS5_UNCASED = /[\u{37f}\u{528}\u{52a}\u{52c}\u{52e}\u{13a0}-\u{13f5}\u{1c
  * A token as FTS5's unicode61 tokenizer stores it under {@link TOKENIZER}: lowercased as FTS5
  * lowercases, with the letters it folds folded, and accents removed as {@link foldDiacritics}
  * removes them. Two tokens FTS5 treats as the same give the same string here. For one token, as
- * {@link tokenize} finds them; checked against SQLite for every letter.
+ * {@link tokenize} finds them; checked against SQLite for every letter, and for Latin and Greek
+ * letters followed by a mark. Capitals added to Unicode after version 16 may be lowercased here by a
+ * newer runtime where FTS5 leaves them.
  */
 export function foldToken(token: string): string {
-  const lower = FTS5_UNCASED.test(token)
-    ? Array.from(token, (ch) => (FTS5_UNCASED.test(ch) ? ch : ch.toLowerCase())).join('')
-    : token.toLowerCase();
-  return foldDiacritics(lower.replace(FTS5_FOLDED, (ch) => FTS5_FOLDS[ch] as string));
+  // NFC first, as the text is stored, and only then: FTS5 folds one code point at a time, so a
+  // letter lowercased or folded next to a mark (Ϊ́ to ΐ) must not be joined into another (ΐ).
+  const nfc = token.normalize('NFC');
+  const lower = FTS5_UNCASED.test(nfc)
+    ? Array.from(nfc, (ch) => (FTS5_UNCASED.test(ch) ? ch : ch.toLowerCase())).join('')
+    : nfc.toLowerCase();
+  return removeDiacritics(lower.replace(FTS5_FOLDED, (ch) => FTS5_FOLDS[ch] as string));
 }
 
 /**

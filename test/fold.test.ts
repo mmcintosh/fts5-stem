@@ -65,6 +65,20 @@ describe('foldToken', () => {
     expect(wrong.slice(0, 10)).toEqual([]);
   }, 120_000);
 
+  it('folds a letter followed by a mark as FTS5 does, without joining them', () => {
+    // Every Latin and Greek letter followed by each combining mark, in NFC: FTS5 folds code point
+    // by code point, so a capital lowercased next to a mark must not be composed into another letter.
+    const inputs: string[] = [];
+    for (let cp = 0x41; cp <= 0x3ff; cp++) {
+      const ch = String.fromCodePoint(cp);
+      if (!/\p{L}/u.test(ch)) continue;
+      for (let m = 0x300; m <= 0x36f; m++) inputs.push(`q${ch}${String.fromCodePoint(m)}q`.normalize('NFC'));
+    }
+    const tokens = fts5Tokens(inputs);
+    expect(inputs.filter((s, i) => foldToken(s) !== tokens[i]).slice(0, 10)).toEqual([]);
+    expect(foldToken('ΠΡΩΤΕΪ́ΝΗ')).toBe(fts5Tokens(['ΠΡΩΤΕΪ́ΝΗ'])[0]);
+  });
+
   it('folds Greek final sigma, and leaves the capitals FTS5 leaves', () => {
     expect(foldToken('ΟΔΟΣ')).toBe('οδοσ');
     expect(foldToken('οδος')).toBe('οδοσ');

@@ -119,6 +119,9 @@ describe('snippet', () => {
     const old = docs.highlighter('x', null) as unknown as { snippet(t: string, ...rest: unknown[]): unknown };
     expect(() => old.snippet('x', { length: 100 })).toThrow(/\(text, languages, options\)/);
     expect(() => old.snippet('x', undefined, { length: 100 })).toThrow(/maxLength/);
+    expect(() => old.snippet('x', undefined, spanish)).toThrow(/\(text, languages, options\)/);
+    expect(() => old.snippet('x', {}, [spanish])).toThrow(/\(text, languages, options\)/);
+    expect(() => old.snippet('x', undefined, [spanish])).toThrow(/\(text, languages, options\)/);
     expect(docs.highlighter('noche', spanish).snippet('una noche', [spanish])).toEqual(docs.highlighter('noche', spanish).snippet('una noche'));
   });
 });

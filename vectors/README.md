@@ -28,7 +28,7 @@
 
 - **`postgres`**: the same for `definePostgresTable({ name: 'docs_search', columns: ['title', 'body'] })` from `fts5-stem/postgres`:
   - `createSql`, `migrationSql`, `insertSql`, `fingerprint`;
-  - `rank`: the default, then `{ query: '$2', weights: { title: 5 }, stemWeight: 2, normalization: 1 }`;
+  - `rank`: the default, then `{ queryParam: '$2', weights: { title: 5 }, stemWeight: 2, normalization: 1 }`;
   - `rows`: the parameters `insertParams` gives (with id 1), the last of them the tsvector as text;
   - `match`: the same queries and options as `table.match`, and the tsquery as text (null when there is nothing to search for). The highlighter is the same as the FTS5 table's.
 
