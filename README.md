@@ -35,7 +35,7 @@ Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-
 - Safe for any search-box input. Words are always quoted and never parsed as FTS5 syntax, and a fuzz test checks that no input produces an FTS5 error.
 - Stale-index detection and rebuild. The table's fingerprint (analyzer version, tag option, tokenizer, columns) is stored next to it. `status()` tells you whether the index is current, needs its stems rebuilt, or needs a new table, and `rebuildStems()` rebuilds the stems in place, in batches, from the text and each row's recorded languages. `upgrade()` does both, after an upgrade of this package. The tests run it in D1 and Durable Object SQLite.
 - Migrations. `migrationSql()` gives the table as a migration, with guides for Wrangler (D1), Drizzle and Kysely in [docs/migrations.md](docs/migrations.md), each tested. Ready-made runners for D1, Durable Objects, `node:sqlite`, `better-sqlite3`, `bun:sqlite`, node-postgres, PGlite and mysql2 run the rebuild.
-- Hybrid search. `fuseRankings()` merges FTS5's results with a vector index's (Cloudflare Vectorize, pgvector, any other) by reciprocal rank fusion, measured on MIRACL with `bge-m3` ([Hybrid search](#hybrid-search)).
+- Hybrid search. `fuseRankings()` merges FTS5's results with a vector index's (Cloudflare Vectorize, pgvector, any other) by reciprocal rank fusion, measured on MIRACL in three languages with `bge-m3` ([Hybrid search](#hybrid-search)).
 - PostgreSQL, MySQL and MariaDB too: `fts5-stem/postgres` and `fts5-stem/mysql` write the same words and stems, and the same queries, in each database's own form, and find the same rows as FTS5 ([PostgreSQL](#postgresql), [MySQL and MariaDB](#mysql-and-mariadb)).
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
@@ -430,27 +430,29 @@ const keyword = match
 const { data } = (await env.AI.run('@cf/baai/bge-m3', { text: [userInput] })) as { data: number[][] };
 const vector = (await env.VECTORS.query(data[0], { topK: 100 })).matches.map((m) => m.id);
 
-const results = fuseRankings([keyword, vector], { limit: 20 }); // [{ id, score, ranks: [keyword rank, vector rank] }, …]
+const results = fuseRankings([keyword, vector], { weights: [0.25, 1], k: 10, limit: 20 });
+// [{ id, score, ranks: [keyword rank, vector rank] }, …]
 ```
 
 - **Give each passage the same id in both.** Here the vector's id is the FTS5 rowid as a string: Vectorize's ids are strings, and `fuseRankings()` throws if the lists mix strings and numbers, which would never match.
 - **Take up to 100 from each.** Vectorize returns at most 100 matches, or 50 with their values or metadata.
-- **The defaults are k 60 and equal weights**, as in Elasticsearch and OpenSearch. `weights` takes one weight per list, and `k` a smaller number to favour first places.
+- **Give the keyword list a low weight**, as above: `weights: [0.25, 1]` with `k: 10`, keyword list first. `weights` takes one weight per list, and a smaller `k` favours first places. Measured below, it was the one setting never significantly worse than vector search alone.
+- **The defaults are k 60 and equal weights**, as in Elasticsearch and OpenSearch, but with a strong embedding model they did worse than vector search alone in four of six tests.
 
-On MIRACL Spanish, with `bge-m3` through Workers AI, 249,591 passages and 648 questions, 643 of them with two words or more ([bench/hybrid](bench/hybrid)), nDCG@10:
+Measured on MIRACL in Spanish, German and French, with `bge-m3` through Workers AI, about 250,000 passages per language, the dev questions as asked, and the same questions cut to their two longest words, as typed in a search box ([bench/hybrid](bench/hybrid)). nDCG@10, and the difference from vector search alone where it's significant (p < 0.05):
 
-| | Full questions | Two words |
-|---|---|---|
-| Keyword: this package's FTS5 search | 0.576 | 0.255 |
-| Vector: `bge-m3` | 0.801 | 0.333 |
-| `fuseRankings()`, defaults | 0.757 | 0.366 |
-| `fuseRankings()`, keyword weight 0.5, k 10 | 0.806 | 0.359 |
+| | Spanish | Spanish, 2 words | German | German, 2 words | French | French, 2 words |
+|---|---|---|---|---|---|---|
+| Keyword: this package's FTS5 search | 0.576 | 0.255 | 0.420 | 0.232 | 0.376 | 0.178 |
+| Vector: `bge-m3` | 0.801 | 0.333 | 0.779 | 0.394 | 0.764 | 0.387 |
+| `fuseRankings()`, defaults | 0.757 (-0.044) | 0.366 (+0.034) | 0.631 (-0.148) | 0.403 | 0.610 (-0.155) | 0.342 (-0.045) |
+| `fuseRankings()`, keyword weight 0.25, k 10 | 0.810 (+0.009) | 0.349 (+0.016) | 0.772 | 0.410 (+0.015) | 0.757 | 0.385 |
 
-- **For short searches, as typed in a search box, use the defaults.** With each question cut to its two longest words, merging beat vector search alone by 0.034 and keyword search alone by 0.111 (p < 0.001 each).
-- **For long, question-like searches, give the keyword list less weight.** On full questions, the defaults scored 0.044 below `bge-m3` alone. A keyword weight of 0.25 with k 10, chosen by cross-validation, scored 0.009 above it (p 0.003). A keyword weight of 0.5 with k 10 (`weights: [0.5, 1], k: 10`) matched vector alone on full questions (+0.005, p 0.31) and kept most of the gain on two words (+0.026, p < 0.001); it was chosen on these same questions, so that's optimistic.
-- **List order hardly matters.** At equal weights, a tie goes to the first list; with the vector list first, the defaults scored 0.761 on full questions and 0.366 on two words.
-- **The keyword search measured**: for full questions, `{ mode: 'any', stopWords: spanishStopWords }` with the title weighing 5 times the body; for two words, the defaults, every word required. A long question in the default mode finds little, and the merged list is then mostly the vector one.
-- **This test favours the vectors.** `bge-m3` was fine-tuned on MIRACL's training data, and MIRACL's questions are natural-language questions, where vectors do well. Keyword search earns more on names, codes and rare words, which it doesn't test.
+- **With `bge-m3`, keyword search adds little.** At keyword weight 0.25 and k 10, merging beat vector search alone in three tests, by 0.009 to 0.016, and didn't differ significantly in the other three. Of the 28 settings tried, it's the only one never significantly worse in any test. It's also the grid's lowest keyword weight and lowest k: on full questions, scores rose steadily as the keyword weight and k fell, so a lower setting might do better still.
+- **It was chosen after seeing the results, so its scores here are optimistic.** In 2-fold cross-validation over each test's questions, a keyword weight of 0.25 was chosen in all 6 folds on full questions, with k 10 each time, and in 3 of the 6 on two words.
+- **The defaults helped only in Spanish on two words**, where keyword search came closest to vector search. There the recommended setting gives up half their gain: 0.349 against 0.366 (p 0.014). Merging two lists equally helps when they're about as good; elsewhere vector search was far better.
+- **The keyword search measured**: for full questions, `{ mode: 'any', stopWords }` with the title weighing 5 times the body; for two words, the defaults, every word required. A long question in the default mode finds little, and the merged list is then mostly the vector one.
+- **What it doesn't test.** MIRACL's questions are natural-language questions, where vectors do well, and `bge-m3` was fine-tuned on MIRACL's training data in Spanish and French (German has none). Keyword search earns more on names, codes and rare words, and against a smaller embedding model; neither is measured here.
 
 ## Where it runs
 

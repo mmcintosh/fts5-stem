@@ -1,7 +1,7 @@
-// Local only: npx wrangler dev, for embed.mjs. Not for deploying.
+// Local only: npx wrangler@latest dev, for embed.mjs. Not for deploying.
 {
   "name": "fts5-stem-bench-embed",
   "main": "worker.js",
-  "compatibility_date": "2026-12-01",
+  "compatibility_date": "2026-06-16",
   "ai": { "binding": "AI" }
 }

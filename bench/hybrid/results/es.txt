@@ -1,4 +1,4 @@
-== es: 648 dev questions, 249591 passages (bench/postgres's), bge-m3 vectors; 358 s
+== es: 648 dev questions, 249591 passages (bench/postgres's), bge-m3 vectors; scored from the searches kept in work/
 Keyword found nothing for 0 questions.
 nDCG@10 and Recall@100; differences against keyword and against vector, with a 95% interval and p.
 keyword
@@ -14,6 +14,10 @@ fuseRankings, defaults, vector list first
   0.761  R@100 0.997
   vs keyword +0.186 [+0.171, +0.201] p <0.001
   vs vector  -0.040 [-0.055, -0.024] p <0.001
+fuseRankings, keyword weight 0.25, k 10
+  0.810  R@100 0.996
+  vs keyword +0.234 [+0.213, +0.257] p <0.001
+  vs vector  +0.009 [+0.003, +0.015] p 0.003
 fuseRankings, best k and keyword weight (chosen: k 10, keyword weight 0.25; k 10, keyword weight 0.25)
   0.810  R@100 0.996
   vs keyword +0.234 [+0.213, +0.257] p <0.001

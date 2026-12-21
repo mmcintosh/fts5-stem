@@ -1,0 +1,69 @@
+== de: 305 dev questions, 250518 passages (bench/postgres's), bge-m3 vectors; scored from the searches kept in work/
+Keyword found nothing for 0 questions.
+nDCG@10 and Recall@100; differences against keyword and against vector, with a 95% interval and p.
+keyword
+  0.420  R@100 0.804
+vector
+  0.779  R@100 0.989
+  vs keyword +0.359 [+0.318, +0.402] p <0.001
+fuseRankings, defaults (k 60, equal weights)
+  0.631  R@100 0.990
+  vs keyword +0.211 [+0.188, +0.234] p <0.001
+  vs vector  -0.148 [-0.182, -0.116] p <0.001
+fuseRankings, defaults, vector list first
+  0.640  R@100 0.990
+  vs keyword +0.220 [+0.197, +0.244] p <0.001
+  vs vector  -0.139 [-0.172, -0.107] p <0.001
+fuseRankings, keyword weight 0.25, k 10
+  0.772  R@100 0.990
+  vs keyword +0.352 [+0.314, +0.390] p <0.001
+  vs vector  -0.007 [-0.019, +0.005] p 0.222
+fuseRankings, best k and keyword weight (chosen: k 10, keyword weight 0.25; k 10, keyword weight 0.25)
+  0.772  R@100 0.990
+  vs keyword +0.352 [+0.314, +0.390] p <0.001
+  vs vector  -0.007 [-0.019, +0.005] p 0.222
+score blend, best a (chosen: a 0.2; a 0.1)
+  0.780  R@100 0.990
+  vs keyword +0.361 [+0.323, +0.399] p <0.001
+  vs vector  +0.001 [-0.010, +0.013] p 0.812
+
+Every setting in the grids, on all the dev questions (optimistic: for the shape, not the score):
+fuseRankings, best k and keyword weight
+  k 10, keyword weight 0.25    0.772
+  k 10, keyword weight 0.5     0.745
+  k 10, keyword weight 0.75    0.714
+  k 10, keyword weight 1       0.668
+  k 10, keyword weight 1.5     0.599
+  k 10, keyword weight 2       0.545
+  k 10, keyword weight 4       0.481
+  k 30, keyword weight 0.25    0.746
+  k 30, keyword weight 0.5     0.717
+  k 30, keyword weight 0.75    0.683
+  k 30, keyword weight 1       0.647
+  k 30, keyword weight 1.5     0.584
+  k 30, keyword weight 2       0.555
+  k 30, keyword weight 4       0.501
+  k 60, keyword weight 0.25    0.731
+  k 60, keyword weight 0.5     0.688
+  k 60, keyword weight 0.75    0.661
+  k 60, keyword weight 1       0.631
+  k 60, keyword weight 1.5     0.580
+  k 60, keyword weight 2       0.557
+  k 60, keyword weight 4       0.516
+  k 100, keyword weight 0.25   0.714
+  k 100, keyword weight 0.5    0.672
+  k 100, keyword weight 0.75   0.651
+  k 100, keyword weight 1      0.623
+  k 100, keyword weight 1.5    0.579
+  k 100, keyword weight 2      0.558
+  k 100, keyword weight 4      0.524
+score blend, best a
+  a 0.1                        0.783
+  a 0.2                        0.782
+  a 0.3                        0.777
+  a 0.4                        0.755
+  a 0.5                        0.695
+  a 0.6                        0.636
+  a 0.7                        0.574
+  a 0.8                        0.515
+  a 0.9                        0.469

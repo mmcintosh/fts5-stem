@@ -7,7 +7,8 @@
 //   embeddings from embed.mjs.
 // - Merged by fuseRankings() at its defaults (k 60, equal weights), and over a grid of k and weights.
 // - Merged by fuseRankings() at its defaults with the vector list first, since at equal weights
-//   ties go to the first list.
+//   ties go to the first list, and with the keyword list weighing 0.25 and k 10, as the README
+//   recommends.
 // - Merged by a score blend instead, as Elasticsearch's linear retriever and OpenSearch's
 //   normalization processor can do: each list's scores scaled to 0..1 (min-max), then
 //   a * keyword + (1 - a) * vector, 0 for a passage missing from a list.
@@ -188,10 +189,12 @@ const scores = {
   vector: score(vector.map(ids)),
   'fuseRankings, defaults (k 60, equal weights)': score(rrf(60, 1)),
   'fuseRankings, defaults, vector list first': score(rrfVectorFirst()),
+  // The setting the README recommends: chosen after the first runs, so it's also in the grid below.
+  'fuseRankings, keyword weight 0.25, k 10': score(rrf(10, 0.25)),
 };
 for (const [name, grid] of Object.entries(grids)) scores[name] = crossValidated(grid);
 const lines = [
-  `== ${L}: ${topics.length} dev questions${SHORT ? `, cut to their ${SHORT} longest words, every word required in the keyword search` : ''}, ${docids.length} passages (bench/postgres's), bge-m3 vectors; ${((Date.now() - t0) / 1000).toFixed(0)} s`,
+  `== ${L}: ${topics.length} dev questions${SHORT ? `, cut to their ${SHORT} longest words, every word required in the keyword search` : ''}, ${docids.length} passages (bench/postgres's), bge-m3 vectors; ${cached ? `scored from the searches kept in work/` : `${((Date.now() - t0) / 1000).toFixed(0)} s`}`,
   `Keyword found nothing for ${keyword.filter((l) => !l.length).length} questions.`,
   'nDCG@10 and Recall@100; differences against keyword and against vector, with a 95% interval and p.',
 ];
