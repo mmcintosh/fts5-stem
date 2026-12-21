@@ -31,17 +31,7 @@ export {
 export { type Highlighter, type HighlightPiece, type HighlightRange, type SnippetOptions, type TextToken, tokenize } from './highlight';
 export { LANGUAGE_ALIASES, LANGUAGE_CODES, type LanguageCode } from './codes';
 export type { Language, Splitter, SplitWord, Stemmer } from './language';
-export {
-  cleanStem,
-  foldDiacritics,
-  foldToken,
-  MAX_WORD_LENGTH,
-  normalizeArabicLetters,
-  normalizeIndic,
-  prepareWord,
-  stopWordKey,
-  WORD_PATTERN,
-} from './normalize';
+export { foldDiacritics, foldToken, stopWordKey } from './normalize';
 export {
   type D1DatabaseLike,
   type D1StatementLike,

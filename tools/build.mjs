@@ -9,7 +9,7 @@ const root = new URL('..', import.meta.url).pathname;
 const dist = join(root, 'dist');
 rmSync(dist, { recursive: true, force: true });
 
-const entryPoints = ['src/index.ts', 'src/all.ts', 'src/stopwords.ts', 'src/postgres.ts', 'src/mysql.ts', ...readdirSync(join(root, 'src/languages')).map((f) => `src/languages/${f}`)];
+const entryPoints = ['src/index.ts', 'src/all.ts', 'src/stopwords.ts', 'src/postgres.ts', 'src/mysql.ts', 'src/internals.ts', ...readdirSync(join(root, 'src/languages')).map((f) => `src/languages/${f}`)];
 const common = {
   absWorkingDir: root,
   entryPoints,

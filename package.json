@@ -65,6 +65,16 @@
         "default": "./dist/mysql.cjs"
       }
     },
+    "./internals": {
+      "import": {
+        "types": "./dist/internals.d.ts",
+        "default": "./dist/internals.js"
+      },
+      "require": {
+        "types": "./dist/internals.d.cts",
+        "default": "./dist/internals.cjs"
+      }
+    },
     "./af": {
       "import": {
         "types": "./dist/languages/af.d.ts",

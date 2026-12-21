@@ -15,7 +15,8 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import readline from 'node:readline';
-import { createAnalyzer, findLanguage, WORD_PATTERN } from '../../dist/index.js';
+import { createAnalyzer, findLanguage } from '../../dist/index.js';
+import { WORD_PATTERN } from '../../dist/internals.js';
 import { languages } from '../../dist/all.js';
 
 const WORK = new URL('work/', import.meta.url).pathname;
