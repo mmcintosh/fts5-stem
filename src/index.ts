@@ -1,5 +1,11 @@
-// The core entry point. It never imports a stemmer: languages come from their own entry points,
-// so a bundle holds only the languages it imports.
+/**
+ * Multilingual full-text search for SQLite FTS5: the analyzer, the FTS5 search table, query parsing,
+ * highlighting, synonyms, typo correction, language picking and rank fusion. This entry point never
+ * imports a stemmer: languages come from their own entry points (`fts5-stem/es`), so a bundle holds
+ * only the languages it imports. PostgreSQL and MySQL tables are in `fts5-stem/postgres` and
+ * `fts5-stem/mysql`.
+ * @module
+ */
 export {
   ANALYZER_VERSION,
   type Analyzer,

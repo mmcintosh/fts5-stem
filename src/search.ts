@@ -12,6 +12,7 @@ export const META_TABLE = 'fts5_stem_meta';
 /** Which languages a row or a query is in: one, several (a query), or none (exact matching only). */
 export type Languages = Language | readonly Language[] | null | undefined;
 
+/** How {@link SearchTable.match} reads a query, on top of how {@link parseQuery} reads it. */
 export interface MatchOptions extends ParseOptions {
   /**
    * `all`: every word must match (the default, as search boxes usually behave). `any`: one word is
@@ -74,10 +75,13 @@ export type SqlValue = string | number | bigint | null;
 
 /** A statement and the values for its parameters, in order. */
 export interface SqlStatement {
+  /** The SQL, with `?` or `$1` parameters as the engine takes them. */
   readonly sql: string;
+  /** The values for the parameters, in order. */
   readonly params: SqlValue[];
 }
 
+/** What {@link SearchTable.rebuildStems} and upgrade need to know about the rows. */
 export interface RebuildOptions {
   /** The languages the rows may be in; each row's codes are looked up here. */
   languages: readonly Language[];
@@ -88,9 +92,9 @@ export interface RebuildOptions {
 /** What {@link SearchTable.upgrade} found, and the rows it rebuilt. */
 export interface UpgradeResult {
   /** The status before the upgrade. After it, `stems` is `current`; `table` is unchanged. */
-  status: IndexStatus;
+  readonly status: IndexStatus;
   /** The rows whose stems were rebuilt: 0 unless the status was `stems`. */
-  rows: number;
+  readonly rows: number;
 }
 
 /** How a search table ranks rows: see each table's `rank()`. `C` is the table's column names. */

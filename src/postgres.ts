@@ -1,6 +1,9 @@
-// PostgreSQL: the same words, stems and queries as the FTS5 table, in a tsvector column. The package
-// writes the tsvector and the tsquery itself, so PostgreSQL's parser and its database locale play no
-// part: words are split and folded as FTS5 splits and folds them, in every language.
+/**
+ * PostgreSQL: the same words, stems and queries as the FTS5 table, in a tsvector column. The package
+ * writes the tsvector and the tsquery itself, so PostgreSQL's parser and its database locale play no
+ * part: words are split and folded as FTS5 splits and folds them, in every language.
+ * @module
+ */
 import type { TextInput } from './analyzer';
 import { createHighlighter, type Highlighter, key, tokensOf } from './highlight';
 import type { Language } from './language';
@@ -60,6 +63,7 @@ export interface PostgresRankOptions<C extends string = string> extends RankOpti
  * and PGlite.
  */
 export interface PostgresClientLike {
+  /** Runs a statement with `$1` parameters and gives its rows. */
   query(sql: string, params?: unknown[]): Promise<{ rows: readonly Record<string, unknown>[] }>;
 }
 
@@ -122,7 +126,7 @@ export interface PostgresTable<C extends string = string> {
    * The parameters for insertSql: the id, the text values (as NFC, without NUL characters, which
    * PostgreSQL's text can't hold), the language codes and the tsvector.
    */
-  insertParams(id: SqlValue, languages: Languages, values: readonly TextInput[]): SqlValue[];
+  insertParams(id: string | number | bigint, languages: Languages, values: readonly TextInput[]): SqlValue[];
   /**
    * A tsquery, as text, for a search box query, or null when it has no words to look for (don't run
    * the query then). Use it as `WHERE <search column> @@ $1::tsquery`. It finds the rows the FTS5
@@ -186,7 +190,9 @@ const stored = (value: TextInput) => (typeof value === 'string' ? value.normaliz
  * ```
  */
 export function definePostgresTable<const C extends string>(options: PostgresTableOptions<C>): PostgresTable<C> {
-  const { name, columns, idColumn = 'id', idType = 'bigint', languageColumn = 'lang', searchColumn = 'search', tag = true } = options;
+  const { name, idColumn = 'id', idType = 'bigint', languageColumn = 'lang', searchColumn = 'search', tag = true } = options;
+  // A copy, so changing the caller's array later changes nothing here.
+  const columns: readonly C[] = Object.freeze([...options.columns]);
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
   for (const c of columns) checkIdentifier('Column name', c);
@@ -378,7 +384,9 @@ const parameter = (queryParam: string) => {
 };
 
 /** A runner for {@link PostgresTable.rebuildStems} and upgrade over node-postgres or PGlite. */
-export const postgresRunner = (client: PostgresClientLike): SqlRunner => ({
-  all: async (sql, params) => (await client.query(sql, [...params])).rows,
-  run: (sql, params) => client.query(sql, [...params]),
-});
+export function postgresRunner(client: PostgresClientLike): SqlRunner {
+  return {
+    all: async (sql, params) => (await client.query(sql, [...params])).rows,
+    run: (sql, params) => client.query(sql, [...params]),
+  };
+}

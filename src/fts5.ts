@@ -174,7 +174,9 @@ export interface SearchTable<C extends string = string> {
  * ```
  */
 export function defineSearchTable<const C extends string>(options: SearchTableOptions<C>): SearchTable<C> {
-  const { name, columns, stemSuffix = '_stem', languageColumn = 'lang', tag = true, tokenizer = TOKENIZER } = options;
+  const { name, stemSuffix = '_stem', languageColumn = 'lang', tag = true, tokenizer = TOKENIZER } = options;
+  // A copy, so changing the caller's array later changes nothing here.
+  const columns: readonly C[] = Object.freeze([...options.columns]);
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
   for (const c of columns) checkIdentifier('Column name', c);

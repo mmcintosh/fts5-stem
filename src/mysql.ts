@@ -1,6 +1,9 @@
-// MySQL and MariaDB: the same words, stems and queries as the FTS5 table, in a FULLTEXT-indexed text
-// column. The package writes that text and the boolean mode query itself, in tokens InnoDB's parser
-// keeps whole, so words are split and folded as FTS5 splits and folds them, in every language.
+/**
+ * MySQL and MariaDB: the same words, stems and queries as the FTS5 table, in a FULLTEXT-indexed text
+ * column. The package writes that text and the boolean mode query itself, in tokens InnoDB's parser
+ * keeps whole, so words are split and folded as FTS5 splits and folds them, in every language.
+ * @module
+ */
 import type { TextInput } from './analyzer';
 import { createHighlighter, type Highlighter, key, tokensOf } from './highlight';
 import type { Language } from './language';
@@ -58,6 +61,7 @@ export interface MysqlTableOptions<C extends string = string> {
  * connection or a pool), or the rows alone.
  */
 export interface MysqlClientLike {
+  /** Runs a statement with `?` parameters: mysql2 gives `[rows, fields]`, other clients may give the rows. */
   query(sql: string, params?: unknown[]): Promise<unknown>;
 }
 
@@ -117,7 +121,7 @@ export interface MysqlTable<C extends string = string> {
    */
   insertSql(): string;
   /** The parameters for insertSql: the id, the text values (as NFC), the language codes and the search text. */
-  insertParams(id: SqlValue, languages: Languages, values: readonly TextInput[]): SqlValue[];
+  insertParams(id: string | number | bigint, languages: Languages, values: readonly TextInput[]): SqlValue[];
   /**
    * A boolean mode query for a search box query, or null when it has no words to look for (don't run
    * the query then). Use it as the parameter of {@link MysqlTable.matchSql}. It finds the rows the
@@ -220,7 +224,9 @@ const render = (node: Node): string => {
  * ```
  */
 export function defineMysqlTable<const C extends string>(options: MysqlTableOptions<C>): MysqlTable<C> {
-  const { name, columns, idColumn = 'id', idType = 'BIGINT', languageColumn = 'lang', searchColumn = 'search', tag = true, weights } = options;
+  const { name, idColumn = 'id', idType = 'BIGINT', languageColumn = 'lang', searchColumn = 'search', tag = true, weights } = options;
+  // A copy, so changing the caller's array later changes nothing here.
+  const columns: readonly C[] = Object.freeze([...options.columns]);
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
   for (const c of columns) checkIdentifier('Column name', c);
@@ -394,7 +400,7 @@ export function defineMysqlTable<const C extends string>(options: MysqlTableOpti
 }
 
 /** A runner for {@link MysqlTable.rebuildStems} and upgrade over mysql2's promise API, or a client that returns the rows alone. */
-export const mysqlRunner = (client: MysqlClientLike): SqlRunner => {
+export function mysqlRunner(client: MysqlClientLike): SqlRunner {
   // mysql2 gives [rows, fields]; other clients may give the rows.
   const rows = (result: unknown) =>
     (Array.isArray(result) && Array.isArray(result[0]) ? result[0] : result) as Record<string, unknown>[];
@@ -402,4 +408,4 @@ export const mysqlRunner = (client: MysqlClientLike): SqlRunner => {
     all: async (sql, params) => rows(await client.query(sql, [...params])),
     run: (sql, params) => client.query(sql, [...params]),
   };
-};
+}

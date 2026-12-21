@@ -2,6 +2,7 @@ import { findLanguage } from './analyzer';
 import type { Languages } from './search';
 import type { Language } from './language';
 
+/** What {@link pickLanguages} chooses from, and how sure it must be. */
 export interface PickLanguagesOptions {
   /** The languages to choose from: the ones your table's rows are in. */
   languages: readonly Language[];

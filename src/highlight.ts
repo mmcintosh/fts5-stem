@@ -4,13 +4,17 @@ import { foldToken, UNSPACED, WORDS } from './normalize';
 
 /** A stretch of text that the search matched: offsets into the text, end exclusive. */
 export interface HighlightRange {
+  /** Where the match starts in the text, in UTF-16 code units. */
   readonly start: number;
+  /** Where it ends, exclusive. */
   readonly end: number;
 }
 
 /** A piece of text, marked when the search matched it. Plain text, never HTML. */
 export interface HighlightPiece {
+  /** A piece of the text, as it is there: plain text, not HTML. */
   readonly text: string;
+  /** Whether the query matched it: wrap it in `<mark>`. */
   readonly hit: boolean;
 }
 

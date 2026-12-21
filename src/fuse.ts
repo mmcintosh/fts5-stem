@@ -1,3 +1,4 @@
+/** How {@link fuseRankings} combines the lists. */
 export interface FuseRankingsOptions {
   /**
    * The constant in each list's term, 1 / (k + rank): the larger it is, the less a first place
@@ -13,6 +14,7 @@ export interface FuseRankingsOptions {
 
 /** One id in the merged ranking, from {@link fuseRankings}. */
 export interface FusedResult<Id extends string | number> {
+  /** The id, as the lists gave it. */
   readonly id: Id;
   /** The sum, over the lists the id is in, of weight / (k + rank). */
   readonly score: number;

@@ -1,5 +1,6 @@
 /** A stemmer: reduces one lowercase word to its stem. */
 export interface Stemmer {
+  /** The word's stem; the word itself where there is nothing to remove. */
   stemWord(word: string): string;
 }
 
@@ -33,7 +34,9 @@ export interface Language {
 export interface SplitWord {
   /** The word as the stemmer gets it. It may be written differently in the text (ｶﾞ for ガ). */
   readonly word: string;
+  /** Where it starts in the text, in UTF-16 code units. */
   readonly start: number;
+  /** Where it ends, exclusive. */
   readonly end: number;
 }
 

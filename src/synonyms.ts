@@ -3,6 +3,7 @@ import type { Language } from './language';
 import { foldDiacritics, stopWordKey } from './normalize';
 import { parseQuery } from './query';
 
+/** Limits for {@link defineSynonyms}. */
 export interface SynonymsOptions {
   /**
    * The most synonyms one word, or one multi-word entry, may have. A list that gives any more
@@ -18,6 +19,7 @@ export interface SynonymsOptions {
  * `highlighter()` and `correct()` as the `synonyms` option.
  */
 export interface Synonyms {
+  /** The language the list's words were analyzed in. */
   readonly language: Language;
   /** The most words in an entry that a query can match: a query looks for the longest entries first. */
   readonly longest: number;
