@@ -5,7 +5,7 @@ import { SNOWBALL_VERSION } from './version';
 /**
  * The analyzer's version. Store it with your index: when it changes, stems may differ, so rebuild
  * the stem columns. It changes with this package's pipeline, with the Snowball release, and with any change to
- * the stemmers ported from Lucene and Orama.
+ * the stemmers ported from Lucene, Wikimedia and Orama.
  * test/golden.test.ts fails if the output changes while this stays the same.
  */
 export const ANALYZER_VERSION = `fts5-stem-3+snowball-${SNOWBALL_VERSION}`;

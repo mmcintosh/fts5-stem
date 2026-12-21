@@ -73,3 +73,12 @@ MALINDO Morph, Malay with the Indonesian stemmer: B-cubed precision/recall/F1 (f
 set                      forms  none              first 5           stemmer
 checked, all sources    144128  100.0/65.8/79.4   51.1/69.4/58.8    94.9/82.9/88.5    
 Malay sources only        3311  100.0/70.2/82.5   80.2/74.8/77.4    99.1/78.2/87.4    
+
+Slovak with related languages' stemmers, all forms: B-cubed precision/recall/F1
+stemmer     data         forms  none              first 5           stemmer
+Slovak      UniMorph    119708  100.0/6.0/11.4    62.5/65.0/63.7    99.9/25.6/40.7    
+Slovak      UD           50033  100.0/46.9/63.8   80.0/77.5/78.7    96.9/72.9/83.2    
+Czech       UniMorph    119708  100.0/6.0/11.4    62.5/65.0/63.7    99.9/18.1/30.7    
+Czech       UD           50033  100.0/46.9/63.8   80.0/77.5/78.7    96.7/73.2/83.3    
+Slovenian   UniMorph    119708  100.0/6.0/11.4    62.5/65.0/63.7    100.0/17.2/29.4   
+Slovenian   UD           50033  100.0/46.9/63.8   80.0/77.5/78.7    98.1/66.3/79.1    

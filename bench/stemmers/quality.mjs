@@ -10,7 +10,7 @@
 // split into several words (hyphenated ones, abbreviations ending in a dot) are left out.
 // Two languages use a related language's stemmer, and are scored here to show it works: Croatian
 // (Serbian's; UniMorph's Serbo-Croatian, Latin script only) and Malay (Indonesian's; MALINDO Morph,
-// forms grouped by root, each form once).
+// forms grouped by root, each form once). Slovak is also scored with the Czech and Slovenian stemmers.
 //   node bench/stemmers/quality.mjs
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -181,3 +181,14 @@ for (const [name, malayOnly] of [['checked, all sources', false], ['Malay source
   const scores = [(w) => w, firstFive, stemmer('ms')].map((s) => score(forms, s));
   console.log(`${name.padEnd(23)}${String(scores[0].total).padStart(7)}  ${scores.map(cell).join('')}`);
 }
+
+console.log('\nSlovak with related languages\' stemmers, all forms: B-cubed precision/recall/F1');
+console.log(`${'stemmer'.padEnd(12)}${'data'.padEnd(11)}${'forms'.padStart(7)}  ${'none'.padEnd(18)}${'first 5'.padEnd(18)}stemmer`);
+for (const code of ['sk', 'cs', 'sl']) {
+  const all = PARTS.find((p) => p.name === 'all');
+  for (const [data, forms] of [['UniMorph', unimorph('slk/slk.xz', all, 50)], ['UD', ud(['Slovak-SNK'], all)]]) {
+    const scores = [(w) => w, firstFive, stemmer(code)].map((s) => score(forms, s));
+    console.log(`${findLanguage(code, languages).name.padEnd(12)}${data.padEnd(11)}${String(scores[0].total).padStart(7)}  ${scores.map(cell).join('')}`);
+  }
+}
+

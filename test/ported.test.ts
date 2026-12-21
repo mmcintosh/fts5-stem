@@ -78,7 +78,7 @@ describe('ported languages in the analyzer', () => {
     expect(analyze('gl', 'correspondente corresponderá')).toEqual(['glcorrespond']);
     expect(analyze('sq', 'malet maleve')).toEqual(['sqmal']);
     expect(analyze('sl', 'hišah hišam')).toEqual(['slhiš']);
-    // Wikimedia's documentation example: seven forms, one stem.
+    // Wikimedia's documentation example (its seven words, one of them twice): one stem.
     expect(analyze('sk', 'slovník slovníka slovníkom slovníky slovníkov slovníkoch')).toEqual(['skslovník']);
     expect(analyze('bn', 'বাড়ী বারী')).toEqual(['bnবার']);
     // Lucene's normalizer writes వు as మ (TestTeluguFilters), so both forms index as వస్తుమ.
