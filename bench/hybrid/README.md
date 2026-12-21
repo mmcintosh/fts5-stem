@@ -1,6 +1,6 @@
 # Hybrid search benchmark
 
-Measures what merging this package's FTS5 search with a vector search does, with `fuseRankings()`, on [MIRACL](https://github.com/project-miracl/miracl) in Spanish, German and French: the same questions and passages as [bench/postgres](../postgres) (and, for Spanish, [bench/mysql](../mysql)).
+Measures what merging this package's FTS5 search with a vector search does, with `fuseRankings()`, on [MIRACL](https://github.com/project-miracl/miracl) in Spanish, German and French: the dev questions, and the sample of about 250,000 passages per language that [bench/postgres](../postgres)'s `rank.mjs` loads into the FTS5 database this uses.
 
 ## What it runs
 
@@ -73,10 +73,10 @@ Against vector alone, with a 95% interval and p:
 | Score blend, cross-validated | +0.018 [+0.010, +0.026], p < 0.001 | +0.036 [+0.023, +0.050], p < 0.001 | +0.001 [-0.010, +0.013], p 0.812 | +0.023 [+0.008, +0.038], p 0.003 | +0.004 [-0.004, +0.012], p 0.343 | +0.008 [+0.000, +0.016], p 0.039 |
 
 **What it shows.**
-- **Vector search was far stronger than keyword search** in all three languages: by 0.225 to 0.388 on full questions and 0.078 to 0.209 on two words. Merging two lists with equal weights helps when they're about as good, so the defaults did worse than vector alone in four of the six tests, by up to 0.155. They helped only in Spanish on two words, where keyword search came closest.
-- **Keyword weight 0.25 with k 10** was the one setting of the grid's 28 never significantly worse than vector alone: better by 0.009 to 0.016 in three tests, and level in three. It was picked after seeing the results, so that's optimistic, but cross-validation chose a keyword weight of 0.25 in 9 of its 12 folds, and k 10 with it in 6. The full grid is in each results file.
+- **Vector search was far stronger than keyword search** in all three languages: by 0.225 to 0.388 on full questions and 0.078 to 0.208 on two words. Merging two lists with equal weights helps when they're about as good, so the defaults did worse than vector alone in four of the six tests, by up to 0.155. They helped only in Spanish on two words, where keyword search came closest.
+- **Keyword weight 0.25 with k 10** was the one setting of the grid's 28 never significantly worse than vector alone: better by 0.009 to 0.016 in three tests, and level in three. It was picked after seeing the results, so that's optimistic, but cross-validation chose a keyword weight of 0.25 in 9 of its 12 folds: all 6 on full questions, each with k 10, and 3 of 6 on two words, none with k 10. It's also the grid's lowest keyword weight and lowest k; on full questions, scores rose steadily as the keyword weight and k fell, so a lower setting might do better still. On Spanish two words, where the defaults helped, it gives up half their gain: 0.349 against 0.366, -0.017 (p 0.014). The full grid is in each results file.
 - **List order hardly mattered.** At equal weights, ties go to the first list; with the vector list first, the defaults scored 0 to 0.010 higher.
-- **The score blend** was at most 0.011 better than `fuseRankings()` cross-validated, and needs both engines' scores on one scale; the package doesn't include it.
+- **The score blend** was at most 0.012 better than `fuseRankings()` cross-validated, and needs both engines' scores on one scale; the package doesn't include it.
 
 **What favours the vectors here.**
 - `bge-m3` was fine-tuned on MIRACL's training data, among other sets (Chen et al., 2024, section 3.1): Spanish and French have training questions; German, one of MIRACL's "surprise" languages, has none. These are the dev questions, which are different questions, but the passages and the kind of question are the same.

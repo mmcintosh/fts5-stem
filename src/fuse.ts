@@ -37,7 +37,8 @@ export interface FusedResult<Id extends string | number> {
  * ```
  *
  * The keyword list weighs 0.25 there: with a strong embedding model (`bge-m3`, on MIRACL in three
- * languages), equal weights did worse than the vector list alone, and 0.25 with k 10 never did.
+ * languages), equal weights did worse than the vector list alone, and 0.25 with k 10 never did
+ * significantly.
  * See the README's "Hybrid search".
  *
  * An id is compared as it is, so a list of numbers and a list of strings never share one: convert

@@ -436,7 +436,7 @@ const results = fuseRankings([keyword, vector], { weights: [0.25, 1], k: 10, lim
 
 - **Give each passage the same id in both.** Here the vector's id is the FTS5 rowid as a string: Vectorize's ids are strings, and `fuseRankings()` throws if the lists mix strings and numbers, which would never match.
 - **Take up to 100 from each.** Vectorize returns at most 100 matches, or 50 with their values or metadata.
-- **Give the keyword list a low weight**, as above: `weights: [0.25, 1]` with `k: 10`, keyword list first. Measured below, it was the one setting never worse than vector search alone.
+- **Give the keyword list a low weight**, as above: `weights: [0.25, 1]` with `k: 10`, keyword list first. `weights` takes one weight per list, and a smaller `k` favours first places. Measured below, it was the one setting never significantly worse than vector search alone.
 - **The defaults are k 60 and equal weights**, as in Elasticsearch and OpenSearch, but with a strong embedding model they did worse than vector search alone in four of six tests.
 
 Measured on MIRACL in Spanish, German and French, with `bge-m3` through Workers AI, about 250,000 passages per language, the dev questions as asked, and the same questions cut to their two longest words, as typed in a search box ([bench/hybrid](bench/hybrid)). nDCG@10, and the difference from vector search alone where it's significant (p < 0.05):
@@ -448,8 +448,9 @@ Measured on MIRACL in Spanish, German and French, with `bge-m3` through Workers 
 | `fuseRankings()`, defaults | 0.757 (-0.044) | 0.366 (+0.034) | 0.631 (-0.148) | 0.403 | 0.610 (-0.155) | 0.342 (-0.045) |
 | `fuseRankings()`, keyword weight 0.25, k 10 | 0.810 (+0.009) | 0.349 (+0.016) | 0.772 | 0.410 (+0.015) | 0.757 | 0.385 |
 
-- **With `bge-m3`, keyword search adds little.** At keyword weight 0.25 and k 10, merging beat vector search alone in three tests, by 0.009 to 0.016, and matched it in the other three. Of the 28 settings tried, it's the only one never significantly worse in any test. It was chosen after seeing the results, which is optimistic; but in 2-fold cross-validation over each test's questions, a keyword weight of 0.25 was chosen in 9 of the 12 folds.
-- **The defaults helped only in Spanish on two words**, where keyword search is strongest. Merging two lists equally helps when they're about as good; here vector search was far better.
+- **With `bge-m3`, keyword search adds little.** At keyword weight 0.25 and k 10, merging beat vector search alone in three tests, by 0.009 to 0.016, and didn't differ significantly in the other three. Of the 28 settings tried, it's the only one never significantly worse in any test. It's also the grid's lowest keyword weight and lowest k: on full questions, scores rose steadily as the keyword weight and k fell, so a lower setting might do better still.
+- **It was chosen after seeing the results, so its scores here are optimistic.** In 2-fold cross-validation over each test's questions, a keyword weight of 0.25 was chosen in all 6 folds on full questions, with k 10 each time, and in 3 of the 6 on two words.
+- **The defaults helped only in Spanish on two words**, where keyword search came closest to vector search. There the recommended setting gives up half their gain: 0.349 against 0.366 (p 0.014). Merging two lists equally helps when they're about as good; elsewhere vector search was far better.
 - **The keyword search measured**: for full questions, `{ mode: 'any', stopWords }` with the title weighing 5 times the body; for two words, the defaults, every word required. A long question in the default mode finds little, and the merged list is then mostly the vector one.
 - **What it doesn't test.** MIRACL's questions are natural-language questions, where vectors do well, and `bge-m3` was fine-tuned on MIRACL's training data in Spanish and French (German has none). Keyword search earns more on names, codes and rare words, and against a smaller embedding model; neither is measured here.
 
