@@ -69,7 +69,7 @@ const table = defineMysqlTable({ name: `bench_${L}`, columns: ['title', 'body'],
 const connection = await mysql.createConnection({ uri: process.env.MYSQL_URL, charset: 'utf8mb4', allowPublicKeyRetrieval: true });
 const [[server]] = await connection.query('SELECT version() AS v, @@innodb_buffer_pool_size AS pool');
 if (process.env.REUSE !== '1') {
-  await connection.query(table.dropSql());
+  for (const sql of table.dropSql()) await connection.query(sql);
   for (const sql of table.createSql()) await connection.query(sql);
   // Loading first and indexing after is faster than indexing each row.
   await connection.query(`ALTER TABLE ${table.name} DROP INDEX ${table.name}_search`);

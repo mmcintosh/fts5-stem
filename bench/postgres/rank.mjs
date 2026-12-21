@@ -83,7 +83,7 @@ await client.connect();
 if (!REUSE) {
   for (const sql of fts.createSql()) db.exec(sql);
   db.exec('CREATE TABLE ids (rowid INTEGER PRIMARY KEY, docid TEXT)');
-  await client.query(table.dropSql());
+  for (const sql of table.dropSql()) await client.query(sql);
   for (const sql of table.createSql().slice(0, 2)) await client.query(sql);
 
   const insert = db.prepare(fts.insertSql());

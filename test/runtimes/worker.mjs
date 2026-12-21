@@ -118,10 +118,7 @@ export async function reset(sql) {
   await sql(docs.createSql()[0]);
   await sql('DROP TABLE IF EXISTS v');
   for (const statement of words.dropSql()) await sql(statement);
-  for (const table of [docs, migrated, unspaced]) {
-    await sql(table.dropSql());
-    await sql(`DELETE FROM ${META_TABLE} WHERE name = ?`, table.name);
-  }
+  for (const table of [docs, migrated, unspaced]) for (const statement of table.dropSql()) await sql(statement);
 }
 
 export class Search {
