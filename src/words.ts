@@ -1,6 +1,6 @@
 import type { TextInput } from './analyzer';
 import { type Languages, type MatchOptions, META_TABLE, quote, type SearchTable, type SqlRunner, stopKeys } from './fts5';
-import { foldDiacritics, stopWordKey, UNSPACED } from './normalize';
+import { foldToken, stopWordKey, UNSPACED } from './normalize';
 import { scan } from './query';
 import type { Synonyms } from './synonyms';
 
@@ -102,8 +102,8 @@ const CORRECTABLE = /[\p{L}\p{N}\p{M}]+(?![\p{L}\p{N}\p{M}'’ʼ‘`´＇])/gu;
 const LETTERS = /^\p{L}[\p{L}\p{M}]*$/u;
 const SOFT_HYPHEN = '­';
 
-/** A word as the search table's tokenizer stores it. FTS5 also writes the Greek final sigma as σ. */
-const fold = (word: string) => foldDiacritics(word.toLowerCase()).replaceAll('ς', 'σ');
+/** A word as the search table's tokenizer stores it. */
+const fold = foldToken;
 
 /** How many edits a word of this many letters may be from a suggestion. */
 const maxEdits = (length: number) => (length < 4 || length > LONGEST ? 0 : length < 8 ? 1 : 2);

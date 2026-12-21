@@ -135,7 +135,7 @@ const GAP = '0x';
 /** InnoDB's default innodb_ft_max_token_size, in characters: a longer token isn't indexed. */
 const MAX_TOKEN = 84;
 /** Bumped when the search text's form changes: a rebuild in place brings the rows up to date. */
-const TEXT_FORM = 1;
+const TEXT_FORM = 2; // 2: letters folded exactly as FTS5 folds them (foldToken), Greek final sigma among them
 
 /**
  * The code points past ASCII that InnoDB's parser keeps inside a word in utf8mb4, measured over the

@@ -131,7 +131,7 @@ const MAX_POSITIONS = 256;
 const MAX_LEXEME = 2047;
 const MAX_SIZE = 1048575;
 /** Bumped when the tsvector's form changes: a rebuild in place brings the rows up to date. */
-const VECTOR_FORM = 1;
+const VECTOR_FORM = 2; // 2: letters folded exactly as FTS5 folds them (foldToken), Greek final sigma among them
 
 const ID_TYPE = /^[A-Za-z][A-Za-z0-9_ ]*(\(\d+\))?$/;
 const PARAMETER = /^\$[1-9][0-9]*$/;

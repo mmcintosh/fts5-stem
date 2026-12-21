@@ -27,12 +27,13 @@ export {
   TOKENIZER,
   type UpgradeResult,
 } from './fts5';
-export type { Highlighter, HighlightPiece, HighlightRange, SnippetOptions } from './highlight';
+export { type Highlighter, type HighlightPiece, type HighlightRange, type SnippetOptions, type TextToken, tokenize } from './highlight';
 export { LANGUAGE_ALIASES, LANGUAGE_CODES, type LanguageCode } from './codes';
 export type { Language, Splitter, SplitWord, Stemmer } from './language';
 export {
   cleanStem,
   foldDiacritics,
+  foldToken,
   MAX_WORD_LENGTH,
   normalizeArabicLetters,
   normalizeIndic,

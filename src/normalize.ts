@@ -65,6 +65,34 @@ export function foldDiacritics(text: string): string {
 }
 
 /**
+ * Letters FTS5's unicode61 tokenizer folds into others and JavaScript's toLowerCase leaves: Greek
+ * final sigma, micro sign, long s, the Greek symbol forms and the iota subscript. Measured in
+ * test/fold.test.ts.
+ */
+const FTS5_FOLDS: Readonly<Record<string, string>> = {
+  µ: 'μ', ſ: 's', '\u0345': 'ι', ς: 'σ', ϐ: 'β', ϑ: 'θ', ϕ: 'φ', ϖ: 'π', ϰ: 'κ', ϱ: 'ρ', ϵ: 'ε',
+};
+const FTS5_FOLDED = /[µſςϐϑϕϖϰϱϵ]|\u0345/g;
+/**
+ * Capitals FTS5 leaves as they are and JavaScript lowercases: FTS5's tables are Unicode 6.1's, and
+ * these letters came later (Cherokee, Georgian Mtavruli, Osage and others). Measured in test/fold.test.ts.
+ */
+const FTS5_UNCASED = /[\u{37f}\u{528}\u{52a}\u{52c}\u{52e}\u{13a0}-\u{13f5}\u{1c89}\u{1c90}-\u{1cba}\u{1cbd}-\u{1cbf}\u{2c2f}\u{a698}\u{a69a}\u{a796}\u{a798}\u{a79a}\u{a79c}\u{a79e}\u{a7ab}-\u{a7ae}\u{a7b0}-\u{a7b4}\u{a7b6}\u{a7b8}\u{a7ba}\u{a7bc}\u{a7be}\u{a7c0}\u{a7c2}\u{a7c4}-\u{a7c7}\u{a7c9}\u{a7cb}-\u{a7cc}\u{a7d0}\u{a7d6}\u{a7d8}\u{a7da}\u{a7dc}\u{a7f5}\u{104b0}-\u{104d3}\u{10570}-\u{1057a}\u{1057c}-\u{1058a}\u{1058c}-\u{10592}\u{10594}-\u{10595}\u{10c80}-\u{10cb2}\u{10d50}-\u{10d65}\u{118a0}-\u{118bf}\u{16e40}-\u{16e5f}\u{1e900}-\u{1e921}]/u;
+
+/**
+ * A token as FTS5's unicode61 tokenizer stores it under {@link TOKENIZER}: lowercased as FTS5
+ * lowercases, with the letters it folds folded, and accents removed as {@link foldDiacritics}
+ * removes them. Two tokens FTS5 treats as the same give the same string here. For one token, as
+ * {@link tokenize} finds them; checked against SQLite for every letter.
+ */
+export function foldToken(token: string): string {
+  const lower = FTS5_UNCASED.test(token)
+    ? Array.from(token, (ch) => (FTS5_UNCASED.test(ch) ? ch : ch.toLowerCase())).join('')
+    : token.toLowerCase();
+  return foldDiacritics(lower.replace(FTS5_FOLDED, (ch) => FTS5_FOLDS[ch] as string));
+}
+
+/**
  * Persian and Urdu letters that stand for Arabic ones (Farsi yeh, yeh barree, keheh, heh goal),
  * and alef maksura, mapped to the Arabic letters before the Arabic stemmer runs, as Lucene's
  * ArabicNormalizer does. Snowball's Arabic stemmer doesn't unify them, so على and علي, or a word

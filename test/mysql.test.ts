@@ -8,10 +8,12 @@ import { defineSearchTable, defineSynonyms, type MatchOptions } from '../src/ind
 import type { Language } from '../src/language';
 import { arabic } from '../src/languages/ar';
 import { german } from '../src/languages/de';
+import { greek } from '../src/languages/el';
 import { spanish } from '../src/languages/es';
 import { french } from '../src/languages/fr';
 import { hindi } from '../src/languages/hi';
 import { japanese } from '../src/languages/ja';
+import { georgian } from '../src/languages/ka';
 import { russian } from '../src/languages/ru';
 import { thai } from '../src/languages/th';
 import { turkish } from '../src/languages/tr';
@@ -149,7 +151,7 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
     expect(await ids(docs, docs.match('haus', german))).toEqual([2, 4, 6]);
     expect(await ids(docs, docs.match('noche', spanish))).toEqual([1, 3, 5, 7]);
     await expect(docs.rebuildStems(runner, { languages: [spanish], batchSize: 2 })).rejects.toThrow(/"de"/);
-    expect(docs.status(docs.fingerprint.replace('"text":1', '"text":0'))).toBe('stems');
+    expect(docs.status(docs.fingerprint.replace(/"text":\d+/, '"text":0'))).toBe('stems');
     expect(docs.status(docs.fingerprint.replace('"search"', '"other"'))).toBe('table');
   });
 
@@ -176,7 +178,7 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
 });
 
 describe.skipIf(!url)('MySQL against FTS5, fuzzed', () => {
-  // Words in ten languages: accents, case, apostrophes, hyphens, inflections, scripts with vowel
+  // Words in twelve languages: accents, case, apostrophes, hyphens, inflections, scripts with vowel
   // signs, and languages written without spaces.
   const VOCAB: [Language, string[]][] = [
     [spanish, ['noche', 'Noches', 'nochecita', 'verano', 'VERANOS', 'había', 'habian', 'también', 'tambien', 'café', 'cafes', 'niño', 'ninos', 'de', 'la', 'e-mail', 'coche', 'auto']],
@@ -189,6 +191,10 @@ describe.skipIf(!url)('MySQL against FTS5, fuzzed', () => {
     [chinese, ['电脑', '计算机', '我们喜欢电脑游戏', '学生', '学生们', '𠀋']],
     [japanese, ['東京', '日本の首都', '東京都', '学生です', 'カタカナ']],
     [thai, ['นักเรียน', 'โรงเรียน', 'ไปโรงเรียน', 'กรุงเทพ']],
+    // Letters FTS5 folds and JavaScript's toLowerCase doesn't (final sigma, micro sign, the Greek
+    // symbol forms), and capitals FTS5 leaves alone (Georgian Mtavruli): see foldToken.
+    [greek, ['οδος', 'ΟΔΟΣ', 'οδοσ', 'δρόμος', 'δρόμοι', 'µικρό', 'μικρός', 'ϐιβλίο', 'βιβλίο']],
+    [georgian, ['საქართველო', 'ᲡᲐᲥᲐᲠᲗᲕᲔᲚᲝ', 'ქართული', 'ᲥᲐᲠᲗᲣᲚᲘ']],
   ];
   const ALL = VOCAB.map(([l]) => l);
   let seed = Number(process.env.FUZZ_SEED ?? 7);

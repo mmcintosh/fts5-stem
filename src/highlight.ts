@@ -1,6 +1,6 @@
 import type { Analyzer, TextInput } from './analyzer';
 import type { Languages, PlannedTerm } from './search';
-import { foldDiacritics, UNSPACED, WORDS } from './normalize';
+import { foldToken, UNSPACED, WORDS } from './normalize';
 
 /** A stretch of text that the search matched: offsets into the text, end exclusive. */
 export interface HighlightRange {
@@ -50,8 +50,8 @@ export interface Highlighter {
 
 /** FTS5's tokens under TOKENIZER: runs of letters, numbers, private use characters and marks. */
 const TOKENS = /[\p{L}\p{N}\p{Co}\p{M}]+/gu;
-/** A token or stem as FTS5 compares it: case and accents folded. */
-export const key = (text: string) => foldDiacritics(text.toLowerCase());
+/** A token or stem as FTS5 compares it: case and accents folded ({@link foldToken}). */
+export const key = foldToken;
 
 interface Token {
   start: number;
@@ -64,6 +64,24 @@ interface Hit extends HighlightRange {
 
 export const tokensOf = (text: string): Token[] =>
   [...text.matchAll(TOKENS)].map((m) => ({ start: m.index, end: m.index + m[0].length, key: key(m[0]) }));
+
+/** A token of a text, as {@link tokenize} finds it. */
+export interface TextToken {
+  /** The token as FTS5 stores it ({@link foldToken}). */
+  readonly token: string;
+  /** Where it starts in the text, in UTF-16 code units. */
+  readonly start: number;
+  /** Where it ends, exclusive. */
+  readonly end: number;
+}
+
+/**
+ * The tokens FTS5's unicode61 tokenizer finds in a text under {@link TOKENIZER} (runs of letters,
+ * numbers, private use characters and combining marks), each folded as FTS5 stores it, with its
+ * place in the text. For text as stored (NFC). This is what the PostgreSQL and MySQL tables index
+ * as a row's words, and what an adapter for another engine would index to find the rows FTS5 finds.
+ */
+export const tokenize = (text: string): TextToken[] => tokensOf(text).map(({ key: token, start, end }) => ({ token, start, end }));
 
 /** Where the token's first letters that make up this much of its key end in the text, which may be decomposed. */
 const endOfTyped = (text: string, { start, end }: Token, length: number) => {
