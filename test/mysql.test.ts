@@ -4,7 +4,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import mysql from 'mysql2/promise';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { defineSearchTable, defineSynonyms, type MatchOptions } from '../src/index';
+import { defineSearchTable, defineSynonyms, type MatchOptions, tokenize } from '../src/index';
 import type { Language } from '../src/language';
 import { arabic } from '../src/languages/ar';
 import { german } from '../src/languages/de';
@@ -244,16 +244,21 @@ describe.skipIf(!url)('MySQL against FTS5, fuzzed', () => {
 
   it('every query finds the same rows in both, but a phrase ending in a prefix, which finds more', async () => {
     await fresh(table);
+    // Rows with a word MySQL may not index: over 84 characters once written out, as a few
+    // letters run together can be (each Georgian capital takes 5). The README says so.
+    const longRows = new Set<number>();
     for (let id = 1; id <= 300; id++) {
       const [language, words] = pick(VOCAB);
       const languages = random() < 0.15 ? [language, pick(ALL)] : language;
       const values = [text(words, 4), text(words, 12)];
+      if (values.some((v) => tokenize(v).some((t) => [...t.token].length > 16))) longRows.add(id);
       sqlite.prepare(fts.insertSql()).run(...(fts.insertParams(id, languages, values) as (string | number | null)[]));
       await query(table.insertSql(), table.insertParams(id, languages, values));
     }
     const failures: string[] = [];
     let found = 0;
     let wider = 0;
+    let tooLong = 0;
     for (let i = 0; i < Number(process.env.FUZZ_QUERIES ?? 1500); i++) {
       const { q, options, languages } = randomQuery();
       const m = fts.match(q, languages, options);
@@ -268,12 +273,18 @@ describe.skipIf(!url)('MySQL against FTS5, fuzzed', () => {
         wider++;
         continue;
       }
+      // MySQL's limit: what FTS5 alone finds is in rows with a word too long for InnoDB.
+      if (inMysql.every((id) => inFts.includes(id)) && inFts.every((id) => inMysql.includes(id) || longRows.has(id))) {
+        tooLong++;
+        continue;
+      }
       failures.push(`${q} ${JSON.stringify({ ...options, synonyms: !!options.synonyms, stopWords: !!options.stopWords })} ${languages.length}: FTS5 ${inFts.length}, MySQL ${inMysql.length}; ${boolean}`);
     }
     expect(failures.slice(0, 10)).toEqual([]);
     // Queries find rows often, and not always.
     expect(found).toBeGreaterThan(10000);
     expect(wider).toBeLessThan(100);
+    expect(tooLong).toBeLessThan(50);
   }, 300_000);
 
   it('no input causes a MySQL error', async () => {

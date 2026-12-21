@@ -77,26 +77,43 @@ const FTS5_FOLDS: Readonly<Record<string, string>> = {
 };
 const FTS5_FOLDED = /[µſςϐϑϕϖϰϱϵ]|\u0345/g;
 /**
- * Capitals FTS5 leaves as they are and JavaScript lowercases: FTS5's tables are Unicode 6.1's, and
- * these letters came later (Cherokee, Georgian Mtavruli, Osage and others). Measured in test/fold.test.ts.
+ * The capitals FTS5 lowercases: those of Unicode 6.1, the version of its tables. Each entry is a
+ * code point in base 36, then "-" and the run length less one for consecutive code points, or "+"
+ * for every other one. A capital added to Unicode since is left as it is, as FTS5 leaves it, on any
+ * runtime. Derived from JavaScript's toLowerCase, less the capitals FTS5 leaves; test/fold.test.ts
+ * checks it against SQLite for every code point.
  */
-const FTS5_UNCASED = /[\u{37f}\u{528}\u{52a}\u{52c}\u{52e}\u{13a0}-\u{13f5}\u{1c89}\u{1c90}-\u{1cba}\u{1cbd}-\u{1cbf}\u{2c2f}\u{a698}\u{a69a}\u{a796}\u{a798}\u{a79a}\u{a79c}\u{a79e}\u{a7ab}-\u{a7ae}\u{a7b0}-\u{a7b4}\u{a7b6}\u{a7b8}\u{a7ba}\u{a7bc}\u{a7be}\u{a7c0}\u{a7c2}\u{a7c4}-\u{a7c7}\u{a7c9}\u{a7cb}-\u{a7cc}\u{a7d0}\u{a7d6}\u{a7d8}\u{a7da}\u{a7dc}\u{a7f5}\u{104b0}-\u{104d3}\u{10570}-\u{1057a}\u{1057c}-\u{1058a}\u{1058c}-\u{10592}\u{10594}-\u{10595}\u{10c80}-\u{10cb2}\u{10d50}-\u{10d65}\u{118a0}-\u{118bf}\u{16e40}-\u{16e5f}\u{1e900}-\u{1e921}]/u;
+const FTS5_CASED_LIST =
+  '1t-p 5c-m 60-6 74+1i 8p+e 96+1a ah+4 ap-1 as+2 av+2 ay-1 b2-3 b7-1 ba-2 bg-1 bj-1 bm+4 br+2 bw+2 bz+2 c2-1 c5+2 c8 cc ck-1 cn-1 cq-1 ct+e da+g dt-1 dw+2 dz-1 e2+1k fu-1 fx-1 g1+2 g4-2 g8+6 og+2 om p2+2 p5-1 p8+2 pb+2 pe-f pv-8 r3 rc+m s4 s7+2 sa sd-1e v4+w wa+1i xt+c y8+2e 10x-11 3a8-11 3bb 3bh 5xc+44 61q+2o 64o-7 654-5 65k-7 660-7 66g-5 66x+6 67c-7 688-7 68o-7 694-7 69k-4 6a0-4 6ag-3 6aw-4 6bc-4 6jq 6ju-1 6k2 6lc-f 6mb 792-p 8ow-1a 8rk+2 8rn-1 8rr+6 8ry-2 8s2 8s5 8se-2 8si+2o 8vf+2 8vm wu8+18 ww0+m x0i+c x0y+1o x2x+4 x32+8 x3f+2 x3k+2 x40+a 1ee9-p 1fcw-13';
+const ASCII = /^\p{ASCII}*$/u;
+let fts5Cased: Set<number> | undefined;
+const lowersInFts5 = (cp: number) => {
+  if (!fts5Cased) {
+    fts5Cased = new Set();
+    for (const entry of FTS5_CASED_LIST.split(' ')) {
+      const [, from, sign, run] = /^([0-9a-z]+)(?:([+-])([0-9a-z]+))?$/.exec(entry) as RegExpExecArray;
+      const first = Number.parseInt(from as string, 36);
+      const last = first + (run ? Number.parseInt(run, 36) : 0);
+      for (let c = first; c <= last; c += sign === '+' ? 2 : 1) fts5Cased.add(c);
+    }
+  }
+  return fts5Cased.has(cp);
+};
 
 /**
  * A token as FTS5's unicode61 tokenizer stores it under {@link TOKENIZER}: lowercased as FTS5
  * lowercases, with the letters it folds folded, and accents removed as {@link foldDiacritics}
  * removes them. Two tokens FTS5 treats as the same give the same string here. For one token, as
  * {@link tokenize} finds them; checked against SQLite for every letter, and for Latin and Greek
- * letters followed by a mark. Capitals added to Unicode after version 16 may be lowercased here by a
- * newer runtime where FTS5 leaves them.
+ * letters followed by a mark. The same on every runtime, whatever its Unicode version.
  */
 export function foldToken(token: string): string {
   // NFC first, as the text is stored, and only then: FTS5 folds one code point at a time, so a
   // letter lowercased or folded next to a mark (Ϊ́ to ΐ) must not be joined into another (ΐ).
   const nfc = token.normalize('NFC');
-  const lower = FTS5_UNCASED.test(nfc)
-    ? Array.from(nfc, (ch) => (FTS5_UNCASED.test(ch) ? ch : ch.toLowerCase())).join('')
-    : nfc.toLowerCase();
+  let lower = '';
+  if (ASCII.test(nfc)) lower = nfc.toLowerCase();
+  else for (const ch of nfc) lower += lowersInFts5(ch.codePointAt(0) as number) ? ch.toLowerCase() : ch;
   return removeDiacritics(lower.replace(FTS5_FOLDED, (ch) => FTS5_FOLDS[ch] as string));
 }
 
