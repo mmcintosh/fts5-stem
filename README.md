@@ -15,8 +15,8 @@ npm install fts5-stem@alpha
 It ships as ES modules and CommonJS, with TypeScript types. For Deno and Bun, it's also on [JSR](https://jsr.io/@mmcintosh/fts5-stem) as `@mmcintosh/fts5-stem`, as TypeScript source:
 
 ```sh
-deno add jsr:@mmcintosh/fts5-stem@^0.1.0-alpha.7
-bunx jsr add @mmcintosh/fts5-stem@^0.1.0-alpha.7
+deno add jsr:@mmcintosh/fts5-stem@^0.1.0-alpha.8
+bunx jsr add @mmcintosh/fts5-stem@^0.1.0-alpha.8
 ```
 
 Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-stem`, and the same entry points: `@mmcintosh/fts5-stem/es`.
