@@ -150,6 +150,8 @@ import { d1Runner } from 'fts5-stem';
 const { status, rows } = await docs.upgrade(d1Runner(env.DB), { languages: [spanish, german] });
 ```
 
+A release that changes what is stored, the stems or, on PostgreSQL and MySQL, how words are written, says so at the top of its changelog entry. `upgrade()` then rebuilds in place; until it has, searches still run, and only the words whose stems or folding changed can be missed. Chinese, Japanese and Thai are split into words by the runtime's `Intl.Segmenter`, so a runtime upgrade can also split a few words differently: `rebuildStems()` brings the index in line.
+
 `languages` lists every language the rows use. What `status` means:
 
 - `current`: nothing to do.
