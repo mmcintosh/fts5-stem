@@ -51,6 +51,8 @@ Languages are listed in [tools/languages.mjs](tools/languages.mjs); `pnpm gen` w
 
 - **With a Snowball stemmer:** add it to the list with the Snowball algorithm's name. [tools/vendor-snowball.sh](tools/vendor-snowball.sh) (`pnpm vendor`, which needs git, make and a C compiler) generates the stemmers from pinned upstream source, and refuses unless each matches upstream's own test vocabulary word for word.
 - **With a stemmer from elsewhere:** it goes in `src/ported/`, and [tools/vendor-ported.mjs](tools/vendor-ported.mjs) (`pnpm ported`) must check it against the upstream code it came from, run as it is. Its licence must allow it, and its notice goes in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Through a related language's stemmer:** add the code to that language's `aliases`, as Croatian and Bosnian are for Serbian, with a measurement in [bench/stemmers](bench/stemmers) showing the stemmer suits it. Its stems share the other language's tag.
+- **With no stemmer yet:** add it with `exact: true`, and its words are searched as written. `pnpm build && node tools/exact-sample.mjs` writes the real words the tests run it on.
 - **Stop words:** `pnpm stopwords` fetches each language's list from pinned upstream files; [tools/vendor-stopwords.mjs](tools/vendor-stopwords.mjs) says which.
 - **Then** `pnpm build` and `pnpm vectors`, and the checks above. A measurement of the stemmer, as in [bench/stemmers](bench/stemmers), helps decide whether it earns its place.
 
