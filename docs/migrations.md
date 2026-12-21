@@ -153,7 +153,7 @@ const { status, rows } = await docs.upgrade(d1Runner(env.DB), { languages: [span
 `languages` lists every language the rows use. What `status` means:
 
 - `current`: nothing to do.
-- `stems`: the analyzer changed, or no fingerprint was recorded. `upgrade()` has rebuilt every row's stems in place, from its text and recorded languages, and recorded the new fingerprint. `rows` says how many.
+- `stems`: the analyzer changed (on PostgreSQL and MySQL, also the form of the tsvector or search text), or no fingerprint was recorded. `upgrade()` has rebuilt every row's stems in place, from its text and recorded languages, and recorded the new fingerprint. `rows` says how many.
 - `table`: the tokenizer or the columns changed, and `upgrade()` changed nothing: only a new table will do. Write a new migration that drops the table and its recorded fingerprint (the statements of `dropSql()`) and creates it again (the new `migrationSql()`), then refill it from your data.
 
 A Worker has no hook that runs on deploy: call `upgrade()` from an admin route or a scheduled handler. [examples/d1-demo](../examples/d1-demo) has an admin route that rebuilds its stems. `rebuildStems()`, which `upgrade()` uses, reads and writes `batchSize` rows at a time (100 by default) and goes through the whole table in one call.
