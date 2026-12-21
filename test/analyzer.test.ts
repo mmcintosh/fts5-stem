@@ -13,7 +13,7 @@ import { arabic } from '../src/languages/ar';
 import { tamil } from '../src/languages/ta';
 import { ukrainian } from '../src/languages/uk';
 import { russian } from '../src/languages/ru';
-import { realWords, sample } from './samples';
+import { realWords, sample, sampleKey } from './samples';
 
 
 describe('the whole pipeline against upstream', () => {
@@ -36,7 +36,7 @@ describe('the whole pipeline against upstream', () => {
         const s = cleanStem(normalized === word ? stem : stemmer.stemWord(normalized));
         return s ? language.code + s : '';
       };
-      const pairs = realWords[language.algorithm] ?? [];
+      const pairs = realWords[sampleKey(language)] ?? [];
       const words = pairs.filter(([word]) => oneWord.test(word));
       expect(words.length / pairs.length).toBeGreaterThan(0.98);
       if (pre) expect(words.filter(([w]) => pre(w) !== w).length / words.length).toBeLessThan(0.05);
@@ -136,7 +136,7 @@ describe('real-world input', () => {
   it('stems NFD text exactly as NFC, in every language', () => {
     for (const language of languages) {
       const analyzer = createAnalyzer(language);
-      const differ = (sample[language.algorithm] ?? [])
+      const differ = (sample[sampleKey(language)] ?? [])
         .map(([word]) => word)
         .filter((word) => analyzer.analyzeText(word.normalize('NFD')) !== analyzer.analyzeText(word));
       expect(differ.slice(0, 3), `${language.code}: ${differ.length} differ`).toEqual([]);
@@ -146,7 +146,7 @@ describe('real-world input', () => {
   it('highlights what was indexed: the index stems are stemWord of each span, and of it without accents', () => {
     for (const language of languages) {
       const untagged = createAnalyzer(language, { tag: false });
-      const differ = (sample[language.algorithm] ?? [])
+      const differ = (sample[sampleKey(language)] ?? [])
         .map(([word]) => word)
         .filter((word) => {
           const own = untagged.tokenSpans(word).map((s) => untagged.stemWord(s.text)).filter(Boolean);

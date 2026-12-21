@@ -160,8 +160,9 @@ export function createAnalyzer(language: Language, options: AnalyzerOptions = {}
 
 /**
  * Finds the language for a BCP 47 tag (`pt-BR`, `nb`, `ES`) among the languages you imported,
- * by its primary language subtag. Returns undefined when none matches: for a language that isn't
- * stemmed, and for legacy or three-letter forms of two-letter codes (`iw`, `spa`, `nob`).
+ * by its primary language subtag or an alias (`hr` and `bs` find Serbian, `ms` Indonesian). Returns
+ * undefined when none matches: for a language the package doesn't have, and for legacy or three-letter
+ * forms of two-letter codes (`iw`, `spa`, `nob`).
  */
 export function findLanguage(tag: string, languages: readonly Language[]): Language | undefined {
   const base = tag.trim().toLowerCase().split(/[-_]/)[0] ?? '';

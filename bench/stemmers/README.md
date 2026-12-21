@@ -54,7 +54,7 @@ The analyzer finds words its own way (src/normalize.ts) and lowercases them befo
 - [UniMorph](https://unimorph.github.io): every inflected form of each dictionary word, each counted once (CC BY-SA 3.0). Galician has no UniMorph data.
 - [Universal Dependencies](https://universaldependencies.org) treebanks: running text, each form weighted by how often it occurs. The Bengali treebank is tiny and the Telugu one has no lemmas, so those two have no UD score.
 
-Forms of one word are forms that share a lemma. The score is B-cubed F1: for each form, precision is the share of the forms with the same stem that are forms of its word, and recall the share of its word's forms that get its stem. The baselines are no stemming and the first five letters. Spanish, Hindi and Ukrainian, which the package stems with Snowball, are there for comparison. Full output, with precision and recall: [results/quality.txt](results/quality.txt).
+Forms of one word are forms that share a lemma. The score is B-cubed F1: for each form, precision is the share of the forms with the same stem that are forms of its word, and recall the share of its word's forms that get its stem. The baselines are no stemming and the first five letters. Spanish, Hindi and Ukrainian, which the package stems with Snowball, are there for comparison, and Serbian beside Croatian (below). Full output, with precision and recall: [results/quality.txt](results/quality.txt).
 
 F1, all forms (nouns and adjectives / verbs in brackets):
 
@@ -70,12 +70,28 @@ F1, all forms (nouns and adjectives / verbs in brackets):
 | Spanish (Snowball) | 13.5 | **85.2** | 60.3 (97.7 / 49.7) | 75.3 | 80.1 | **88.6** (91.8 / 87.1) |
 | Hindi (Snowball) | 16.6 | 30.2 | **91.6** (verbs only) | 85.3 | 84.6 | **92.8** (96.3 / 78.2) |
 | Ukrainian (Snowball) | 18.9 | 78.9 | **91.3** (93.7 / 62.6) | 65.6 | 76.6 | **88.1** (93.6 / 81.3) |
+| Croatian (Snowball's Serbian) | 13.9 | 67.1 | **74.3** (78.8 / 65.4) | 58.8 | 78.2 | **89.8** (92.7 / 80.4) |
+| Serbian (Snowball) | | | | 62.6 | 81.4 | **91.1** (94.1 / 80.0) |
 
 How to read it:
 
 - These are light stemmers. They join the forms of nouns and adjectives well, and join far fewer of a verb's forms: Bulgarian, Latvian and Slovenian verbs score 19 to 29 on UniMorph. They rarely join forms of different words: precision on all forms is 85 to 100, except Galician in running text (77.8).
 - A dictionary counts every verb form once, and verbs have many: over two thirds of Bulgarian's UniMorph forms are verbs, so its all-forms score falls below the first five letters. Running text weights forms by use, and there Bulgarian scores 86.9, above both baselines and close to Spanish's 88.6. Snowball's Spanish stemmer shows the same pattern.
 - On Telugu's 1,156 UniMorph forms, the stemmer joins few of a word's forms (recall 19.9), far fewer than the first five letters do. Bengali's dictionary has 2,847 forms. Both score better on real search: see below.
+
+## Croatian, Bosnian and Malay: a related language's stemmer
+
+Three languages use the stemmer of a closely related one, as Bokmål and Nynorsk use Norwegian's. Their stems carry that language's tag (`sr`, `id`), so a table holding both languages finds each in the other.
+
+- **Croatian and Bosnian** use Snowball's Serbian stemmer, which is itself based on a Croatian stemmer (Ljubešić and Pandžić). It turns ijekavian spellings into ekavian ones (mlijeko and mleko get one stem) and Cyrillic into Latin. Wikimedia's search uses it for the Bosnian, Croatian and Serbian Wikipedias. The table above scores it on Croatian: UniMorph's Serbo-Croatian forms in Latin script (263,000), and the Croatian SET treebank. In running text it scores 89.8, close to its 91.1 on the Serbian SET treebank. There is no Bosnian treebank or UniMorph list to measure on.
+- **Malay** uses Snowball's Indonesian stemmer. The two languages share their affixes, and Snowball's maintainer expects the stemmer to suit Malay ([snowballstem/snowball#273](https://github.com/snowballstem/snowball/issues/273)). Wikimedia uses it for Malay Wikipedia. Malay has no UniMorph list or treebank, so it is scored on [MALINDO Morph](https://github.com/matbahasa/MALINDO_Morph) (CC BY 4.0), a list of Malay and Indonesian forms with their roots, each form once:
+
+| MALINDO Morph | Forms | No stemming | First 5 | Indonesian stemmer |
+|---|---|---|---|---|
+| Checked entries, all sources | 144,128 | 79.4 | 58.8 | **88.5** (precision 94.9) |
+| Malay sources only | 3,311 | 82.5 | 77.4 | **87.4** (precision 99.1) |
+
+The Malay-only set is small, and much of it is regional Malay.
 
 ## Measured on MIRACL
 

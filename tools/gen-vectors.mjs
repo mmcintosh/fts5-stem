@@ -27,6 +27,8 @@ const sample = JSON.parse(readFileSync(new URL('../test/fixtures/snowball-sample
 for (const [key, { words, fuzz }] of Object.entries(JSON.parse(readFileSync(new URL('../test/fixtures/ported-sample.json', import.meta.url), 'utf8')))) {
   sample[key] = [...words, ...fuzz];
 }
+// The languages with no stemmer: CLDR words, keyed by code (tools/exact-sample.mjs).
+Object.assign(sample, JSON.parse(readFileSync(new URL('../test/fixtures/exact-sample.json', import.meta.url), 'utf8')));
 const unspaced = JSON.parse(readFileSync(new URL('../test/fixtures/unspaced-sample.json', import.meta.url), 'utf8'));
 const lang = (code) => findLanguage(code, languages);
 
@@ -48,7 +50,7 @@ const analyzer = {};
 for (const language of languages) {
   const tagged = createAnalyzer(language);
   const untagged = createAnalyzer(language, { tag: false });
-  analyzer[language.code] = [...(unspaced[language.code] ?? wordsFor(language.algorithm)), ...EDGE].map((input) => ({
+  analyzer[language.code] = [...(unspaced[language.code] ?? wordsFor(language.algorithm === 'none' ? language.code : language.algorithm)), ...EDGE].map((input) => ({
     input,
     analyzeText: tagged.analyzeText(input),
     analyzeQuery: tagged.analyzeQuery(input),

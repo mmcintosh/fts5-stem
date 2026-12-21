@@ -2,10 +2,13 @@
 
 /** Every language code with an entry point (`fts5-stem/<code>`). */
 export const LANGUAGE_CODES = [
+  'af',
   'sq',
   'ar',
   'hy',
+  'az',
   'eu',
+  'be',
   'bn',
   'bg',
   'ca',
@@ -19,16 +22,22 @@ export const LANGUAGE_CODES = [
   'fi',
   'fr',
   'gl',
+  'ka',
   'de',
   'el',
   'hi',
   'hu',
+  'is',
   'id',
   'ga',
   'it',
   'ja',
+  'kk',
   'lv',
   'lt',
+  'lb',
+  'mk',
+  'mt',
   'ne',
   'no',
   'fa',
@@ -40,12 +49,15 @@ export const LANGUAGE_CODES = [
   'st',
   'sl',
   'es',
+  'sw',
   'sv',
+  'tl',
   'ta',
   'te',
   'th',
   'tr',
   'uk',
+  'cy',
   'yi',
 ] as const;
 
@@ -53,6 +65,9 @@ export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 
 /** Subtags that select another language's stemmer, and the code they select. */
 export const LANGUAGE_ALIASES: Readonly<Record<string, LanguageCode>> = {
+  ms: 'id',
   nb: 'no',
   nn: 'no',
+  hr: 'sr',
+  bs: 'sr',
 };

@@ -4,6 +4,8 @@
 
 - **Hybrid search**: `fuseRankings()` merges ranked lists of ids, such as an FTS5 search's rowids and a vector index's matches, by reciprocal rank fusion, with `k` (default 60), a weight per list and a `limit`. Measured on MIRACL in Spanish, German and French with `bge-m3` through Workers AI ([bench/hybrid](bench/hybrid)): with the keyword list weighing 0.25 and k 10, merging beat vector search alone by 0.009 to 0.016 nDCG@10 in three of six tests and didn't differ significantly in the others; at the defaults, it did worse in four. The README gives the numbers and recommends that setting.
 
+- **Fifteen more languages.** Croatian and Bosnian use Snowball's Serbian stemmer, and Malay the Indonesian one: `findLanguage()` and `pickLanguages()` read `hr`, `bs` and `ms` as Serbian and Indonesian, whose stems they share. Measured in [bench/stemmers](bench/stemmers), the Serbian stemmer joins a word's forms in running Croatian text about as well as in Serbian (F1 89.8 against 91.1), and the Indonesian one scores 88.5 on a list of Malay and Indonesian forms, against 79.4 for no stemming. Twelve languages with no stemmer yet are searched as written, with their own entry points: Afrikaans (`af`), Azerbaijani (`az`), Belarusian (`be`), Georgian (`ka`), Icelandic (`is`), Kazakh (`kk`), Luxembourgish (`lb`), Macedonian (`mk`), Maltese (`mt`), Swahili (`sw`), Tagalog (`tl`) and Welsh (`cy`). Their `algorithm` is `none`. Existing indexes stay current: nothing changes for the languages there were.
+
 ## 0.1.0-alpha.7 (2026-12-20)
 
 The analyzer and the search tables are unchanged, so an existing index stays current.

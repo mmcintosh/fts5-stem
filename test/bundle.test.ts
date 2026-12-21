@@ -31,7 +31,7 @@ describe('bundles', () => {
     it(`${language.code} bundles only ${language.algorithm}, within budget`, async () => {
       const entry = `export * from './src/languages/${language.code}';`;
       const minified = await bundle(entry, true);
-      expect(minified.stemmers).toEqual(language.createSplitter ? [] : [stemmerFile(language).split('/')[1]]);
+      expect(minified.stemmers).toEqual(language.createSplitter || language.algorithm === 'none' ? [] : [stemmerFile(language).split('/')[1]]);
       // Measured at Snowball 3.2.1: 1.2 to 3 KB gzip for most, Serbian the largest at 11.9 KB. The
       // ported stemmers: 0.4 to 8.3 KB, Galician the largest.
       const gzip = gzipSync(minified.text).length;
@@ -71,8 +71,9 @@ describe.skipIf(!built && !process.env.REQUIRE_DIST)('bundles from dist/', () =>
 
   for (const language of languages) {
     it(`${language.code} from dist/ is its stemmer and little else`, async () => {
-      // Split languages have no stemmer, only the splitter: measured at 0.9 KB gzip.
-      const stemmerAlone = language.createSplitter
+      // Split languages have no stemmer, only the splitter: measured at 0.9 KB gzip. Languages with
+      // no stemmer have neither.
+      const stemmerAlone = language.createSplitter || language.algorithm === 'none'
         ? 600
         : await size(`export { ${language.algorithm.includes('-') ? 'stem' : 'default'} } from './src/${stemmerFile(language)}.js';`);
       const entry = await size(`export * from './dist/languages/${language.code}.js';`);

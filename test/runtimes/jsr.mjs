@@ -19,7 +19,7 @@ const check = (name, got, want) => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `: got ${JSON.stringify(got)}, want ${JSON.stringify(want)}`}`);
 };
 
-check('languages', languages.length, 45);
+check('languages', languages.length, 57);
 check('Spanish stems, tagged', createAnalyzer(findLanguage('es', languages)).analyzeText('Las noches de verano'), 'eslas esnoch esde esveran');
 check('stop words', spanishStopWords.has('de'), true);
 

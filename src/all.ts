@@ -2,10 +2,13 @@
 // Every language at once. Importing this bundles all 42 stemmers; import single
 // languages from their own entry points to bundle only those.
 import type { Language } from './language';
+import { afrikaans } from './languages/af';
 import { albanian } from './languages/sq';
 import { arabic } from './languages/ar';
 import { armenian } from './languages/hy';
+import { azerbaijani } from './languages/az';
 import { basque } from './languages/eu';
+import { belarusian } from './languages/be';
 import { bengali } from './languages/bn';
 import { bulgarian } from './languages/bg';
 import { catalan } from './languages/ca';
@@ -19,16 +22,22 @@ import { estonian } from './languages/et';
 import { finnish } from './languages/fi';
 import { french } from './languages/fr';
 import { galician } from './languages/gl';
+import { georgian } from './languages/ka';
 import { german } from './languages/de';
 import { greek } from './languages/el';
 import { hindi } from './languages/hi';
 import { hungarian } from './languages/hu';
+import { icelandic } from './languages/is';
 import { indonesian } from './languages/id';
 import { irish } from './languages/ga';
 import { italian } from './languages/it';
 import { japanese } from './languages/ja';
+import { kazakh } from './languages/kk';
 import { latvian } from './languages/lv';
 import { lithuanian } from './languages/lt';
+import { luxembourgish } from './languages/lb';
+import { macedonian } from './languages/mk';
+import { maltese } from './languages/mt';
 import { nepali } from './languages/ne';
 import { norwegian } from './languages/no';
 import { persian } from './languages/fa';
@@ -40,22 +49,28 @@ import { serbian } from './languages/sr';
 import { sesotho } from './languages/st';
 import { slovenian } from './languages/sl';
 import { spanish } from './languages/es';
+import { swahili } from './languages/sw';
 import { swedish } from './languages/sv';
+import { tagalog } from './languages/tl';
 import { tamil } from './languages/ta';
 import { telugu } from './languages/te';
 import { thai } from './languages/th';
 import { turkish } from './languages/tr';
 import { ukrainian } from './languages/uk';
+import { welsh } from './languages/cy';
 import { yiddish } from './languages/yi';
 
-export { albanian, arabic, armenian, basque, bengali, bulgarian, catalan, chinese, czech, danish, dutch, english, esperanto, estonian, finnish, french, galician, german, greek, hindi, hungarian, indonesian, irish, italian, japanese, latvian, lithuanian, nepali, norwegian, persian, polish, portuguese, romanian, russian, serbian, sesotho, slovenian, spanish, swedish, tamil, telugu, thai, turkish, ukrainian, yiddish };
+export { afrikaans, albanian, arabic, armenian, azerbaijani, basque, belarusian, bengali, bulgarian, catalan, chinese, czech, danish, dutch, english, esperanto, estonian, finnish, french, galician, georgian, german, greek, hindi, hungarian, icelandic, indonesian, irish, italian, japanese, kazakh, latvian, lithuanian, luxembourgish, macedonian, maltese, nepali, norwegian, persian, polish, portuguese, romanian, russian, serbian, sesotho, slovenian, spanish, swahili, swedish, tagalog, tamil, telugu, thai, turkish, ukrainian, welsh, yiddish };
 
-/** All 45 languages, in English alphabetical order. */
+/** All 57 languages, in English alphabetical order. */
 export const languages: readonly Language[] = [
+  afrikaans,
   albanian,
   arabic,
   armenian,
+  azerbaijani,
   basque,
+  belarusian,
   bengali,
   bulgarian,
   catalan,
@@ -69,16 +84,22 @@ export const languages: readonly Language[] = [
   finnish,
   french,
   galician,
+  georgian,
   german,
   greek,
   hindi,
   hungarian,
+  icelandic,
   indonesian,
   irish,
   italian,
   japanese,
+  kazakh,
   latvian,
   lithuanian,
+  luxembourgish,
+  macedonian,
+  maltese,
   nepali,
   norwegian,
   persian,
@@ -90,11 +111,14 @@ export const languages: readonly Language[] = [
   sesotho,
   slovenian,
   spanish,
+  swahili,
   swedish,
+  tagalog,
   tamil,
   telugu,
   thai,
   turkish,
   ukrainian,
+  welsh,
   yiddish,
 ];

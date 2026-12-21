@@ -4,6 +4,746 @@
  "snowballVersion": "3.2.1",
  "tokenizer": "unicode61 remove_diacritics 2 categories 'L* N* Co M*'",
  "analyzer": {
+  "af": [
+   {
+    "input": "januarie",
+    "analyzeText": "afjanuarie",
+    "analyzeQuery": [
+     "afjanuarie"
+    ],
+    "untagged": "januarie",
+    "stemWord": [
+     [
+      0,
+      8,
+      "januarie"
+     ]
+    ]
+   },
+   {
+    "input": "donderdag",
+    "analyzeText": "afdonderdag",
+    "analyzeQuery": [
+     "afdonderdag"
+    ],
+    "untagged": "donderdag",
+    "stemWord": [
+     [
+      0,
+      9,
+      "donderdag"
+     ]
+    ]
+   },
+   {
+    "input": "kroasië",
+    "analyzeText": "afkroasië",
+    "analyzeQuery": [
+     "afkroasië"
+    ],
+    "untagged": "kroasië",
+    "stemWord": [
+     [
+      0,
+      7,
+      "kroasië"
+     ]
+    ]
+   },
+   {
+    "input": "iran",
+    "analyzeText": "afiran",
+    "analyzeQuery": [
+     "afiran"
+    ],
+    "untagged": "iran",
+    "stemWord": [
+     [
+      0,
+      4,
+      "iran"
+     ]
+    ]
+   },
+   {
+    "input": "nieu",
+    "analyzeText": "afnieu",
+    "analyzeQuery": [
+     "afnieu"
+    ],
+    "untagged": "nieu",
+    "stemWord": [
+     [
+      0,
+      4,
+      "nieu"
+     ]
+    ]
+   },
+   {
+    "input": "spanje",
+    "analyzeText": "afspanje",
+    "analyzeQuery": [
+     "afspanje"
+    ],
+    "untagged": "spanje",
+    "stemWord": [
+     [
+      0,
+      6,
+      "spanje"
+     ]
+    ]
+   },
+   {
+    "input": "bulgaars",
+    "analyzeText": "afbulgaars",
+    "analyzeQuery": [
+     "afbulgaars"
+    ],
+    "untagged": "bulgaars",
+    "stemWord": [
+     [
+      0,
+      8,
+      "bulgaars"
+     ]
+    ]
+   },
+   {
+    "input": "hebreeus",
+    "analyzeText": "afhebreeus",
+    "analyzeQuery": [
+     "afhebreeus"
+    ],
+    "untagged": "hebreeus",
+    "stemWord": [
+     [
+      0,
+      8,
+      "hebreeus"
+     ]
+    ]
+   },
+   {
+    "input": "maltees",
+    "analyzeText": "afmaltees",
+    "analyzeQuery": [
+     "afmaltees"
+    ],
+    "untagged": "maltees",
+    "stemWord": [
+     [
+      0,
+      7,
+      "maltees"
+     ]
+    ]
+   },
+   {
+    "input": "oekraïens",
+    "analyzeText": "afoekraïens",
+    "analyzeQuery": [
+     "afoekraïens"
+    ],
+    "untagged": "oekraïens",
+    "stemWord": [
+     [
+      0,
+      9,
+      "oekraïens"
+     ]
+    ]
+   },
+   {
+    "input": "kroasië",
+    "analyzeText": "afkroasië",
+    "analyzeQuery": [
+     "afkroasië"
+    ],
+    "untagged": "kroasië",
+    "stemWord": [
+     [
+      0,
+      8,
+      "kroasië"
+     ]
+    ]
+   },
+   {
+    "input": "oekraïens",
+    "analyzeText": "afoekraïens",
+    "analyzeQuery": [
+     "afoekraïens"
+    ],
+    "untagged": "oekraïens",
+    "stemWord": [
+     [
+      0,
+      10,
+      "oekraïens"
+     ]
+    ]
+   },
+   {
+    "input": "januarie donderdag kroasië iran nieu",
+    "analyzeText": "afjanuarie afdonderdag afkroasië afiran afnieu",
+    "analyzeQuery": [
+     "afjanuarie",
+     "afdonderdag",
+     "afkroasië",
+     "afiran",
+     "afnieu"
+    ],
+    "untagged": "januarie donderdag kroasië iran nieu",
+    "stemWord": [
+     [
+      0,
+      8,
+      "januarie"
+     ],
+     [
+      9,
+      18,
+      "donderdag"
+     ],
+     [
+      19,
+      26,
+      "kroasië"
+     ],
+     [
+      27,
+      31,
+      "iran"
+     ],
+     [
+      32,
+      36,
+      "nieu"
+     ]
+    ]
+   },
+   {
+    "input": "spanje, bulgaars, hebreeus, maltees, oekraïens",
+    "analyzeText": "afspanje afbulgaars afhebreeus afmaltees afoekraïens",
+    "analyzeQuery": [
+     "afspanje",
+     "afbulgaars",
+     "afhebreeus",
+     "afmaltees",
+     "afoekraïens"
+    ],
+    "untagged": "spanje bulgaars hebreeus maltees oekraïens",
+    "stemWord": [
+     [
+      0,
+      6,
+      "spanje"
+     ],
+     [
+      8,
+      16,
+      "bulgaars"
+     ],
+     [
+      18,
+      26,
+      "hebreeus"
+     ],
+     [
+      28,
+      35,
+      "maltees"
+     ],
+     [
+      37,
+      46,
+      "oekraïens"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "afnoche afnoche afnoche",
+    "analyzeQuery": [
+     "afnoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "afhabía afhabía afhabia",
+    "analyzeQuery": [
+     "afhabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "afcafé afcafé",
+    "analyzeQuery": [
+     "afcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "aflavion aflavion aflavion afdété",
+    "analyzeQuery": [
+     "aflavion",
+     "afdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "afaujourdhui",
+    "analyzeQuery": [
+     "afaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "afi̇stanbul afişik afışık",
+    "analyzeQuery": [
+     "afi̇stanbul",
+     "afişik",
+     "afışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "afﬁnancial afﬂow",
+    "analyzeQuery": [
+     "afﬁnancial",
+     "afﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "afnaïve affaçade",
+    "analyzeQuery": [
+     "afnaïve",
+     "affaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "afe afmail afco afop",
+    "analyzeQuery": [
+     "afe",
+     "afmail",
+     "afco",
+     "afop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "afsofthyphen",
+    "analyzeQuery": [
+     "afsofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "afآئینها afو afقوانین",
+    "analyzeQuery": [
+     "afآئینها",
+     "afو",
+     "afقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "afكتاب afكتابي",
+    "analyzeQuery": [
+     "afكتاب",
+     "afكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "afकिताबें afपढ़ीं",
+    "analyzeQuery": [
+     "afकिताबें",
+     "afपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "afक़िला",
+    "analyzeQuery": [
+     "afक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "afмосква afёлка",
+    "analyzeQuery": [
+     "afмосква",
+     "afёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "afελληνικά",
+    "analyzeQuery": [
+     "afελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "af東京都に住む",
+    "analyzeQuery": [
+     "af東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "af123 af4 af5 af3 af14 af2026 af12 af06",
+    "analyzeQuery": [
+     "af123",
+     "af4",
+     "af5",
+     "af3",
+     "af14",
+     "af2026",
+     "af12",
+     "af06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "afy",
+    "analyzeQuery": [
+     "afy"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "sq": [
    {
     "input": "durimtarët",
@@ -5406,6 +6146,709 @@
     ]
    }
   ],
+  "az": [
+   {
+    "input": "yanvar",
+    "analyzeText": "azyanvar",
+    "analyzeQuery": [
+     "azyanvar"
+    ],
+    "untagged": "yanvar",
+    "stemWord": [
+     [
+      0,
+      6,
+      "yanvar"
+     ]
+    ]
+   },
+   {
+    "input": "cümə",
+    "analyzeText": "azcümə",
+    "analyzeQuery": [
+     "azcümə"
+    ],
+    "untagged": "cümə",
+    "stemWord": [
+     [
+      0,
+      4,
+      "cümə"
+     ]
+    ]
+   },
+   {
+    "input": "kuba",
+    "analyzeText": "azkuba",
+    "analyzeQuery": [
+     "azkuba"
+    ],
+    "untagged": "kuba",
+    "stemWord": [
+     [
+      0,
+      4,
+      "kuba"
+     ]
+    ]
+   },
+   {
+    "input": "iraq",
+    "analyzeText": "aziraq",
+    "analyzeQuery": [
+     "aziraq"
+    ],
+    "untagged": "iraq",
+    "stemWord": [
+     [
+      0,
+      4,
+      "iraq"
+     ]
+    ]
+   },
+   {
+    "input": "zelandiya",
+    "analyzeText": "azzelandiya",
+    "analyzeQuery": [
+     "azzelandiya"
+    ],
+    "untagged": "zelandiya",
+    "stemWord": [
+     [
+      0,
+      9,
+      "zelandiya"
+     ]
+    ]
+   },
+   {
+    "input": "ispaniya",
+    "analyzeText": "azispaniya",
+    "analyzeQuery": [
+     "azispaniya"
+    ],
+    "untagged": "ispaniya",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ispaniya"
+     ]
+    ]
+   },
+   {
+    "input": "katalan",
+    "analyzeText": "azkatalan",
+    "analyzeQuery": [
+     "azkatalan"
+    ],
+    "untagged": "katalan",
+    "stemWord": [
+     [
+      0,
+      7,
+      "katalan"
+     ]
+    ]
+   },
+   {
+    "input": "macar",
+    "analyzeText": "azmacar",
+    "analyzeQuery": [
+     "azmacar"
+    ],
+    "untagged": "macar",
+    "stemWord": [
+     [
+      0,
+      5,
+      "macar"
+     ]
+    ]
+   },
+   {
+    "input": "alban",
+    "analyzeText": "azalban",
+    "analyzeQuery": [
+     "azalban"
+    ],
+    "untagged": "alban",
+    "stemWord": [
+     [
+      0,
+      5,
+      "alban"
+     ]
+    ]
+   },
+   {
+    "input": "cümə",
+    "analyzeText": "azcümə",
+    "analyzeQuery": [
+     "azcümə"
+    ],
+    "untagged": "cümə",
+    "stemWord": [
+     [
+      0,
+      5,
+      "cümə"
+     ]
+    ]
+   },
+   {
+    "input": "yanvar cümə kuba iraq zelandiya",
+    "analyzeText": "azyanvar azcümə azkuba aziraq azzelandiya",
+    "analyzeQuery": [
+     "azyanvar",
+     "azcümə",
+     "azkuba",
+     "aziraq",
+     "azzelandiya"
+    ],
+    "untagged": "yanvar cümə kuba iraq zelandiya",
+    "stemWord": [
+     [
+      0,
+      6,
+      "yanvar"
+     ],
+     [
+      7,
+      11,
+      "cümə"
+     ],
+     [
+      12,
+      16,
+      "kuba"
+     ],
+     [
+      17,
+      21,
+      "iraq"
+     ],
+     [
+      22,
+      31,
+      "zelandiya"
+     ]
+    ]
+   },
+   {
+    "input": "ispaniya, katalan, macar, alban",
+    "analyzeText": "azispaniya azkatalan azmacar azalban",
+    "analyzeQuery": [
+     "azispaniya",
+     "azkatalan",
+     "azmacar",
+     "azalban"
+    ],
+    "untagged": "ispaniya katalan macar alban",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ispaniya"
+     ],
+     [
+      10,
+      17,
+      "katalan"
+     ],
+     [
+      19,
+      24,
+      "macar"
+     ],
+     [
+      26,
+      31,
+      "alban"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "aznoche aznoche aznoche",
+    "analyzeQuery": [
+     "aznoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "azhabía azhabía azhabıa azhabia",
+    "analyzeQuery": [
+     "azhabía"
+    ],
+    "untagged": "había había habıa habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "azcafé azcafé",
+    "analyzeQuery": [
+     "azcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "azlavion azlavion azlavion azdété",
+    "analyzeQuery": [
+     "azlavion",
+     "azdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "azaujourdhui",
+    "analyzeQuery": [
+     "azaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "azistanbul azıstanbul azışık azışık",
+    "analyzeQuery": [
+     "azistanbul",
+     "azışık"
+    ],
+    "untagged": "istanbul ıstanbul ışık ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "istanbul"
+     ],
+     [
+      9,
+      13,
+      "ışık"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "azﬁnancial azﬂow",
+    "analyzeQuery": [
+     "azﬁnancial",
+     "azﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "aznaïve azfaçade",
+    "analyzeQuery": [
+     "aznaïve",
+     "azfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "aze azmail azco azop",
+    "analyzeQuery": [
+     "aze",
+     "azmail",
+     "azco",
+     "azop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "azsofthyphen",
+    "analyzeQuery": [
+     "azsofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "azآئینها azو azقوانین",
+    "analyzeQuery": [
+     "azآئینها",
+     "azو",
+     "azقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "azكتاب azكتابي",
+    "analyzeQuery": [
+     "azكتاب",
+     "azكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "azकिताबें azपढ़ीं",
+    "analyzeQuery": [
+     "azकिताबें",
+     "azपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "azक़िला",
+    "analyzeQuery": [
+     "azक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "azмосква azёлка",
+    "analyzeQuery": [
+     "azмосква",
+     "azёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "azελληνικά",
+    "analyzeQuery": [
+     "azελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "az東京都に住む",
+    "analyzeQuery": [
+     "az東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "az123 az4 az5 az3 az14 az2026 az12 az06",
+    "analyzeQuery": [
+     "az123",
+     "az4",
+     "az5",
+     "az3",
+     "az14",
+     "az2026",
+     "az12",
+     "az06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "azy",
+    "analyzeQuery": [
+     "azy"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "eu": [
    {
     "input": "abade",
@@ -6946,6 +8389,761 @@
     "analyzeText": "euy",
     "analyzeQuery": [
      "euy"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
+  "be": [
+   {
+    "input": "студзень",
+    "analyzeText": "beстудзень",
+    "analyzeQuery": [
+     "beстудзень"
+    ],
+    "untagged": "студзень",
+    "stemWord": [
+     [
+      0,
+      8,
+      "студзень"
+     ]
+    ]
+   },
+   {
+    "input": "чацвер",
+    "analyzeText": "beчацвер",
+    "analyzeQuery": [
+     "beчацвер"
+    ],
+    "untagged": "чацвер",
+    "stemWord": [
+     [
+      0,
+      6,
+      "чацвер"
+     ]
+    ]
+   },
+   {
+    "input": "харватыя",
+    "analyzeText": "beхарватыя",
+    "analyzeQuery": [
+     "beхарватыя"
+    ],
+    "untagged": "харватыя",
+    "stemWord": [
+     [
+      0,
+      8,
+      "харватыя"
+     ]
+    ]
+   },
+   {
+    "input": "іран",
+    "analyzeText": "beіран",
+    "analyzeQuery": [
+     "beіран"
+    ],
+    "untagged": "іран",
+    "stemWord": [
+     [
+      0,
+      4,
+      "іран"
+     ]
+    ]
+   },
+   {
+    "input": "новая",
+    "analyzeText": "beновая",
+    "analyzeQuery": [
+     "beновая"
+    ],
+    "untagged": "новая",
+    "stemWord": [
+     [
+      0,
+      5,
+      "новая"
+     ]
+    ]
+   },
+   {
+    "input": "паўднёвая",
+    "analyzeText": "beпаўднёвая",
+    "analyzeQuery": [
+     "beпаўднёвая"
+    ],
+    "untagged": "паўднёвая",
+    "stemWord": [
+     [
+      0,
+      9,
+      "паўднёвая"
+     ]
+    ]
+   },
+   {
+    "input": "беларуская",
+    "analyzeText": "beбеларуская",
+    "analyzeQuery": [
+     "beбеларуская"
+    ],
+    "untagged": "беларуская",
+    "stemWord": [
+     [
+      0,
+      10,
+      "беларуская"
+     ]
+    ]
+   },
+   {
+    "input": "галісійская",
+    "analyzeText": "beгалісійская",
+    "analyzeQuery": [
+     "beгалісійская"
+    ],
+    "untagged": "галісійская",
+    "stemWord": [
+     [
+      0,
+      11,
+      "галісійская"
+     ]
+    ]
+   },
+   {
+    "input": "малайская",
+    "analyzeText": "beмалайская",
+    "analyzeQuery": [
+     "beмалайская"
+    ],
+    "untagged": "малайская",
+    "stemWord": [
+     [
+      0,
+      9,
+      "малайская"
+     ]
+    ]
+   },
+   {
+    "input": "турэцкая",
+    "analyzeText": "beтурэцкая",
+    "analyzeQuery": [
+     "beтурэцкая"
+    ],
+    "untagged": "турэцкая",
+    "stemWord": [
+     [
+      0,
+      8,
+      "турэцкая"
+     ]
+    ]
+   },
+   {
+    "input": "паўднёвая",
+    "analyzeText": "beпаўднёвая",
+    "analyzeQuery": [
+     "beпаўднёвая"
+    ],
+    "untagged": "паўднёвая",
+    "stemWord": [
+     [
+      0,
+      11,
+      "паўднёвая"
+     ]
+    ]
+   },
+   {
+    "input": "галісійская",
+    "analyzeText": "beгалісійская",
+    "analyzeQuery": [
+     "beгалісійская"
+    ],
+    "untagged": "галісійская",
+    "stemWord": [
+     [
+      0,
+      12,
+      "галісійская"
+     ]
+    ]
+   },
+   {
+    "input": "малайская",
+    "analyzeText": "beмалайская",
+    "analyzeQuery": [
+     "beмалайская"
+    ],
+    "untagged": "малайская",
+    "stemWord": [
+     [
+      0,
+      10,
+      "малайская"
+     ]
+    ]
+   },
+   {
+    "input": "студзень чацвер харватыя іран новая",
+    "analyzeText": "beстудзень beчацвер beхарватыя beіран beновая",
+    "analyzeQuery": [
+     "beстудзень",
+     "beчацвер",
+     "beхарватыя",
+     "beіран",
+     "beновая"
+    ],
+    "untagged": "студзень чацвер харватыя іран новая",
+    "stemWord": [
+     [
+      0,
+      8,
+      "студзень"
+     ],
+     [
+      9,
+      15,
+      "чацвер"
+     ],
+     [
+      16,
+      24,
+      "харватыя"
+     ],
+     [
+      25,
+      29,
+      "іран"
+     ],
+     [
+      30,
+      35,
+      "новая"
+     ]
+    ]
+   },
+   {
+    "input": "паўднёвая, беларуская, галісійская, малайская, турэцкая",
+    "analyzeText": "beпаўднёвая beбеларуская beгалісійская beмалайская beтурэцкая",
+    "analyzeQuery": [
+     "beпаўднёвая",
+     "beбеларуская",
+     "beгалісійская",
+     "beмалайская",
+     "beтурэцкая"
+    ],
+    "untagged": "паўднёвая беларуская галісійская малайская турэцкая",
+    "stemWord": [
+     [
+      0,
+      9,
+      "паўднёвая"
+     ],
+     [
+      11,
+      21,
+      "беларуская"
+     ],
+     [
+      23,
+      34,
+      "галісійская"
+     ],
+     [
+      36,
+      45,
+      "малайская"
+     ],
+     [
+      47,
+      55,
+      "турэцкая"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "benoche benoche benoche",
+    "analyzeQuery": [
+     "benoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "behabía behabía behabia",
+    "analyzeQuery": [
+     "behabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "becafé becafé",
+    "analyzeQuery": [
+     "becafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "belavion belavion belavion bedété",
+    "analyzeQuery": [
+     "belavion",
+     "bedété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "beaujourdhui",
+    "analyzeQuery": [
+     "beaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "bei̇stanbul beişik beışık",
+    "analyzeQuery": [
+     "bei̇stanbul",
+     "beişik",
+     "beışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "beﬁnancial beﬂow",
+    "analyzeQuery": [
+     "beﬁnancial",
+     "beﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "benaïve befaçade",
+    "analyzeQuery": [
+     "benaïve",
+     "befaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "bee bemail beco beop",
+    "analyzeQuery": [
+     "bee",
+     "bemail",
+     "beco",
+     "beop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "besofthyphen",
+    "analyzeQuery": [
+     "besofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "beآئینها beو beقوانین",
+    "analyzeQuery": [
+     "beآئینها",
+     "beو",
+     "beقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "beكتاب beكتابي",
+    "analyzeQuery": [
+     "beكتاب",
+     "beكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "beकिताबें beपढ़ीं",
+    "analyzeQuery": [
+     "beकिताबें",
+     "beपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "beक़िला",
+    "analyzeQuery": [
+     "beक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "beмосква beёлка",
+    "analyzeQuery": [
+     "beмосква",
+     "beёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "beελληνικά",
+    "analyzeQuery": [
+     "beελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "be東京都に住む",
+    "analyzeQuery": [
+     "be東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "be123 be4 be5 be3 be14 be2026 be12 be06",
+    "analyzeQuery": [
+     "be123",
+     "be4",
+     "be5",
+     "be3",
+     "be14",
+     "be2026",
+     "be12",
+     "be06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "bey",
+    "analyzeQuery": [
+     "bey"
     ],
     "untagged": "y",
     "stemWord": [
@@ -29107,6 +31305,716 @@
     ]
    }
   ],
+  "ka": [
+   {
+    "input": "იანვარი",
+    "analyzeText": "kaიანვარი",
+    "analyzeQuery": [
+     "kaიანვარი"
+    ],
+    "untagged": "იანვარი",
+    "stemWord": [
+     [
+      0,
+      7,
+      "იანვარი"
+     ]
+    ]
+   },
+   {
+    "input": "ხუთშაბათი",
+    "analyzeText": "kaხუთშაბათი",
+    "analyzeQuery": [
+     "kaხუთშაბათი"
+    ],
+    "untagged": "ხუთშაბათი",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ხუთშაბათი"
+     ]
+    ]
+   },
+   {
+    "input": "ხორვატია",
+    "analyzeText": "kaხორვატია",
+    "analyzeQuery": [
+     "kaხორვატია"
+    ],
+    "untagged": "ხორვატია",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ხორვატია"
+     ]
+    ]
+   },
+   {
+    "input": "ირანი",
+    "analyzeText": "kaირანი",
+    "analyzeQuery": [
+     "kaირანი"
+    ],
+    "untagged": "ირანი",
+    "stemWord": [
+     [
+      0,
+      5,
+      "ირანი"
+     ]
+    ]
+   },
+   {
+    "input": "ახალი",
+    "analyzeText": "kaახალი",
+    "analyzeQuery": [
+     "kaახალი"
+    ],
+    "untagged": "ახალი",
+    "stemWord": [
+     [
+      0,
+      5,
+      "ახალი"
+     ]
+    ]
+   },
+   {
+    "input": "კორეა",
+    "analyzeText": "kaკორეა",
+    "analyzeQuery": [
+     "kaკორეა"
+    ],
+    "untagged": "კორეა",
+    "stemWord": [
+     [
+      0,
+      5,
+      "კორეა"
+     ]
+    ]
+   },
+   {
+    "input": "ბელარუსული",
+    "analyzeText": "kaბელარუსული",
+    "analyzeQuery": [
+     "kaბელარუსული"
+    ],
+    "untagged": "ბელარუსული",
+    "stemWord": [
+     [
+      0,
+      10,
+      "ბელარუსული"
+     ]
+    ]
+   },
+   {
+    "input": "გალისიური",
+    "analyzeText": "kaგალისიური",
+    "analyzeQuery": [
+     "kaგალისიური"
+    ],
+    "untagged": "გალისიური",
+    "stemWord": [
+     [
+      0,
+      9,
+      "გალისიური"
+     ]
+    ]
+   },
+   {
+    "input": "მალაიური",
+    "analyzeText": "kaმალაიური",
+    "analyzeQuery": [
+     "kaმალაიური"
+    ],
+    "untagged": "მალაიური",
+    "stemWord": [
+     [
+      0,
+      8,
+      "მალაიური"
+     ]
+    ]
+   },
+   {
+    "input": "თურქული",
+    "analyzeText": "kaთურქული",
+    "analyzeQuery": [
+     "kaთურქული"
+    ],
+    "untagged": "თურქული",
+    "stemWord": [
+     [
+      0,
+      7,
+      "თურქული"
+     ]
+    ]
+   },
+   {
+    "input": "იანვარი ხუთშაბათი ხორვატია ირანი ახალი",
+    "analyzeText": "kaიანვარი kaხუთშაბათი kaხორვატია kaირანი kaახალი",
+    "analyzeQuery": [
+     "kaიანვარი",
+     "kaხუთშაბათი",
+     "kaხორვატია",
+     "kaირანი",
+     "kaახალი"
+    ],
+    "untagged": "იანვარი ხუთშაბათი ხორვატია ირანი ახალი",
+    "stemWord": [
+     [
+      0,
+      7,
+      "იანვარი"
+     ],
+     [
+      8,
+      17,
+      "ხუთშაბათი"
+     ],
+     [
+      18,
+      26,
+      "ხორვატია"
+     ],
+     [
+      27,
+      32,
+      "ირანი"
+     ],
+     [
+      33,
+      38,
+      "ახალი"
+     ]
+    ]
+   },
+   {
+    "input": "კორეა, ბელარუსული, გალისიური, მალაიური, თურქული",
+    "analyzeText": "kaკორეა kaბელარუსული kaგალისიური kaმალაიური kaთურქული",
+    "analyzeQuery": [
+     "kaკორეა",
+     "kaბელარუსული",
+     "kaგალისიური",
+     "kaმალაიური",
+     "kaთურქული"
+    ],
+    "untagged": "კორეა ბელარუსული გალისიური მალაიური თურქული",
+    "stemWord": [
+     [
+      0,
+      5,
+      "კორეა"
+     ],
+     [
+      7,
+      17,
+      "ბელარუსული"
+     ],
+     [
+      19,
+      28,
+      "გალისიური"
+     ],
+     [
+      30,
+      38,
+      "მალაიური"
+     ],
+     [
+      40,
+      47,
+      "თურქული"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "kanoche kanoche kanoche",
+    "analyzeQuery": [
+     "kanoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "kahabía kahabía kahabia",
+    "analyzeQuery": [
+     "kahabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "kacafé kacafé",
+    "analyzeQuery": [
+     "kacafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "kalavion kalavion kalavion kadété",
+    "analyzeQuery": [
+     "kalavion",
+     "kadété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "kaaujourdhui",
+    "analyzeQuery": [
+     "kaaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "kai̇stanbul kaişik kaışık",
+    "analyzeQuery": [
+     "kai̇stanbul",
+     "kaişik",
+     "kaışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "kaﬁnancial kaﬂow",
+    "analyzeQuery": [
+     "kaﬁnancial",
+     "kaﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "kanaïve kafaçade",
+    "analyzeQuery": [
+     "kanaïve",
+     "kafaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "kae kamail kaco kaop",
+    "analyzeQuery": [
+     "kae",
+     "kamail",
+     "kaco",
+     "kaop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "kasofthyphen",
+    "analyzeQuery": [
+     "kasofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "kaآئینها kaو kaقوانین",
+    "analyzeQuery": [
+     "kaآئینها",
+     "kaو",
+     "kaقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "kaكتاب kaكتابي",
+    "analyzeQuery": [
+     "kaكتاب",
+     "kaكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "kaकिताबें kaपढ़ीं",
+    "analyzeQuery": [
+     "kaकिताबें",
+     "kaपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "kaक़िला",
+    "analyzeQuery": [
+     "kaक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "kaмосква kaёлка",
+    "analyzeQuery": [
+     "kaмосква",
+     "kaёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "kaελληνικά",
+    "analyzeQuery": [
+     "kaελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "ka東京都に住む",
+    "analyzeQuery": [
+     "ka東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "ka123 ka4 ka5 ka3 ka14 ka2026 ka12 ka06",
+    "analyzeQuery": [
+     "ka123",
+     "ka4",
+     "ka5",
+     "ka3",
+     "ka14",
+     "ka2026",
+     "ka12",
+     "ka06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "kay",
+    "analyzeQuery": [
+     "kay"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "de": [
    {
     "input": "a",
@@ -37087,6 +39995,800 @@
     ]
    }
   ],
+  "is": [
+   {
+    "input": "janúar",
+    "analyzeText": "isjanúar",
+    "analyzeQuery": [
+     "isjanúar"
+    ],
+    "untagged": "janúar",
+    "stemWord": [
+     [
+      0,
+      6,
+      "janúar"
+     ]
+    ]
+   },
+   {
+    "input": "fimmtudagur",
+    "analyzeText": "isfimmtudagur",
+    "analyzeQuery": [
+     "isfimmtudagur"
+    ],
+    "untagged": "fimmtudagur",
+    "stemWord": [
+     [
+      0,
+      11,
+      "fimmtudagur"
+     ]
+    ]
+   },
+   {
+    "input": "króatía",
+    "analyzeText": "iskróatía",
+    "analyzeQuery": [
+     "iskróatía"
+    ],
+    "untagged": "króatía",
+    "stemWord": [
+     [
+      0,
+      7,
+      "króatía"
+     ]
+    ]
+   },
+   {
+    "input": "íran",
+    "analyzeText": "isíran",
+    "analyzeQuery": [
+     "isíran"
+    ],
+    "untagged": "íran",
+    "stemWord": [
+     [
+      0,
+      4,
+      "íran"
+     ]
+    ]
+   },
+   {
+    "input": "nýja",
+    "analyzeText": "isnýja",
+    "analyzeQuery": [
+     "isnýja"
+    ],
+    "untagged": "nýja",
+    "stemWord": [
+     [
+      0,
+      4,
+      "nýja"
+     ]
+    ]
+   },
+   {
+    "input": "spánn",
+    "analyzeText": "isspánn",
+    "analyzeQuery": [
+     "isspánn"
+    ],
+    "untagged": "spánn",
+    "stemWord": [
+     [
+      0,
+      5,
+      "spánn"
+     ]
+    ]
+   },
+   {
+    "input": "tékkneska",
+    "analyzeText": "istékkneska",
+    "analyzeQuery": [
+     "istékkneska"
+    ],
+    "untagged": "tékkneska",
+    "stemWord": [
+     [
+      0,
+      9,
+      "tékkneska"
+     ]
+    ]
+   },
+   {
+    "input": "ungverska",
+    "analyzeText": "isungverska",
+    "analyzeQuery": [
+     "isungverska"
+    ],
+    "untagged": "ungverska",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ungverska"
+     ]
+    ]
+   },
+   {
+    "input": "pólska",
+    "analyzeText": "ispólska",
+    "analyzeQuery": [
+     "ispólska"
+    ],
+    "untagged": "pólska",
+    "stemWord": [
+     [
+      0,
+      6,
+      "pólska"
+     ]
+    ]
+   },
+   {
+    "input": "janúar",
+    "analyzeText": "isjanúar",
+    "analyzeQuery": [
+     "isjanúar"
+    ],
+    "untagged": "janúar",
+    "stemWord": [
+     [
+      0,
+      7,
+      "janúar"
+     ]
+    ]
+   },
+   {
+    "input": "króatía",
+    "analyzeText": "iskróatía",
+    "analyzeQuery": [
+     "iskróatía"
+    ],
+    "untagged": "króatía",
+    "stemWord": [
+     [
+      0,
+      9,
+      "króatía"
+     ]
+    ]
+   },
+   {
+    "input": "íran",
+    "analyzeText": "isíran",
+    "analyzeQuery": [
+     "isíran"
+    ],
+    "untagged": "íran",
+    "stemWord": [
+     [
+      0,
+      5,
+      "íran"
+     ]
+    ]
+   },
+   {
+    "input": "nýja",
+    "analyzeText": "isnýja",
+    "analyzeQuery": [
+     "isnýja"
+    ],
+    "untagged": "nýja",
+    "stemWord": [
+     [
+      0,
+      5,
+      "nýja"
+     ]
+    ]
+   },
+   {
+    "input": "spánn",
+    "analyzeText": "isspánn",
+    "analyzeQuery": [
+     "isspánn"
+    ],
+    "untagged": "spánn",
+    "stemWord": [
+     [
+      0,
+      6,
+      "spánn"
+     ]
+    ]
+   },
+   {
+    "input": "tékkneska",
+    "analyzeText": "istékkneska",
+    "analyzeQuery": [
+     "istékkneska"
+    ],
+    "untagged": "tékkneska",
+    "stemWord": [
+     [
+      0,
+      10,
+      "tékkneska"
+     ]
+    ]
+   },
+   {
+    "input": "pólska",
+    "analyzeText": "ispólska",
+    "analyzeQuery": [
+     "ispólska"
+    ],
+    "untagged": "pólska",
+    "stemWord": [
+     [
+      0,
+      7,
+      "pólska"
+     ]
+    ]
+   },
+   {
+    "input": "janúar fimmtudagur króatía íran nýja",
+    "analyzeText": "isjanúar isfimmtudagur iskróatía isíran isnýja",
+    "analyzeQuery": [
+     "isjanúar",
+     "isfimmtudagur",
+     "iskróatía",
+     "isíran",
+     "isnýja"
+    ],
+    "untagged": "janúar fimmtudagur króatía íran nýja",
+    "stemWord": [
+     [
+      0,
+      6,
+      "janúar"
+     ],
+     [
+      7,
+      18,
+      "fimmtudagur"
+     ],
+     [
+      19,
+      26,
+      "króatía"
+     ],
+     [
+      27,
+      31,
+      "íran"
+     ],
+     [
+      32,
+      36,
+      "nýja"
+     ]
+    ]
+   },
+   {
+    "input": "spánn, tékkneska, ungverska, pólska",
+    "analyzeText": "isspánn istékkneska isungverska ispólska",
+    "analyzeQuery": [
+     "isspánn",
+     "istékkneska",
+     "isungverska",
+     "ispólska"
+    ],
+    "untagged": "spánn tékkneska ungverska pólska",
+    "stemWord": [
+     [
+      0,
+      5,
+      "spánn"
+     ],
+     [
+      7,
+      16,
+      "tékkneska"
+     ],
+     [
+      18,
+      27,
+      "ungverska"
+     ],
+     [
+      29,
+      35,
+      "pólska"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "isnoche isnoche isnoche",
+    "analyzeQuery": [
+     "isnoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "ishabía ishabía ishabia",
+    "analyzeQuery": [
+     "ishabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "iscafé iscafé",
+    "analyzeQuery": [
+     "iscafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "islavion islavion islavion isdété",
+    "analyzeQuery": [
+     "islavion",
+     "isdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "isaujourdhui",
+    "analyzeQuery": [
+     "isaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "isi̇stanbul isişik isışık",
+    "analyzeQuery": [
+     "isi̇stanbul",
+     "isişik",
+     "isışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "isﬁnancial isﬂow",
+    "analyzeQuery": [
+     "isﬁnancial",
+     "isﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "isnaïve isfaçade",
+    "analyzeQuery": [
+     "isnaïve",
+     "isfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "ise ismail isco isop",
+    "analyzeQuery": [
+     "ise",
+     "ismail",
+     "isco",
+     "isop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "issofthyphen",
+    "analyzeQuery": [
+     "issofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "isآئینها isو isقوانین",
+    "analyzeQuery": [
+     "isآئینها",
+     "isو",
+     "isقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "isكتاب isكتابي",
+    "analyzeQuery": [
+     "isكتاب",
+     "isكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "isकिताबें isपढ़ीं",
+    "analyzeQuery": [
+     "isकिताबें",
+     "isपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "isक़िला",
+    "analyzeQuery": [
+     "isक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "isмосква isёлка",
+    "analyzeQuery": [
+     "isмосква",
+     "isёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "isελληνικά",
+    "analyzeQuery": [
+     "isελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "is東京都に住む",
+    "analyzeQuery": [
+     "is東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "is123 is4 is5 is3 is14 is2026 is12 is06",
+    "analyzeQuery": [
+     "is123",
+     "is4",
+     "is5",
+     "is3",
+     "is14",
+     "is2026",
+     "is12",
+     "is06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "isy",
+    "analyzeQuery": [
+     "isy"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "id": [
    {
     "input": "a",
@@ -43128,6 +46830,710 @@
     ]
    }
   ],
+  "kk": [
+   {
+    "input": "қаңтар",
+    "analyzeText": "kkқаңтар",
+    "analyzeQuery": [
+     "kkқаңтар"
+    ],
+    "untagged": "қаңтар",
+    "stemWord": [
+     [
+      0,
+      6,
+      "қаңтар"
+     ]
+    ]
+   },
+   {
+    "input": "бейсенбі",
+    "analyzeText": "kkбейсенбі",
+    "analyzeQuery": [
+     "kkбейсенбі"
+    ],
+    "untagged": "бейсенбі",
+    "stemWord": [
+     [
+      0,
+      8,
+      "бейсенбі"
+     ]
+    ]
+   },
+   {
+    "input": "хорватия",
+    "analyzeText": "kkхорватия",
+    "analyzeQuery": [
+     "kkхорватия"
+    ],
+    "untagged": "хорватия",
+    "stemWord": [
+     [
+      0,
+      8,
+      "хорватия"
+     ]
+    ]
+   },
+   {
+    "input": "иран",
+    "analyzeText": "kkиран",
+    "analyzeQuery": [
+     "kkиран"
+    ],
+    "untagged": "иран",
+    "stemWord": [
+     [
+      0,
+      4,
+      "иран"
+     ]
+    ]
+   },
+   {
+    "input": "жаңа",
+    "analyzeText": "kkжаңа",
+    "analyzeQuery": [
+     "kkжаңа"
+    ],
+    "untagged": "жаңа",
+    "stemWord": [
+     [
+      0,
+      4,
+      "жаңа"
+     ]
+    ]
+   },
+   {
+    "input": "корея",
+    "analyzeText": "kkкорея",
+    "analyzeQuery": [
+     "kkкорея"
+    ],
+    "untagged": "корея",
+    "stemWord": [
+     [
+      0,
+      5,
+      "корея"
+     ]
+    ]
+   },
+   {
+    "input": "болгар",
+    "analyzeText": "kkболгар",
+    "analyzeQuery": [
+     "kkболгар"
+    ],
+    "untagged": "болгар",
+    "stemWord": [
+     [
+      0,
+      6,
+      "болгар"
+     ]
+    ]
+   },
+   {
+    "input": "иврит",
+    "analyzeText": "kkиврит",
+    "analyzeQuery": [
+     "kkиврит"
+    ],
+    "untagged": "иврит",
+    "stemWord": [
+     [
+      0,
+      5,
+      "иврит"
+     ]
+    ]
+   },
+   {
+    "input": "румын",
+    "analyzeText": "kkрумын",
+    "analyzeQuery": [
+     "kkрумын"
+    ],
+    "untagged": "румын",
+    "stemWord": [
+     [
+      0,
+      5,
+      "румын"
+     ]
+    ]
+   },
+   {
+    "input": "бейсенбі",
+    "analyzeText": "kkбейсенбі",
+    "analyzeQuery": [
+     "kkбейсенбі"
+    ],
+    "untagged": "бейсенбі",
+    "stemWord": [
+     [
+      0,
+      9,
+      "бейсенбі"
+     ]
+    ]
+   },
+   {
+    "input": "қаңтар бейсенбі хорватия иран жаңа",
+    "analyzeText": "kkқаңтар kkбейсенбі kkхорватия kkиран kkжаңа",
+    "analyzeQuery": [
+     "kkқаңтар",
+     "kkбейсенбі",
+     "kkхорватия",
+     "kkиран",
+     "kkжаңа"
+    ],
+    "untagged": "қаңтар бейсенбі хорватия иран жаңа",
+    "stemWord": [
+     [
+      0,
+      6,
+      "қаңтар"
+     ],
+     [
+      7,
+      15,
+      "бейсенбі"
+     ],
+     [
+      16,
+      24,
+      "хорватия"
+     ],
+     [
+      25,
+      29,
+      "иран"
+     ],
+     [
+      30,
+      34,
+      "жаңа"
+     ]
+    ]
+   },
+   {
+    "input": "корея, болгар, иврит, румын",
+    "analyzeText": "kkкорея kkболгар kkиврит kkрумын",
+    "analyzeQuery": [
+     "kkкорея",
+     "kkболгар",
+     "kkиврит",
+     "kkрумын"
+    ],
+    "untagged": "корея болгар иврит румын",
+    "stemWord": [
+     [
+      0,
+      5,
+      "корея"
+     ],
+     [
+      7,
+      13,
+      "болгар"
+     ],
+     [
+      15,
+      20,
+      "иврит"
+     ],
+     [
+      22,
+      27,
+      "румын"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "kknoche kknoche kknoche",
+    "analyzeQuery": [
+     "kknoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "kkhabía kkhabía kkhabia",
+    "analyzeQuery": [
+     "kkhabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "kkcafé kkcafé",
+    "analyzeQuery": [
+     "kkcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "kklavion kklavion kklavion kkdété",
+    "analyzeQuery": [
+     "kklavion",
+     "kkdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "kkaujourdhui",
+    "analyzeQuery": [
+     "kkaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "kki̇stanbul kkişik kkışık",
+    "analyzeQuery": [
+     "kki̇stanbul",
+     "kkişik",
+     "kkışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "kkﬁnancial kkﬂow",
+    "analyzeQuery": [
+     "kkﬁnancial",
+     "kkﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "kknaïve kkfaçade",
+    "analyzeQuery": [
+     "kknaïve",
+     "kkfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "kke kkmail kkco kkop",
+    "analyzeQuery": [
+     "kke",
+     "kkmail",
+     "kkco",
+     "kkop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "kksofthyphen",
+    "analyzeQuery": [
+     "kksofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "kkآئینها kkو kkقوانین",
+    "analyzeQuery": [
+     "kkآئینها",
+     "kkو",
+     "kkقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "kkكتاب kkكتابي",
+    "analyzeQuery": [
+     "kkكتاب",
+     "kkكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "kkकिताबें kkपढ़ीं",
+    "analyzeQuery": [
+     "kkकिताबें",
+     "kkपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "kkक़िला",
+    "analyzeQuery": [
+     "kkक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "kkмосква kkёлка",
+    "analyzeQuery": [
+     "kkмосква",
+     "kkёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "kkελληνικά",
+    "analyzeQuery": [
+     "kkελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "kk東京都に住む",
+    "analyzeQuery": [
+     "kk東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "kk123 kk4 kk5 kk3 kk14 kk2026 kk12 kk06",
+    "analyzeQuery": [
+     "kk123",
+     "kk4",
+     "kk5",
+     "kk3",
+     "kk14",
+     "kk2026",
+     "kk12",
+     "kk06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "kky",
+    "analyzeQuery": [
+     "kky"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "lv": [
    {
     "input": "tirgiem",
@@ -47380,6 +51786,2205 @@
     "analyzeText": "lty",
     "analyzeQuery": [
      "lty"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
+  "lb": [
+   {
+    "input": "januar",
+    "analyzeText": "lbjanuar",
+    "analyzeQuery": [
+     "lbjanuar"
+    ],
+    "untagged": "januar",
+    "stemWord": [
+     [
+      0,
+      6,
+      "januar"
+     ]
+    ]
+   },
+   {
+    "input": "donneschdeg",
+    "analyzeText": "lbdonneschdeg",
+    "analyzeQuery": [
+     "lbdonneschdeg"
+    ],
+    "untagged": "donneschdeg",
+    "stemWord": [
+     [
+      0,
+      11,
+      "donneschdeg"
+     ]
+    ]
+   },
+   {
+    "input": "kroatien",
+    "analyzeText": "lbkroatien",
+    "analyzeQuery": [
+     "lbkroatien"
+    ],
+    "untagged": "kroatien",
+    "stemWord": [
+     [
+      0,
+      8,
+      "kroatien"
+     ]
+    ]
+   },
+   {
+    "input": "iran",
+    "analyzeText": "lbiran",
+    "analyzeQuery": [
+     "lbiran"
+    ],
+    "untagged": "iran",
+    "stemWord": [
+     [
+      0,
+      4,
+      "iran"
+     ]
+    ]
+   },
+   {
+    "input": "nigeria",
+    "analyzeText": "lbnigeria",
+    "analyzeQuery": [
+     "lbnigeria"
+    ],
+    "untagged": "nigeria",
+    "stemWord": [
+     [
+      0,
+      7,
+      "nigeria"
+     ]
+    ]
+   },
+   {
+    "input": "tansania",
+    "analyzeText": "lbtansania",
+    "analyzeQuery": [
+     "lbtansania"
+    ],
+    "untagged": "tansania",
+    "stemWord": [
+     [
+      0,
+      8,
+      "tansania"
+     ]
+    ]
+   },
+   {
+    "input": "dänesch",
+    "analyzeText": "lbdänesch",
+    "analyzeQuery": [
+     "lbdänesch"
+    ],
+    "untagged": "dänesch",
+    "stemWord": [
+     [
+      0,
+      7,
+      "dänesch"
+     ]
+    ]
+   },
+   {
+    "input": "indonesesch",
+    "analyzeText": "lbindonesesch",
+    "analyzeQuery": [
+     "lbindonesesch"
+    ],
+    "untagged": "indonesesch",
+    "stemWord": [
+     [
+      0,
+      11,
+      "indonesesch"
+     ]
+    ]
+   },
+   {
+    "input": "rumänesch",
+    "analyzeText": "lbrumänesch",
+    "analyzeQuery": [
+     "lbrumänesch"
+    ],
+    "untagged": "rumänesch",
+    "stemWord": [
+     [
+      0,
+      9,
+      "rumänesch"
+     ]
+    ]
+   },
+   {
+    "input": "dänesch",
+    "analyzeText": "lbdänesch",
+    "analyzeQuery": [
+     "lbdänesch"
+    ],
+    "untagged": "dänesch",
+    "stemWord": [
+     [
+      0,
+      8,
+      "dänesch"
+     ]
+    ]
+   },
+   {
+    "input": "rumänesch",
+    "analyzeText": "lbrumänesch",
+    "analyzeQuery": [
+     "lbrumänesch"
+    ],
+    "untagged": "rumänesch",
+    "stemWord": [
+     [
+      0,
+      10,
+      "rumänesch"
+     ]
+    ]
+   },
+   {
+    "input": "januar donneschdeg kroatien iran nigeria",
+    "analyzeText": "lbjanuar lbdonneschdeg lbkroatien lbiran lbnigeria",
+    "analyzeQuery": [
+     "lbjanuar",
+     "lbdonneschdeg",
+     "lbkroatien",
+     "lbiran",
+     "lbnigeria"
+    ],
+    "untagged": "januar donneschdeg kroatien iran nigeria",
+    "stemWord": [
+     [
+      0,
+      6,
+      "januar"
+     ],
+     [
+      7,
+      18,
+      "donneschdeg"
+     ],
+     [
+      19,
+      27,
+      "kroatien"
+     ],
+     [
+      28,
+      32,
+      "iran"
+     ],
+     [
+      33,
+      40,
+      "nigeria"
+     ]
+    ]
+   },
+   {
+    "input": "tansania, dänesch, indonesesch, rumänesch",
+    "analyzeText": "lbtansania lbdänesch lbindonesesch lbrumänesch",
+    "analyzeQuery": [
+     "lbtansania",
+     "lbdänesch",
+     "lbindonesesch",
+     "lbrumänesch"
+    ],
+    "untagged": "tansania dänesch indonesesch rumänesch",
+    "stemWord": [
+     [
+      0,
+      8,
+      "tansania"
+     ],
+     [
+      10,
+      17,
+      "dänesch"
+     ],
+     [
+      19,
+      30,
+      "indonesesch"
+     ],
+     [
+      32,
+      41,
+      "rumänesch"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "lbnoche lbnoche lbnoche",
+    "analyzeQuery": [
+     "lbnoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "lbhabía lbhabía lbhabia",
+    "analyzeQuery": [
+     "lbhabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "lbcafé lbcafé",
+    "analyzeQuery": [
+     "lbcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "lblavion lblavion lblavion lbdété",
+    "analyzeQuery": [
+     "lblavion",
+     "lbdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "lbaujourdhui",
+    "analyzeQuery": [
+     "lbaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "lbi̇stanbul lbişik lbışık",
+    "analyzeQuery": [
+     "lbi̇stanbul",
+     "lbişik",
+     "lbışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "lbﬁnancial lbﬂow",
+    "analyzeQuery": [
+     "lbﬁnancial",
+     "lbﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "lbnaïve lbfaçade",
+    "analyzeQuery": [
+     "lbnaïve",
+     "lbfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "lbe lbmail lbco lbop",
+    "analyzeQuery": [
+     "lbe",
+     "lbmail",
+     "lbco",
+     "lbop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "lbsofthyphen",
+    "analyzeQuery": [
+     "lbsofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "lbآئینها lbو lbقوانین",
+    "analyzeQuery": [
+     "lbآئینها",
+     "lbو",
+     "lbقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "lbكتاب lbكتابي",
+    "analyzeQuery": [
+     "lbكتاب",
+     "lbكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "lbकिताबें lbपढ़ीं",
+    "analyzeQuery": [
+     "lbकिताबें",
+     "lbपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "lbक़िला",
+    "analyzeQuery": [
+     "lbक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "lbмосква lbёлка",
+    "analyzeQuery": [
+     "lbмосква",
+     "lbёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "lbελληνικά",
+    "analyzeQuery": [
+     "lbελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "lb東京都に住む",
+    "analyzeQuery": [
+     "lb東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "lb123 lb4 lb5 lb3 lb14 lb2026 lb12 lb06",
+    "analyzeQuery": [
+     "lb123",
+     "lb4",
+     "lb5",
+     "lb3",
+     "lb14",
+     "lb2026",
+     "lb12",
+     "lb06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "lby",
+    "analyzeQuery": [
+     "lby"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
+  "mk": [
+   {
+    "input": "јануари",
+    "analyzeText": "mkјануари",
+    "analyzeQuery": [
+     "mkјануари"
+    ],
+    "untagged": "јануари",
+    "stemWord": [
+     [
+      0,
+      7,
+      "јануари"
+     ]
+    ]
+   },
+   {
+    "input": "четврток",
+    "analyzeText": "mkчетврток",
+    "analyzeQuery": [
+     "mkчетврток"
+    ],
+    "untagged": "четврток",
+    "stemWord": [
+     [
+      0,
+      8,
+      "четврток"
+     ]
+    ]
+   },
+   {
+    "input": "хрватска",
+    "analyzeText": "mkхрватска",
+    "analyzeQuery": [
+     "mkхрватска"
+    ],
+    "untagged": "хрватска",
+    "stemWord": [
+     [
+      0,
+      8,
+      "хрватска"
+     ]
+    ]
+   },
+   {
+    "input": "иран",
+    "analyzeText": "mkиран",
+    "analyzeQuery": [
+     "mkиран"
+    ],
+    "untagged": "иран",
+    "stemWord": [
+     [
+      0,
+      4,
+      "иран"
+     ]
+    ]
+   },
+   {
+    "input": "нов",
+    "analyzeText": "mkнов",
+    "analyzeQuery": [
+     "mkнов"
+    ],
+    "untagged": "нов",
+    "stemWord": [
+     [
+      0,
+      3,
+      "нов"
+     ]
+    ]
+   },
+   {
+    "input": "кореја",
+    "analyzeText": "mkкореја",
+    "analyzeQuery": [
+     "mkкореја"
+    ],
+    "untagged": "кореја",
+    "stemWord": [
+     [
+      0,
+      6,
+      "кореја"
+     ]
+    ]
+   },
+   {
+    "input": "белоруски",
+    "analyzeText": "mkбелоруски",
+    "analyzeQuery": [
+     "mkбелоруски"
+    ],
+    "untagged": "белоруски",
+    "stemWord": [
+     [
+      0,
+      9,
+      "белоруски"
+     ]
+    ]
+   },
+   {
+    "input": "галисиски",
+    "analyzeText": "mkгалисиски",
+    "analyzeQuery": [
+     "mkгалисиски"
+    ],
+    "untagged": "галисиски",
+    "stemWord": [
+     [
+      0,
+      9,
+      "галисиски"
+     ]
+    ]
+   },
+   {
+    "input": "малајски",
+    "analyzeText": "mkмалајски",
+    "analyzeQuery": [
+     "mkмалајски"
+    ],
+    "untagged": "малајски",
+    "stemWord": [
+     [
+      0,
+      8,
+      "малајски"
+     ]
+    ]
+   },
+   {
+    "input": "турски",
+    "analyzeText": "mkтурски",
+    "analyzeQuery": [
+     "mkтурски"
+    ],
+    "untagged": "турски",
+    "stemWord": [
+     [
+      0,
+      6,
+      "турски"
+     ]
+    ]
+   },
+   {
+    "input": "јануари четврток хрватска иран нов",
+    "analyzeText": "mkјануари mkчетврток mkхрватска mkиран mkнов",
+    "analyzeQuery": [
+     "mkјануари",
+     "mkчетврток",
+     "mkхрватска",
+     "mkиран",
+     "mkнов"
+    ],
+    "untagged": "јануари четврток хрватска иран нов",
+    "stemWord": [
+     [
+      0,
+      7,
+      "јануари"
+     ],
+     [
+      8,
+      16,
+      "четврток"
+     ],
+     [
+      17,
+      25,
+      "хрватска"
+     ],
+     [
+      26,
+      30,
+      "иран"
+     ],
+     [
+      31,
+      34,
+      "нов"
+     ]
+    ]
+   },
+   {
+    "input": "кореја, белоруски, галисиски, малајски, турски",
+    "analyzeText": "mkкореја mkбелоруски mkгалисиски mkмалајски mkтурски",
+    "analyzeQuery": [
+     "mkкореја",
+     "mkбелоруски",
+     "mkгалисиски",
+     "mkмалајски",
+     "mkтурски"
+    ],
+    "untagged": "кореја белоруски галисиски малајски турски",
+    "stemWord": [
+     [
+      0,
+      6,
+      "кореја"
+     ],
+     [
+      8,
+      17,
+      "белоруски"
+     ],
+     [
+      19,
+      28,
+      "галисиски"
+     ],
+     [
+      30,
+      38,
+      "малајски"
+     ],
+     [
+      40,
+      46,
+      "турски"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "mknoche mknoche mknoche",
+    "analyzeQuery": [
+     "mknoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "mkhabía mkhabía mkhabia",
+    "analyzeQuery": [
+     "mkhabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "mkcafé mkcafé",
+    "analyzeQuery": [
+     "mkcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "mklavion mklavion mklavion mkdété",
+    "analyzeQuery": [
+     "mklavion",
+     "mkdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "mkaujourdhui",
+    "analyzeQuery": [
+     "mkaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "mki̇stanbul mkişik mkışık",
+    "analyzeQuery": [
+     "mki̇stanbul",
+     "mkişik",
+     "mkışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "mkﬁnancial mkﬂow",
+    "analyzeQuery": [
+     "mkﬁnancial",
+     "mkﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "mknaïve mkfaçade",
+    "analyzeQuery": [
+     "mknaïve",
+     "mkfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "mke mkmail mkco mkop",
+    "analyzeQuery": [
+     "mke",
+     "mkmail",
+     "mkco",
+     "mkop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "mksofthyphen",
+    "analyzeQuery": [
+     "mksofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "mkآئینها mkو mkقوانین",
+    "analyzeQuery": [
+     "mkآئینها",
+     "mkو",
+     "mkقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "mkكتاب mkكتابي",
+    "analyzeQuery": [
+     "mkكتاب",
+     "mkكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "mkकिताबें mkपढ़ीं",
+    "analyzeQuery": [
+     "mkकिताबें",
+     "mkपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "mkक़िला",
+    "analyzeQuery": [
+     "mkक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "mkмосква mkёлка",
+    "analyzeQuery": [
+     "mkмосква",
+     "mkёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "mkελληνικά",
+    "analyzeQuery": [
+     "mkελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "mk東京都に住む",
+    "analyzeQuery": [
+     "mk東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "mk123 mk4 mk5 mk3 mk14 mk2026 mk12 mk06",
+    "analyzeQuery": [
+     "mk123",
+     "mk4",
+     "mk5",
+     "mk3",
+     "mk14",
+     "mk2026",
+     "mk12",
+     "mk06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "mky",
+    "analyzeQuery": [
+     "mky"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
+  "mt": [
+   {
+    "input": "jannar",
+    "analyzeText": "mtjannar",
+    "analyzeQuery": [
+     "mtjannar"
+    ],
+    "untagged": "jannar",
+    "stemWord": [
+     [
+      0,
+      6,
+      "jannar"
+     ]
+    ]
+   },
+   {
+    "input": "tnejn",
+    "analyzeText": "mttnejn",
+    "analyzeQuery": [
+     "mttnejn"
+    ],
+    "untagged": "tnejn",
+    "stemWord": [
+     [
+      0,
+      5,
+      "tnejn"
+     ]
+    ]
+   },
+   {
+    "input": "iċ",
+    "analyzeText": "mtiċ",
+    "analyzeQuery": [
+     "mtiċ"
+    ],
+    "untagged": "iċ",
+    "stemWord": [
+     [
+      0,
+      2,
+      "iċ"
+     ]
+    ]
+   },
+   {
+    "input": "ġermanja",
+    "analyzeText": "mtġermanja",
+    "analyzeQuery": [
+     "mtġermanja"
+    ],
+    "untagged": "ġermanja",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ġermanja"
+     ]
+    ]
+   },
+   {
+    "input": "lussemburgu",
+    "analyzeText": "mtlussemburgu",
+    "analyzeQuery": [
+     "mtlussemburgu"
+    ],
+    "untagged": "lussemburgu",
+    "stemWord": [
+     [
+      0,
+      11,
+      "lussemburgu"
+     ]
+    ]
+   },
+   {
+    "input": "portugall",
+    "analyzeText": "mtportugall",
+    "analyzeQuery": [
+     "mtportugall"
+    ],
+    "untagged": "portugall",
+    "stemWord": [
+     [
+      0,
+      9,
+      "portugall"
+     ]
+    ]
+   },
+   {
+    "input": "unit",
+    "analyzeText": "mtunit",
+    "analyzeQuery": [
+     "mtunit"
+    ],
+    "untagged": "unit",
+    "stemWord": [
+     [
+      0,
+      4,
+      "unit"
+     ]
+    ]
+   },
+   {
+    "input": "spanjol",
+    "analyzeText": "mtspanjol",
+    "analyzeQuery": [
+     "mtspanjol"
+    ],
+    "untagged": "spanjol",
+    "stemWord": [
+     [
+      0,
+      7,
+      "spanjol"
+     ]
+    ]
+   },
+   {
+    "input": "ġorġjan",
+    "analyzeText": "mtġorġjan",
+    "analyzeQuery": [
+     "mtġorġjan"
+    ],
+    "untagged": "ġorġjan",
+    "stemWord": [
+     [
+      0,
+      7,
+      "ġorġjan"
+     ]
+    ]
+   },
+   {
+    "input": "albaniż",
+    "analyzeText": "mtalbaniż",
+    "analyzeQuery": [
+     "mtalbaniż"
+    ],
+    "untagged": "albaniż",
+    "stemWord": [
+     [
+      0,
+      7,
+      "albaniż"
+     ]
+    ]
+   },
+   {
+    "input": "iċ",
+    "analyzeText": "mtiċ",
+    "analyzeQuery": [
+     "mtiċ"
+    ],
+    "untagged": "iċ",
+    "stemWord": [
+     [
+      0,
+      3,
+      "iċ"
+     ]
+    ]
+   },
+   {
+    "input": "ġermanja",
+    "analyzeText": "mtġermanja",
+    "analyzeQuery": [
+     "mtġermanja"
+    ],
+    "untagged": "ġermanja",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ġermanja"
+     ]
+    ]
+   },
+   {
+    "input": "ġorġjan",
+    "analyzeText": "mtġorġjan",
+    "analyzeQuery": [
+     "mtġorġjan"
+    ],
+    "untagged": "ġorġjan",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ġorġjan"
+     ]
+    ]
+   },
+   {
+    "input": "albaniż",
+    "analyzeText": "mtalbaniż",
+    "analyzeQuery": [
+     "mtalbaniż"
+    ],
+    "untagged": "albaniż",
+    "stemWord": [
+     [
+      0,
+      8,
+      "albaniż"
+     ]
+    ]
+   },
+   {
+    "input": "jannar tnejn iċ ġermanja lussemburgu",
+    "analyzeText": "mtjannar mttnejn mtiċ mtġermanja mtlussemburgu",
+    "analyzeQuery": [
+     "mtjannar",
+     "mttnejn",
+     "mtiċ",
+     "mtġermanja",
+     "mtlussemburgu"
+    ],
+    "untagged": "jannar tnejn iċ ġermanja lussemburgu",
+    "stemWord": [
+     [
+      0,
+      6,
+      "jannar"
+     ],
+     [
+      7,
+      12,
+      "tnejn"
+     ],
+     [
+      13,
+      15,
+      "iċ"
+     ],
+     [
+      16,
+      24,
+      "ġermanja"
+     ],
+     [
+      25,
+      36,
+      "lussemburgu"
+     ]
+    ]
+   },
+   {
+    "input": "portugall, unit, spanjol, ġorġjan, albaniż",
+    "analyzeText": "mtportugall mtunit mtspanjol mtġorġjan mtalbaniż",
+    "analyzeQuery": [
+     "mtportugall",
+     "mtunit",
+     "mtspanjol",
+     "mtġorġjan",
+     "mtalbaniż"
+    ],
+    "untagged": "portugall unit spanjol ġorġjan albaniż",
+    "stemWord": [
+     [
+      0,
+      9,
+      "portugall"
+     ],
+     [
+      11,
+      15,
+      "unit"
+     ],
+     [
+      17,
+      24,
+      "spanjol"
+     ],
+     [
+      26,
+      33,
+      "ġorġjan"
+     ],
+     [
+      35,
+      42,
+      "albaniż"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "mtnoche mtnoche mtnoche",
+    "analyzeQuery": [
+     "mtnoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "mthabía mthabía mthabia",
+    "analyzeQuery": [
+     "mthabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "mtcafé mtcafé",
+    "analyzeQuery": [
+     "mtcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "mtlavion mtlavion mtlavion mtdété",
+    "analyzeQuery": [
+     "mtlavion",
+     "mtdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "mtaujourdhui",
+    "analyzeQuery": [
+     "mtaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "mti̇stanbul mtişik mtışık",
+    "analyzeQuery": [
+     "mti̇stanbul",
+     "mtişik",
+     "mtışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "mtﬁnancial mtﬂow",
+    "analyzeQuery": [
+     "mtﬁnancial",
+     "mtﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "mtnaïve mtfaçade",
+    "analyzeQuery": [
+     "mtnaïve",
+     "mtfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "mte mtmail mtco mtop",
+    "analyzeQuery": [
+     "mte",
+     "mtmail",
+     "mtco",
+     "mtop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "mtsofthyphen",
+    "analyzeQuery": [
+     "mtsofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "mtآئینها mtو mtقوانین",
+    "analyzeQuery": [
+     "mtآئینها",
+     "mtو",
+     "mtقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "mtكتاب mtكتابي",
+    "analyzeQuery": [
+     "mtكتاب",
+     "mtكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "mtकिताबें mtपढ़ीं",
+    "analyzeQuery": [
+     "mtकिताबें",
+     "mtपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "mtक़िला",
+    "analyzeQuery": [
+     "mtक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "mtмосква mtёлка",
+    "analyzeQuery": [
+     "mtмосква",
+     "mtёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "mtελληνικά",
+    "analyzeQuery": [
+     "mtελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "mt東京都に住む",
+    "analyzeQuery": [
+     "mt東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "mt123 mt4 mt5 mt3 mt14 mt2026 mt12 mt06",
+    "analyzeQuery": [
+     "mt123",
+     "mt4",
+     "mt5",
+     "mt3",
+     "mt14",
+     "mt2026",
+     "mt12",
+     "mt06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "mty",
+    "analyzeQuery": [
+     "mty"
     ],
     "untagged": "y",
     "stemWord": [
@@ -66616,6 +73221,716 @@
     ]
    }
   ],
+  "sw": [
+   {
+    "input": "januari",
+    "analyzeText": "swjanuari",
+    "analyzeQuery": [
+     "swjanuari"
+    ],
+    "untagged": "januari",
+    "stemWord": [
+     [
+      0,
+      7,
+      "januari"
+     ]
+    ]
+   },
+   {
+    "input": "alhamisi",
+    "analyzeText": "swalhamisi",
+    "analyzeQuery": [
+     "swalhamisi"
+    ],
+    "untagged": "alhamisi",
+    "stemWord": [
+     [
+      0,
+      8,
+      "alhamisi"
+     ]
+    ]
+   },
+   {
+    "input": "croatia",
+    "analyzeText": "swcroatia",
+    "analyzeQuery": [
+     "swcroatia"
+    ],
+    "untagged": "croatia",
+    "stemWord": [
+     [
+      0,
+      7,
+      "croatia"
+     ]
+    ]
+   },
+   {
+    "input": "iran",
+    "analyzeText": "swiran",
+    "analyzeQuery": [
+     "swiran"
+    ],
+    "untagged": "iran",
+    "stemWord": [
+     [
+      0,
+      4,
+      "iran"
+     ]
+    ]
+   },
+   {
+    "input": "uholanzi",
+    "analyzeText": "swuholanzi",
+    "analyzeQuery": [
+     "swuholanzi"
+    ],
+    "untagged": "uholanzi",
+    "stemWord": [
+     [
+      0,
+      8,
+      "uholanzi"
+     ]
+    ]
+   },
+   {
+    "input": "uhispania",
+    "analyzeText": "swuhispania",
+    "analyzeQuery": [
+     "swuhispania"
+    ],
+    "untagged": "uhispania",
+    "stemWord": [
+     [
+      0,
+      9,
+      "uhispania"
+     ]
+    ]
+   },
+   {
+    "input": "kibosnia",
+    "analyzeText": "swkibosnia",
+    "analyzeQuery": [
+     "swkibosnia"
+    ],
+    "untagged": "kibosnia",
+    "stemWord": [
+     [
+      0,
+      8,
+      "kibosnia"
+     ]
+    ]
+   },
+   {
+    "input": "kihindi",
+    "analyzeText": "swkihindi",
+    "analyzeQuery": [
+     "swkihindi"
+    ],
+    "untagged": "kihindi",
+    "stemWord": [
+     [
+      0,
+      7,
+      "kihindi"
+     ]
+    ]
+   },
+   {
+    "input": "kiholanzi",
+    "analyzeText": "swkiholanzi",
+    "analyzeQuery": [
+     "swkiholanzi"
+    ],
+    "untagged": "kiholanzi",
+    "stemWord": [
+     [
+      0,
+      9,
+      "kiholanzi"
+     ]
+    ]
+   },
+   {
+    "input": "kivietinamu",
+    "analyzeText": "swkivietinamu",
+    "analyzeQuery": [
+     "swkivietinamu"
+    ],
+    "untagged": "kivietinamu",
+    "stemWord": [
+     [
+      0,
+      11,
+      "kivietinamu"
+     ]
+    ]
+   },
+   {
+    "input": "januari alhamisi croatia iran uholanzi",
+    "analyzeText": "swjanuari swalhamisi swcroatia swiran swuholanzi",
+    "analyzeQuery": [
+     "swjanuari",
+     "swalhamisi",
+     "swcroatia",
+     "swiran",
+     "swuholanzi"
+    ],
+    "untagged": "januari alhamisi croatia iran uholanzi",
+    "stemWord": [
+     [
+      0,
+      7,
+      "januari"
+     ],
+     [
+      8,
+      16,
+      "alhamisi"
+     ],
+     [
+      17,
+      24,
+      "croatia"
+     ],
+     [
+      25,
+      29,
+      "iran"
+     ],
+     [
+      30,
+      38,
+      "uholanzi"
+     ]
+    ]
+   },
+   {
+    "input": "uhispania, kibosnia, kihindi, kiholanzi, kivietinamu",
+    "analyzeText": "swuhispania swkibosnia swkihindi swkiholanzi swkivietinamu",
+    "analyzeQuery": [
+     "swuhispania",
+     "swkibosnia",
+     "swkihindi",
+     "swkiholanzi",
+     "swkivietinamu"
+    ],
+    "untagged": "uhispania kibosnia kihindi kiholanzi kivietinamu",
+    "stemWord": [
+     [
+      0,
+      9,
+      "uhispania"
+     ],
+     [
+      11,
+      19,
+      "kibosnia"
+     ],
+     [
+      21,
+      28,
+      "kihindi"
+     ],
+     [
+      30,
+      39,
+      "kiholanzi"
+     ],
+     [
+      41,
+      52,
+      "kivietinamu"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "swnoche swnoche swnoche",
+    "analyzeQuery": [
+     "swnoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "swhabía swhabía swhabia",
+    "analyzeQuery": [
+     "swhabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "swcafé swcafé",
+    "analyzeQuery": [
+     "swcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "swlavion swlavion swlavion swdété",
+    "analyzeQuery": [
+     "swlavion",
+     "swdété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "swaujourdhui",
+    "analyzeQuery": [
+     "swaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "swi̇stanbul swişik swışık",
+    "analyzeQuery": [
+     "swi̇stanbul",
+     "swişik",
+     "swışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "swﬁnancial swﬂow",
+    "analyzeQuery": [
+     "swﬁnancial",
+     "swﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "swnaïve swfaçade",
+    "analyzeQuery": [
+     "swnaïve",
+     "swfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "swe swmail swco swop",
+    "analyzeQuery": [
+     "swe",
+     "swmail",
+     "swco",
+     "swop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "swsofthyphen",
+    "analyzeQuery": [
+     "swsofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "swآئینها swو swقوانین",
+    "analyzeQuery": [
+     "swآئینها",
+     "swو",
+     "swقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "swكتاب swكتابي",
+    "analyzeQuery": [
+     "swكتاب",
+     "swكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "swकिताबें swपढ़ीं",
+    "analyzeQuery": [
+     "swकिताबें",
+     "swपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "swक़िला",
+    "analyzeQuery": [
+     "swक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "swмосква swёлка",
+    "analyzeQuery": [
+     "swмосква",
+     "swёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "swελληνικά",
+    "analyzeQuery": [
+     "swελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "sw東京都に住む",
+    "analyzeQuery": [
+     "sw東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "sw123 sw4 sw5 sw3 sw14 sw2026 sw12 sw06",
+    "analyzeQuery": [
+     "sw123",
+     "sw4",
+     "sw5",
+     "sw3",
+     "sw14",
+     "sw2026",
+     "sw12",
+     "sw06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "swy",
+    "analyzeQuery": [
+     "swy"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "sv": [
    {
     "input": "a",
@@ -68546,6 +75861,716 @@
     "analyzeText": "svy",
     "analyzeQuery": [
      "svy"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
+  "tl": [
+   {
+    "input": "enero",
+    "analyzeText": "tlenero",
+    "analyzeQuery": [
+     "tlenero"
+    ],
+    "untagged": "enero",
+    "stemWord": [
+     [
+      0,
+      5,
+      "enero"
+     ]
+    ]
+   },
+   {
+    "input": "huwebes",
+    "analyzeText": "tlhuwebes",
+    "analyzeQuery": [
+     "tlhuwebes"
+    ],
+    "untagged": "huwebes",
+    "stemWord": [
+     [
+      0,
+      7,
+      "huwebes"
+     ]
+    ]
+   },
+   {
+    "input": "croatia",
+    "analyzeText": "tlcroatia",
+    "analyzeQuery": [
+     "tlcroatia"
+    ],
+    "untagged": "croatia",
+    "stemWord": [
+     [
+      0,
+      7,
+      "croatia"
+     ]
+    ]
+   },
+   {
+    "input": "iran",
+    "analyzeText": "tliran",
+    "analyzeQuery": [
+     "tliran"
+    ],
+    "untagged": "iran",
+    "stemWord": [
+     [
+      0,
+      4,
+      "iran"
+     ]
+    ]
+   },
+   {
+    "input": "new",
+    "analyzeText": "tlnew",
+    "analyzeQuery": [
+     "tlnew"
+    ],
+    "untagged": "new",
+    "stemWord": [
+     [
+      0,
+      3,
+      "new"
+     ]
+    ]
+   },
+   {
+    "input": "korea",
+    "analyzeText": "tlkorea",
+    "analyzeQuery": [
+     "tlkorea"
+    ],
+    "untagged": "korea",
+    "stemWord": [
+     [
+      0,
+      5,
+      "korea"
+     ]
+    ]
+   },
+   {
+    "input": "bulgarian",
+    "analyzeText": "tlbulgarian",
+    "analyzeQuery": [
+     "tlbulgarian"
+    ],
+    "untagged": "bulgarian",
+    "stemWord": [
+     [
+      0,
+      9,
+      "bulgarian"
+     ]
+    ]
+   },
+   {
+    "input": "hebrew",
+    "analyzeText": "tlhebrew",
+    "analyzeQuery": [
+     "tlhebrew"
+    ],
+    "untagged": "hebrew",
+    "stemWord": [
+     [
+      0,
+      6,
+      "hebrew"
+     ]
+    ]
+   },
+   {
+    "input": "maltese",
+    "analyzeText": "tlmaltese",
+    "analyzeQuery": [
+     "tlmaltese"
+    ],
+    "untagged": "maltese",
+    "stemWord": [
+     [
+      0,
+      7,
+      "maltese"
+     ]
+    ]
+   },
+   {
+    "input": "ukranian",
+    "analyzeText": "tlukranian",
+    "analyzeQuery": [
+     "tlukranian"
+    ],
+    "untagged": "ukranian",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ukranian"
+     ]
+    ]
+   },
+   {
+    "input": "enero huwebes croatia iran new",
+    "analyzeText": "tlenero tlhuwebes tlcroatia tliran tlnew",
+    "analyzeQuery": [
+     "tlenero",
+     "tlhuwebes",
+     "tlcroatia",
+     "tliran",
+     "tlnew"
+    ],
+    "untagged": "enero huwebes croatia iran new",
+    "stemWord": [
+     [
+      0,
+      5,
+      "enero"
+     ],
+     [
+      6,
+      13,
+      "huwebes"
+     ],
+     [
+      14,
+      21,
+      "croatia"
+     ],
+     [
+      22,
+      26,
+      "iran"
+     ],
+     [
+      27,
+      30,
+      "new"
+     ]
+    ]
+   },
+   {
+    "input": "korea, bulgarian, hebrew, maltese, ukranian",
+    "analyzeText": "tlkorea tlbulgarian tlhebrew tlmaltese tlukranian",
+    "analyzeQuery": [
+     "tlkorea",
+     "tlbulgarian",
+     "tlhebrew",
+     "tlmaltese",
+     "tlukranian"
+    ],
+    "untagged": "korea bulgarian hebrew maltese ukranian",
+    "stemWord": [
+     [
+      0,
+      5,
+      "korea"
+     ],
+     [
+      7,
+      16,
+      "bulgarian"
+     ],
+     [
+      18,
+      24,
+      "hebrew"
+     ],
+     [
+      26,
+      33,
+      "maltese"
+     ],
+     [
+      35,
+      43,
+      "ukranian"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "tlnoche tlnoche tlnoche",
+    "analyzeQuery": [
+     "tlnoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "tlhabía tlhabía tlhabia",
+    "analyzeQuery": [
+     "tlhabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "tlcafé tlcafé",
+    "analyzeQuery": [
+     "tlcafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "tllavion tllavion tllavion tldété",
+    "analyzeQuery": [
+     "tllavion",
+     "tldété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "tlaujourdhui",
+    "analyzeQuery": [
+     "tlaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "tli̇stanbul tlişik tlışık",
+    "analyzeQuery": [
+     "tli̇stanbul",
+     "tlişik",
+     "tlışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "tlﬁnancial tlﬂow",
+    "analyzeQuery": [
+     "tlﬁnancial",
+     "tlﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "tlnaïve tlfaçade",
+    "analyzeQuery": [
+     "tlnaïve",
+     "tlfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "tle tlmail tlco tlop",
+    "analyzeQuery": [
+     "tle",
+     "tlmail",
+     "tlco",
+     "tlop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "tlsofthyphen",
+    "analyzeQuery": [
+     "tlsofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "tlآئینها tlو tlقوانین",
+    "analyzeQuery": [
+     "tlآئینها",
+     "tlو",
+     "tlقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "tlكتاب tlكتابي",
+    "analyzeQuery": [
+     "tlكتاب",
+     "tlكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "tlकिताबें tlपढ़ीं",
+    "analyzeQuery": [
+     "tlकिताबें",
+     "tlपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "tlक़िला",
+    "analyzeQuery": [
+     "tlक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "tlмосква tlёлка",
+    "analyzeQuery": [
+     "tlмосква",
+     "tlёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "tlελληνικά",
+    "analyzeQuery": [
+     "tlελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "tl東京都に住む",
+    "analyzeQuery": [
+     "tl東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "tl123 tl4 tl5 tl3 tl14 tl2026 tl12 tl06",
+    "analyzeQuery": [
+     "tl123",
+     "tl4",
+     "tl5",
+     "tl3",
+     "tl14",
+     "tl2026",
+     "tl12",
+     "tl06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "tly",
+    "analyzeQuery": [
+     "tly"
     ],
     "untagged": "y",
     "stemWord": [
@@ -76442,6 +84467,716 @@
     "analyzeText": "uky",
     "analyzeQuery": [
      "uky"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
+  "cy": [
+   {
+    "input": "ionawr",
+    "analyzeText": "cyionawr",
+    "analyzeQuery": [
+     "cyionawr"
+    ],
+    "untagged": "ionawr",
+    "stemWord": [
+     [
+      0,
+      6,
+      "ionawr"
+     ]
+    ]
+   },
+   {
+    "input": "iau",
+    "analyzeText": "cyiau",
+    "analyzeQuery": [
+     "cyiau"
+    ],
+    "untagged": "iau",
+    "stemWord": [
+     [
+      0,
+      3,
+      "iau"
+     ]
+    ]
+   },
+   {
+    "input": "tsieina",
+    "analyzeText": "cytsieina",
+    "analyzeQuery": [
+     "cytsieina"
+    ],
+    "untagged": "tsieina",
+    "stemWord": [
+     [
+      0,
+      7,
+      "tsieina"
+     ]
+    ]
+   },
+   {
+    "input": "india",
+    "analyzeText": "cyindia",
+    "analyzeQuery": [
+     "cyindia"
+    ],
+    "untagged": "india",
+    "stemWord": [
+     [
+      0,
+      5,
+      "india"
+     ]
+    ]
+   },
+   {
+    "input": "moroco",
+    "analyzeText": "cymoroco",
+    "analyzeQuery": [
+     "cymoroco"
+    ],
+    "untagged": "moroco",
+    "stemWord": [
+     [
+      0,
+      6,
+      "moroco"
+     ]
+    ]
+   },
+   {
+    "input": "affrica",
+    "analyzeText": "cyaffrica",
+    "analyzeQuery": [
+     "cyaffrica"
+    ],
+    "untagged": "affrica",
+    "stemWord": [
+     [
+      0,
+      7,
+      "affrica"
+     ]
+    ]
+   },
+   {
+    "input": "belarwseg",
+    "analyzeText": "cybelarwseg",
+    "analyzeQuery": [
+     "cybelarwseg"
+    ],
+    "untagged": "belarwseg",
+    "stemWord": [
+     [
+      0,
+      9,
+      "belarwseg"
+     ]
+    ]
+   },
+   {
+    "input": "hebraeg",
+    "analyzeText": "cyhebraeg",
+    "analyzeQuery": [
+     "cyhebraeg"
+    ],
+    "untagged": "hebraeg",
+    "stemWord": [
+     [
+      0,
+      7,
+      "hebraeg"
+     ]
+    ]
+   },
+   {
+    "input": "malteg",
+    "analyzeText": "cymalteg",
+    "analyzeQuery": [
+     "cymalteg"
+    ],
+    "untagged": "malteg",
+    "stemWord": [
+     [
+      0,
+      6,
+      "malteg"
+     ]
+    ]
+   },
+   {
+    "input": "fietnameg",
+    "analyzeText": "cyfietnameg",
+    "analyzeQuery": [
+     "cyfietnameg"
+    ],
+    "untagged": "fietnameg",
+    "stemWord": [
+     [
+      0,
+      9,
+      "fietnameg"
+     ]
+    ]
+   },
+   {
+    "input": "ionawr iau tsieina india moroco",
+    "analyzeText": "cyionawr cyiau cytsieina cyindia cymoroco",
+    "analyzeQuery": [
+     "cyionawr",
+     "cyiau",
+     "cytsieina",
+     "cyindia",
+     "cymoroco"
+    ],
+    "untagged": "ionawr iau tsieina india moroco",
+    "stemWord": [
+     [
+      0,
+      6,
+      "ionawr"
+     ],
+     [
+      7,
+      10,
+      "iau"
+     ],
+     [
+      11,
+      18,
+      "tsieina"
+     ],
+     [
+      19,
+      24,
+      "india"
+     ],
+     [
+      25,
+      31,
+      "moroco"
+     ]
+    ]
+   },
+   {
+    "input": "affrica, belarwseg, hebraeg, malteg, fietnameg",
+    "analyzeText": "cyaffrica cybelarwseg cyhebraeg cymalteg cyfietnameg",
+    "analyzeQuery": [
+     "cyaffrica",
+     "cybelarwseg",
+     "cyhebraeg",
+     "cymalteg",
+     "cyfietnameg"
+    ],
+    "untagged": "affrica belarwseg hebraeg malteg fietnameg",
+    "stemWord": [
+     [
+      0,
+      7,
+      "affrica"
+     ],
+     [
+      9,
+      18,
+      "belarwseg"
+     ],
+     [
+      20,
+      27,
+      "hebraeg"
+     ],
+     [
+      29,
+      35,
+      "malteg"
+     ],
+     [
+      37,
+      46,
+      "fietnameg"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "cynoche cynoche cynoche",
+    "analyzeQuery": [
+     "cynoche"
+    ],
+    "untagged": "noche noche noche",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noche"
+     ],
+     [
+      6,
+      11,
+      "noche"
+     ],
+     [
+      12,
+      17,
+      "noche"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "cyhabía cyhabía cyhabia",
+    "analyzeQuery": [
+     "cyhabía"
+    ],
+    "untagged": "había había habia",
+    "stemWord": [
+     [
+      0,
+      5,
+      "había"
+     ],
+     [
+      6,
+      11,
+      "había"
+     ],
+     [
+      12,
+      17,
+      "habia"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "cycafé cycafé",
+    "analyzeQuery": [
+     "cycafé"
+    ],
+    "untagged": "café café",
+    "stemWord": [
+     [
+      0,
+      5,
+      "café"
+     ],
+     [
+      6,
+      10,
+      "café"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "cylavion cylavion cylavion cydété",
+    "analyzeQuery": [
+     "cylavion",
+     "cydété"
+    ],
+    "untagged": "lavion lavion lavion dété",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dété"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "cyaujourdhui",
+    "analyzeQuery": [
+     "cyaujourdhui"
+    ],
+    "untagged": "aujourdhui",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhui"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "cyi̇stanbul cyişik cyışık",
+    "analyzeQuery": [
+     "cyi̇stanbul",
+     "cyişik",
+     "cyışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "cyﬁnancial cyﬂow",
+    "analyzeQuery": [
+     "cyﬁnancial",
+     "cyﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "cynaïve cyfaçade",
+    "analyzeQuery": [
+     "cynaïve",
+     "cyfaçade"
+    ],
+    "untagged": "naïve façade",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïve"
+     ],
+     [
+      6,
+      12,
+      "façade"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "cye cymail cyco cyop",
+    "analyzeQuery": [
+     "cye",
+     "cymail",
+     "cyco",
+     "cyop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "cysofthyphen",
+    "analyzeQuery": [
+     "cysofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "cyآئینها cyو cyقوانین",
+    "analyzeQuery": [
+     "cyآئینها",
+     "cyو",
+     "cyقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "cyكتاب cyكتابي",
+    "analyzeQuery": [
+     "cyكتاب",
+     "cyكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "cyकिताबें cyपढ़ीं",
+    "analyzeQuery": [
+     "cyकिताबें",
+     "cyपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "cyक़िला",
+    "analyzeQuery": [
+     "cyक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "cyмосква cyёлка",
+    "analyzeQuery": [
+     "cyмосква",
+     "cyёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "cyελληνικά",
+    "analyzeQuery": [
+     "cyελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "cy東京都に住む",
+    "analyzeQuery": [
+     "cy東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "cy123 cy4 cy5 cy3 cy14 cy2026 cy12 cy06",
+    "analyzeQuery": [
+     "cy123",
+     "cy4",
+     "cy5",
+     "cy3",
+     "cy14",
+     "cy2026",
+     "cy12",
+     "cy06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "cyy",
+    "analyzeQuery": [
+     "cyy"
     ],
     "untagged": "y",
     "stemWord": [

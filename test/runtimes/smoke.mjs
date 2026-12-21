@@ -20,7 +20,7 @@ const check = (name, got, want) => {
 };
 const analyzer = (tag) => createAnalyzer(findLanguage(tag, languages));
 
-check('languages', languages.length, 45);
+check('languages', languages.length, 57);
 check('Spanish stems, tagged', createAnalyzer(spanish).analyzeText('Las noches de verano'), 'eslas esnoch esde esveran');
 check('Turkish dotted and dotless I (ICU)', analyzer('tr').analyzeText('IŞIK'), analyzer('tr').analyzeText('ışık'));
 check('Hindi word kept whole (Unicode marks)', analyzer('hi').analyzeText('किताबें').split(' ').length, 1);
