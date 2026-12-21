@@ -130,7 +130,7 @@ export interface SearchTable {
    *
    * ```ts
    * const marks = docs.highlighter(userInput, spanish);
-   * const pieces = marks.snippet(row.body, { length: 200 }); // [{ text, hit }, …]
+   * const pieces = marks.snippet(row.body, undefined, { maxLength: 200 }); // [{ text, hit }, …]
    * ```
    */
   highlighter(query: TextInput, languages: Languages, options?: MatchOptions): Highlighter;

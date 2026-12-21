@@ -14,9 +14,10 @@ export interface HighlightPiece {
   readonly hit: boolean;
 }
 
+/** How {@link Highlighter.snippet} cuts the text. */
 export interface SnippetOptions {
-  /** The longest snippet, in characters, not counting the ellipses. Default 200. */
-  length?: number;
+  /** The longest snippet, in characters (UTF-16 code units), not counting the ellipses. Default 200. */
+  maxLength?: number;
   /** Put before or after a snippet that doesn't start or end with the text. Default `…`. */
   ellipsis?: string;
 }
@@ -42,10 +43,11 @@ export interface Highlighter {
   /** The whole text, in pieces, each marked when the search matched it. */
   pieces(text: TextInput, languages?: Languages): HighlightPiece[];
   /**
-   * A part of the text around the matches, at most `length` characters, in pieces: the window
+   * A part of the text around the matches, at most `maxLength` characters, in pieces: the window
    * with the most different query terms, cut at word boundaries. Short text is returned whole.
+   * @param languages The row's languages, as for {@link Highlighter.ranges}; `undefined` for the query's.
    */
-  snippet(text: TextInput, options?: SnippetOptions, languages?: Languages): HighlightPiece[];
+  snippet(text: TextInput, languages?: Languages, options?: SnippetOptions): HighlightPiece[];
 }
 
 /** FTS5's tokens under TOKENIZER: runs of letters, numbers, private use characters and marks. */
@@ -203,9 +205,14 @@ export function createHighlighter(
       const s = asText(text);
       return toPieces(s, ranges(s, languages), 0, s.length);
     },
-    snippet: (text, options = {}, languages) => {
-      const { length = 200, ellipsis = '…' } = options;
-      if (!Number.isInteger(length) || length < 1) throw new RangeError(`length must be a positive integer, got ${length}`);
+    snippet: (text, languages, options = {}) => {
+      // Before 0.1.0-alpha.8 the options came second: say so rather than read them as a language.
+      if (languages && !Array.isArray(languages) && typeof (languages as { createStemmer?: unknown }).createStemmer !== 'function') {
+        throw new TypeError('snippet() takes (text, languages, options): pass undefined for the query\'s languages');
+      }
+      if ('length' in options) throw new TypeError('SnippetOptions.length is now maxLength');
+      const { maxLength: length = 200, ellipsis = '…' } = options;
+      if (!Number.isInteger(length) || length < 1) throw new RangeError(`maxLength must be a positive integer, got ${length}`);
       const s = asText(text);
       const analyzers = rowAnalyzers(languages);
       const found = hits(s, analyzers).sort((a, b) => a.start - b.start);

@@ -90,7 +90,7 @@ describe('snippet', () => {
   const text = `${filler(40)} una noche de verano ${filler(40)} otra noche ${filler(10)}`;
 
   it('picks the window with the most different terms, cut at word boundaries', () => {
-    const pieces = docs.highlighter('noche verano', spanish).snippet(text, { length: 120 });
+    const pieces = docs.highlighter('noche verano', spanish).snippet(text, undefined, { maxLength: 120 });
     const s = show(pieces);
     expect(s).toContain('una [noche] de [verano]');
     expect(s.startsWith('… palabra')).toBe(true);
@@ -102,19 +102,24 @@ describe('snippet', () => {
   });
 
   it('returns short text whole, and the start when nothing matched', () => {
-    expect(show(docs.highlighter('noche', spanish).snippet('una noche', { length: 120 }))).toBe('una [noche]');
-    const none = docs.highlighter('playa', spanish).snippet(text, { length: 50, ellipsis: '...' });
+    expect(show(docs.highlighter('noche', spanish).snippet('una noche', undefined, { maxLength: 120 }))).toBe('una [noche]');
+    const none = docs.highlighter('playa', spanish).snippet(text, undefined, { maxLength: 50, ellipsis: '...' });
     expect(show(none)).toMatch(/^palabra0 .* \.\.\.$/);
   });
 
   it('cuts text without spaces in the middle rather than return nothing', () => {
     const long = '東'.repeat(500);
-    const pieces = docs.highlighter('x', null).snippet(long, { length: 100 });
+    const pieces = docs.highlighter('x', null).snippet(long, undefined, { maxLength: 100 });
     expect(pieces.map((p) => p.text).join('')).toBe(`${'東'.repeat(100)} …`);
   });
 
   it('rejects a bad length', () => {
-    expect(() => docs.highlighter('x', null).snippet('x', { length: 0 })).toThrow(RangeError);
+    expect(() => docs.highlighter('x', null).snippet('x', undefined, { maxLength: 0 })).toThrow(RangeError);
+    // The order and name before 0.1.0-alpha.8 say what changed, rather than misread the options.
+    const old = docs.highlighter('x', null) as unknown as { snippet(t: string, ...rest: unknown[]): unknown };
+    expect(() => old.snippet('x', { length: 100 })).toThrow(/\(text, languages, options\)/);
+    expect(() => old.snippet('x', undefined, { length: 100 })).toThrow(/maxLength/);
+    expect(docs.highlighter('noche', spanish).snippet('una noche', [spanish])).toEqual(docs.highlighter('noche', spanish).snippet('una noche'));
   });
 });
 

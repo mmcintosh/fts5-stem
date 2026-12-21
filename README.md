@@ -74,7 +74,7 @@ if (match) {
     .all();
   // Highlighting what matched: one highlighter per query, for every row and column.
   const marks = docs.highlighter(userInput, spanish);
-  const snippets = results.map((r) => marks.snippet(r.body, { length: 200 })); // [{ text, hit }, …]
+  const snippets = results.map((r) => marks.snippet(r.body)); // [{ text, hit }, …], up to 200 characters
 }
 ```
 
@@ -276,9 +276,9 @@ Words are compared after case and accent folding, so "MAS" and "más" both match
 
 `highlighter()` takes the same arguments as `match()` and marks what it matched: words matched exactly or through their stems (whole), phrases where their words come in order, and the prefix being typed. Excluded words and stop words left out of the query aren't marked.
 
-`pieces(text)` gives the whole text in pieces, `{ text, hit }`. `snippet(text, { length })` gives the part with the most different query words, cut at word boundaries, with `…` where it was cut. `ranges(text)` gives the offsets. The pieces are plain text, not HTML, so put them in the page as text (or escape them) and wrap the hits in `<mark>`.
+`pieces(text)` gives the whole text in pieces, `{ text, hit }`. `snippet(text, languages, { maxLength })` gives the part with the most different query words, cut at word boundaries, with `…` where it was cut. `ranges(text)` gives the offsets. The pieces are plain text, not HTML, so put them in the page as text (or escape them) and wrap the hits in `<mark>`.
 
-Stems are matched in the row's languages. Pass them when they differ from the query's (`marks.snippet(r.body, {}, rowLanguages)`). The marks follow the documented tokenizer; with another one, exact matches may be marked differently.
+Stems are matched in the row's languages. Pass them when they differ from the query's (`marks.snippet(r.body, rowLanguages)`); `undefined` means the query's. The marks follow the documented tokenizer; with another one, exact matches may be marked differently.
 
 ### Weights
 
