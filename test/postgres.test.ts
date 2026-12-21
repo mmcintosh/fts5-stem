@@ -35,8 +35,8 @@ beforeAll(async () => {
 afterAll(() => client?.close());
 
 /** A fresh table: dropped first, so a server keeps nothing from a run before. */
-const fresh = async (table: { createSql(): string[]; dropSql(): string }) => {
-  await client.query(table.dropSql());
+const fresh = async (table: { createSql(): string[]; dropSql(): string[] }) => {
+  for (const sql of table.dropSql()) await client.query(sql);
   for (const sql of table.createSql()) await client.query(sql);
 };
 const ids = async (table: string, column: string, query: string | null) =>
@@ -153,13 +153,23 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
 
   it('runs the migration twice, keeping the fingerprint recorded first', async () => {
     const t = definePostgresTable({ name: 'migrated', columns: ['body'], idType: 'text' });
-    await client.query(t.dropSql());
+    for (const sql of t.dropSql()) await client.query(sql);
     for (const sql of t.migrationSql()) await client.query(sql);
     for (const sql of t.migrationSql()) await client.query(sql);
     const { sql, params } = t.readFingerprint();
     expect((await client.query(sql, params)).rows[0]?.value).toBe(t.fingerprint);
     await client.query(t.insertSql(), t.insertParams('a-1', french, ["L'été"]));
     expect((await client.query('SELECT id FROM migrated WHERE search @@ $1::tsquery', [t.match('été', french)])).rows).toEqual([{ id: 'a-1' }]);
+  });
+
+  it('is current after dropping the table and running the new migration, as the docs say', async () => {
+    const t = definePostgresTable({ name: 'migrated', columns: ['body'], idType: 'text' });
+    const wider = definePostgresTable({ name: 'migrated', columns: ['body', 'summary'], idType: 'text' });
+    for (const sql of t.dropSql()) await client.query(sql);
+    for (const sql of t.migrationSql()) await client.query(sql);
+    for (const sql of t.dropSql()) await client.query(sql);
+    for (const sql of wider.migrationSql()) await client.query(sql);
+    expect(await wider.upgrade(postgresRunner(client), { languages: [french] })).toEqual({ status: 'current', rows: 0 });
   });
 });
 

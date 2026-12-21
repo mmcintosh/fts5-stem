@@ -113,6 +113,21 @@ describe('upgrade', () => {
     expect(await wider.upgrade(runner, { languages })).toEqual({ status: 'table', rows: 0 });
     expect(await stored(runner)).toBe(docs.fingerprint);
   });
+
+  it('is current after dropping the table and running the new migration, as the docs say', async () => {
+    const { db, runner } = await setUp();
+    const wider = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body', 'summary'] });
+    for (const sql of docs.dropSql()) db.exec(sql);
+    for (const sql of wider.migrationSql()) db.exec(sql);
+    expect(await stored(runner)).toBe(wider.fingerprint);
+    expect(await wider.upgrade(runner, { languages })).toEqual({ status: 'current', rows: 0 });
+  });
+
+  it('drops a table on a database with no fingerprint table yet', () => {
+    const db = new DatabaseSync(':memory:');
+    for (const sql of docs.dropSql()) db.exec(sql);
+    expect(db.prepare(`SELECT count(*) AS n FROM ${META_TABLE}`).get()).toEqual({ n: 0 });
+  });
 });
 
 describe('sqliteRunner', () => {
@@ -162,7 +177,7 @@ describe('Kysely', () => {
               for (const s of statements) await sql.raw(s).execute(k);
             },
             down: async (k) => {
-              await sql.raw(docs.dropSql()).execute(k);
+              for (const s of docs.dropSql()) await sql.raw(s).execute(k);
             },
           },
         }),

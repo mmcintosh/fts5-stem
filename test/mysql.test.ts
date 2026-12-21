@@ -28,8 +28,8 @@ afterAll(() => connection?.end());
 
 const query = async (sql: string, params: unknown[] = []) => (await connection.query(sql, params))[0] as Record<string, unknown>[];
 /** A fresh table: dropped first, so a server keeps nothing from a run before. */
-const fresh = async (table: { createSql(): string[]; dropSql(): string }) => {
-  await query(table.dropSql());
+const fresh = async (table: { createSql(): string[]; dropSql(): string[] }) => {
+  for (const sql of table.dropSql()) await query(sql);
   for (const sql of table.createSql()) await query(sql);
 };
 const ids = async (table: { name: string; matchSql(): string }, q: string | null) =>
@@ -155,13 +155,23 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
 
   it('runs the migration twice, keeping the fingerprint recorded first', async () => {
     const t = defineMysqlTable({ name: 'migrated', columns: ['body'], idType: 'VARCHAR(64)' });
-    await query(t.dropSql());
+    for (const sql of t.dropSql()) await query(sql);
     for (const sql of t.migrationSql()) await query(sql);
     for (const sql of t.migrationSql()) await query(sql);
     const { sql, params } = t.readFingerprint();
     expect((await query(sql, params))[0]?.value).toBe(t.fingerprint);
     await query(t.insertSql(), t.insertParams('a-1', french, ["L'été"]));
     expect(await query(`SELECT id FROM migrated WHERE ${t.matchSql()}`, [t.match('été', french)])).toEqual([{ id: 'a-1' }]);
+  });
+
+  it('is current after dropping the table and running the new migration, as the docs say', async () => {
+    const t = defineMysqlTable({ name: 'migrated', columns: ['body'], idType: 'VARCHAR(64)' });
+    const wider = defineMysqlTable({ name: 'migrated', columns: ['body', 'summary'], idType: 'VARCHAR(64)' });
+    for (const sql of t.dropSql()) await query(sql);
+    for (const sql of t.migrationSql()) await query(sql);
+    for (const sql of t.dropSql()) await query(sql);
+    for (const sql of wider.migrationSql()) await query(sql);
+    expect(await wider.upgrade(mysqlRunner(connection), { languages: [french] })).toEqual({ status: 'current', rows: 0 });
   });
 });
 
