@@ -15,6 +15,7 @@ import {
   type RankOptions,
   type RebuildOptions,
   rebuildRows,
+  weightsOf,
   type SqlRunner,
   type SqlStatement,
   type SqlValue,
@@ -50,11 +51,12 @@ export {
  */
 export const TOKENIZER = "unicode61 remove_diacritics 2 categories 'L* N* Co M*'";
 
-export interface SearchTableOptions {
+/** Describes an FTS5 search table: see {@link defineSearchTable}. `C` is the text columns' names. */
+export interface SearchTableOptions<C extends string = string> {
   /** The FTS5 table's name. Letters, digits and underscores. */
   name: string;
   /** The text columns, for example `['title', 'body']`. Each gets a stem column next to it. */
-  columns: readonly string[];
+  columns: readonly C[];
   /** The suffix of each stem column's name. Default `_stem`. */
   stemSuffix?: string;
   /**
@@ -68,9 +70,16 @@ export interface SearchTableOptions {
   tokenizer?: string;
 }
 
-export interface SearchTable {
+/**
+ * An FTS5 search table, from {@link defineSearchTable}: the SQL to create, fill, query and rank it,
+ * and its fingerprint. `C` is the text columns' names.
+ */
+export interface SearchTable<C extends string = string> {
+  /** The FTS5 table's name. */
   readonly name: string;
-  readonly columns: readonly string[];
+  /** The text columns, in order. */
+  readonly columns: readonly C[];
+  /** The stem column next to each text column, in the same order. */
   readonly stemColumns: readonly string[];
   /** The unindexed column with each row's language codes. */
   readonly languageColumn: string;
@@ -136,8 +145,15 @@ export interface SearchTable {
    * ```
    */
   highlighter(query: TextInput, languages: Languages, options?: MatchOptions): Highlighter;
-  /** A `bm25(<name>, …)` expression with a weight for every column, for ORDER BY (lower is better). */
-  rank(options?: RankOptions): string;
+  /** `<name> MATCH ?`, for WHERE, with match()'s expression as its parameter. */
+  matchSql(): string;
+  /**
+   * A `bm25(<name>, …)` expression with a weight for every column. Lower is better, so ORDER BY it
+   * ascending; {@link SearchTable.orderBySql} adds the direction.
+   */
+  rank(options?: RankOptions<C>): string;
+  /** rank() with its direction, for ORDER BY: `bm25(<name>, …) ASC`, best first. */
+  orderBySql(options?: RankOptions<C>): string;
 }
 
 
@@ -152,12 +168,12 @@ export interface SearchTable {
  * await db.prepare(docs.insertSql()).bind(...docs.insertParams(id, spanish, [title, body])).run();
  * const match = docs.match(userInput, spanish);
  * if (match) {
- *   const sql = `SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank({ weights: { title: 5 } })} LIMIT 20`;
+ *   const sql = `SELECT rowid FROM docs_fts WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql({ weights: { title: 5 } })} LIMIT 20`;
  *   const { results } = await db.prepare(sql).bind(match).all();
  * }
  * ```
  */
-export function defineSearchTable(options: SearchTableOptions): SearchTable {
+export function defineSearchTable<const C extends string>(options: SearchTableOptions<C>): SearchTable<C> {
   const { name, columns, stemSuffix = '_stem', languageColumn = 'lang', tag = true, tokenizer = TOKENIZER } = options;
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
@@ -191,6 +207,14 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
     sql: `INSERT INTO ${META_TABLE} (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value`,
     params: [name, fingerprint],
   });
+
+  const rank = ({ weights, stemWeight = 4 }: RankOptions<C> = {}) => {
+    const w = weightsOf(columns, weights ?? {});
+    for (const x of [...w, stemWeight]) {
+      if (!Number.isFinite(x) || x < 0) throw new RangeError(`Weights must be finite and not negative, got ${x}`);
+    }
+    return `bm25(${name}, ${[...w, ...w.map((x) => x * stemWeight)].join(', ')})`;
+  };
 
   const select = `SELECT rowid AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
   const rebuildStems = (runner: SqlRunner, rebuildOptions: RebuildOptions) =>
@@ -265,12 +289,8 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
       const terms = plan(query, queryAnalyzers, tag, matchOptions).groups.flatMap((g) => g.flatMap((t) => t.parts ?? [t]));
       return createHighlighter(terms, queryAnalyzers, analyzersFor);
     },
-    rank: ({ weights = {}, stemWeight = 4 } = {}) => {
-      const w = columns.map((c) => weights[c] ?? 1);
-      for (const x of [...w, stemWeight]) {
-        if (!Number.isFinite(x) || x < 0) throw new RangeError(`Weights must be finite and not negative, got ${x}`);
-      }
-      return `bm25(${name}, ${[...w, ...w.map((x) => x * stemWeight)].join(', ')})`;
-    },
+    matchSql: () => `${name} MATCH ?`,
+    rank,
+    orderBySql: (rankOptions) => `${rank(rankOptions)} ASC`,
   };
 }

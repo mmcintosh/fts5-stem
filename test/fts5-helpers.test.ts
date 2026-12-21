@@ -32,7 +32,7 @@ const search = (db: DatabaseSync, table: SearchTable, match: string | null) =>
   match === null
     ? []
     : db
-        .prepare(`SELECT rowid FROM ${table.name} WHERE ${table.name} MATCH ? ORDER BY ${table.rank({ weights: { title: 5 } })}`)
+        .prepare(`SELECT rowid FROM ${table.name} WHERE ${table.matchSql()} ORDER BY ${table.orderBySql({ weights: table.columns.includes('title') ? { title: 5 } : {} })}`)
         .all(match)
         .map((r) => Number(r.rowid));
 
@@ -154,6 +154,10 @@ describe('defineSearchTable', () => {
     expect(docs.rank({ stemWeight: 1 })).toBe('bm25(docs_fts, 1, 1, 1, 1)');
     expect(docs.rank({ weights: { title: 5 }, stemWeight: 2 })).toBe('bm25(docs_fts, 5, 1, 10, 2)');
     expect(() => docs.rank({ stemWeight: -1 })).toThrow(RangeError);
+    // @ts-expect-error titel isn't a column
+    expect(() => docs.rank({ weights: { titel: 5 } })).toThrow(/isn't a column/);
+    expect(docs.matchSql()).toBe('docs_fts MATCH ?');
+    expect(docs.orderBySql({ weights: { title: 5 } })).toBe('bm25(docs_fts, 5, 1, 20, 4) ASC');
   });
 });
 

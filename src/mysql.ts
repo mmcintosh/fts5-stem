@@ -17,6 +17,7 @@ import {
   plan,
   type RebuildOptions,
   rebuildRows,
+  weightsOf,
   type SqlRunner,
   type SqlStatement,
   type SqlValue,
@@ -28,11 +29,12 @@ import {
   upgradeWith,
 } from './search';
 
-export interface MysqlTableOptions {
+/** Describes a MySQL or MariaDB search table: see {@link defineMysqlTable}. `C` is the text columns' names. */
+export interface MysqlTableOptions<C extends string = string> {
   /** The table's name. Letters, digits and underscores. */
   name: string;
   /** The text columns, for example `['title', 'body']`. */
-  columns: readonly string[];
+  columns: readonly C[];
   /** The key column's name. Default `id`. */
   idColumn?: string;
   /** The key column's type. Default `BIGINT`; `VARCHAR(64)`, `CHAR(36)` and `INT` work too. */
@@ -48,7 +50,7 @@ export interface MysqlTableOptions {
    * InnoDB has no column weights, and a word written 5 times counts 5 times. Whole numbers from 1
    * to 20; a column not given is 1. Changing them rebuilds the search text in place, as {@link MysqlTable.upgrade} does.
    */
-  weights?: Readonly<Record<string, number>>;
+  weights?: Readonly<Partial<Record<C, number>>>;
 }
 
 /**
@@ -59,11 +61,20 @@ export interface MysqlClientLike {
   query(sql: string, params?: unknown[]): Promise<unknown>;
 }
 
-export interface MysqlTable {
+/**
+ * A MySQL or MariaDB search table, from {@link defineMysqlTable}: the SQL to create, fill, query and
+ * rank it, and its fingerprint. `C` is the text columns' names.
+ */
+export interface MysqlTable<C extends string = string> {
+  /** The table's name. */
   readonly name: string;
-  readonly columns: readonly string[];
+  /** The text columns, in order. */
+  readonly columns: readonly C[];
+  /** The key column. */
   readonly idColumn: string;
+  /** The column with each row's language codes. */
   readonly languageColumn: string;
+  /** The FULLTEXT-indexed column with the words and stems of every column. */
   readonly searchColumn: string;
   /**
    * What the stored index depends on: the analyzer version, the tag option, the form of the search
@@ -119,10 +130,13 @@ export interface MysqlTable {
   /** Marks what {@link MysqlTable.match} matched in a row's text, as the FTS5 table's highlighter does. */
   highlighter(query: TextInput, languages: Languages, options?: MatchOptions): Highlighter;
   /**
-   * InnoDB's relevance for ORDER BY, highest first (`DESC`): the same expression as matchSql(), so
-   * it takes match()'s query as a parameter again. MySQL computes it once.
+   * InnoDB's relevance, highest best: the same expression as matchSql(), so it takes match()'s query
+   * as a parameter again (MySQL computes it once). Columns are weighted by the table's `weights`
+   * option. {@link MysqlTable.orderBySql} adds the direction.
    */
   rank(): string;
+  /** rank() with its direction, for ORDER BY: `MATCH(…) AGAINST(? IN BOOLEAN MODE) DESC`, best first. */
+  orderBySql(): string;
 }
 
 /**
@@ -200,13 +214,13 @@ const render = (node: Node): string => {
  * await connection.query(docs.insertSql(), docs.insertParams(id, spanish, [title, body]));
  * const query = docs.match(userInput, spanish);
  * if (query) {
- *   const sql = `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.rank()} DESC LIMIT 20`;
+ *   const sql = `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql()} LIMIT 20`;
  *   const [rows] = await connection.query(sql, [query, query]);
  * }
  * ```
  */
-export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
-  const { name, columns, idColumn = 'id', idType = 'BIGINT', languageColumn = 'lang', searchColumn = 'search', tag = true, weights = {} } = options;
+export function defineMysqlTable<const C extends string>(options: MysqlTableOptions<C>): MysqlTable<C> {
+  const { name, columns, idColumn = 'id', idType = 'BIGINT', languageColumn = 'lang', searchColumn = 'search', tag = true, weights } = options;
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
   for (const c of columns) checkIdentifier('Column name', c);
@@ -219,8 +233,7 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
     throw new RangeError('Column names must be unique (MySQL compares them without case)');
   }
 
-  for (const c of Object.keys(weights)) if (!columns.includes(c)) throw new RangeError(`weights names "${c}", which isn't a column`);
-  const repeats = columns.map((c) => weights[c] ?? 1);
+  const repeats = weightsOf(columns, weights ?? {});
   for (const r of repeats) if (!Number.isInteger(r) || r < 1 || r > 20) throw new RangeError(`Weights must be whole numbers from 1 to 20, got ${r}`);
   const { fingerprint, status } = fingerprintOf(
     { tag, text: TEXT_FORM, weights: repeats },
@@ -376,6 +389,7 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
       return createHighlighter(terms, queryAnalyzers, analyzersFor);
     },
     rank: matchSql,
+    orderBySql: () => `${matchSql()} DESC`,
   };
 }
 

@@ -18,6 +18,7 @@ import {
   type RankOptions,
   type RebuildOptions,
   rebuildRows,
+  weightsOf,
   type SqlRunner,
   type SqlStatement,
   type SqlValue,
@@ -28,11 +29,12 @@ import {
   upgradeWith,
 } from './search';
 
-export interface PostgresTableOptions {
+/** Describes a PostgreSQL search table: see {@link definePostgresTable}. `C` is the text columns' names. */
+export interface PostgresTableOptions<C extends string = string> {
   /** The table's name. Letters, digits and underscores; PostgreSQL folds it to lower case. */
   name: string;
   /** The text columns, for example `['title', 'body']`. */
-  columns: readonly string[];
+  columns: readonly C[];
   /** The key column's name. Default `id`. */
   idColumn?: string;
   /** The key column's type. Default `bigint`; `uuid`, `text` and `integer` work too. */
@@ -45,7 +47,8 @@ export interface PostgresTableOptions {
   tag?: boolean;
 }
 
-export interface PostgresRankOptions extends RankOptions {
+/** How the PostgreSQL table ranks rows: see {@link PostgresTable.rank}. */
+export interface PostgresRankOptions<C extends string = string> extends RankOptions<C> {
   /** The parameter that holds the match() query, such as `$2`. Default `$1`. */
   queryParam?: string;
   /** ts_rank's normalization: a bit mask (see PostgreSQL's documentation). Default 0. */
@@ -60,11 +63,20 @@ export interface PostgresClientLike {
   query(sql: string, params?: unknown[]): Promise<{ rows: readonly Record<string, unknown>[] }>;
 }
 
-export interface PostgresTable {
+/**
+ * A PostgreSQL search table, from {@link definePostgresTable}: the SQL to create, fill, query and
+ * rank it, and its fingerprint. `C` is the text columns' names.
+ */
+export interface PostgresTable<C extends string = string> {
+  /** The table's name. */
   readonly name: string;
-  readonly columns: readonly string[];
+  /** The text columns, in order. */
+  readonly columns: readonly C[];
+  /** The key column. */
   readonly idColumn: string;
+  /** The column with each row's language codes. */
   readonly languageColumn: string;
+  /** The tsvector column with the words and stems of every column. */
   readonly searchColumn: string;
   /**
    * What the stored index depends on: the analyzer version, the tag option, the form of the
@@ -119,8 +131,15 @@ export interface PostgresTable {
   match(query: TextInput, languages: Languages, options?: MatchOptions): string | null;
   /** Marks what {@link PostgresTable.match} matched in a row's text, as the FTS5 table's highlighter does. */
   highlighter(query: TextInput, languages: Languages, options?: MatchOptions): Highlighter;
-  /** A `ts_rank(…)` expression for ORDER BY, highest first (`DESC`). */
-  rank(options?: PostgresRankOptions): string;
+  /** `<search column> @@ $1::tsquery`, for WHERE, with match()'s tsquery in the parameter `queryParam` (default `$1`). */
+  matchSql(options?: { queryParam?: string }): string;
+  /**
+   * A `ts_rank(…)` expression: highest is best, so ORDER BY it descending; {@link PostgresTable.orderBySql}
+   * adds the direction. PostgreSQL ranks the columns after the first together, so give them one weight.
+   */
+  rank(options?: PostgresRankOptions<C>): string;
+  /** rank() with its direction, for ORDER BY: `ts_rank(…) DESC`, best first. */
+  orderBySql(options?: PostgresRankOptions<C>): string;
 }
 
 /** The labels: the first column's words, the other columns' words, the first column's stems, the others' stems. */
@@ -161,12 +180,12 @@ const stored = (value: TextInput) => (typeof value === 'string' ? value.normaliz
  * await client.query(docs.insertSql(), docs.insertParams(id, spanish, [title, body]));
  * const query = docs.match(userInput, spanish);
  * if (query) {
- *   const sql = `SELECT id, title FROM docs_search WHERE search @@ $1::tsquery ORDER BY ${docs.rank()} DESC LIMIT 20`;
+ *   const sql = `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql()} LIMIT 20`;
  *   const { rows } = await client.query(sql, [query]);
  * }
  * ```
  */
-export function definePostgresTable(options: PostgresTableOptions): PostgresTable {
+export function definePostgresTable<const C extends string>(options: PostgresTableOptions<C>): PostgresTable<C> {
   const { name, columns, idColumn = 'id', idType = 'bigint', languageColumn = 'lang', searchColumn = 'search', tag = true } = options;
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
@@ -249,6 +268,28 @@ export function definePostgresTable(options: PostgresTableOptions): PostgresTabl
       rebuildOptions,
     );
 
+  const rank = ({ queryParam = '$1', weights, stemWeight = 4, normalization = 0 }: PostgresRankOptions<C> = {}) => {
+    if (!Number.isInteger(normalization) || normalization < 0 || normalization > 63) {
+      throw new RangeError(`normalization must be an integer from 0 to 63, got ${normalization}`);
+    }
+    const w = weightsOf(columns, weights ?? {});
+    for (const x of [...w, stemWeight]) {
+      if (!Number.isFinite(x) || x < 0) throw new RangeError(`Weights must be finite and not negative, got ${x}`);
+    }
+    // Four labels: the first column, and the others together.
+    const rest = w.slice(1);
+    if (rest.some((x) => x !== rest[0])) {
+      throw new RangeError('PostgreSQL ranks the columns after the first together: give them the same weight');
+    }
+    const a = w[0] as number;
+    const b = rest[0] ?? a;
+    // ts_rank takes weights from 0 to 1, in the order D, C, B, A; only their ratios matter.
+    const raw = [b * stemWeight, a * stemWeight, b, a];
+    const top = Math.max(...raw);
+    const scaled = raw.map((x) => (top ? x / top : 0));
+    return `ts_rank('{${scaled.join(',')}}', ${searchColumn}, ${parameter(queryParam)}::tsquery, ${normalization})`;
+  };
+
   const written = [...columns, languageColumn, searchColumn];
   return {
     name,
@@ -324,30 +365,17 @@ export function definePostgresTable(options: PostgresTableOptions): PostgresTabl
       const terms = plan(query, queryAnalyzers, tag, matchOptions).groups.flatMap((g) => g.flatMap((t) => t.parts ?? [t]));
       return createHighlighter(terms, queryAnalyzers, analyzersFor);
     },
-    rank: ({ queryParam = '$1', weights = {}, stemWeight = 4, normalization = 0 } = {}) => {
-      if (!PARAMETER.test(queryParam)) throw new RangeError(`queryParam must be a parameter such as $1, got "${queryParam}"`);
-      if (!Number.isInteger(normalization) || normalization < 0 || normalization > 63) {
-        throw new RangeError(`normalization must be an integer from 0 to 63, got ${normalization}`);
-      }
-      const w = columns.map((c) => weights[c] ?? 1);
-      for (const x of [...w, stemWeight]) {
-        if (!Number.isFinite(x) || x < 0) throw new RangeError(`Weights must be finite and not negative, got ${x}`);
-      }
-      // Four labels: the first column, and the others together.
-      const rest = w.slice(1);
-      if (rest.some((x) => x !== rest[0])) {
-        throw new RangeError('PostgreSQL ranks the columns after the first together: give them the same weight');
-      }
-      const a = w[0] as number;
-      const b = rest[0] ?? a;
-      // ts_rank takes weights from 0 to 1, in the order D, C, B, A; only their ratios matter.
-      const raw = [b * stemWeight, a * stemWeight, b, a];
-      const top = Math.max(...raw);
-      const scaled = raw.map((x) => (top ? x / top : 0));
-      return `ts_rank('{${scaled.join(',')}}', ${searchColumn}, ${queryParam}::tsquery, ${normalization})`;
-    },
+    matchSql: ({ queryParam = '$1' } = {}) => `${searchColumn} @@ ${parameter(queryParam)}::tsquery`,
+    rank,
+    orderBySql: (rankOptions) => `${rank(rankOptions)} DESC`,
   };
 }
+
+/** Throws unless it's a numbered parameter, such as $1. */
+const parameter = (queryParam: string) => {
+  if (!PARAMETER.test(queryParam)) throw new RangeError(`queryParam must be a parameter such as $1, got "${queryParam}"`);
+  return queryParam;
+};
 
 /** A runner for {@link PostgresTable.rebuildStems} and upgrade over node-postgres or PGlite. */
 export const postgresRunner = (client: PostgresClientLike): SqlRunner => ({

@@ -58,7 +58,10 @@ describe('defineMysqlTable', () => {
     expect(() => defineMysqlTable({ name: 't', columns: ['search'] })).toThrow(RangeError);
     expect(() => defineMysqlTable({ name: 't', columns: ['x'], idType: 'INT; DROP TABLE t' })).toThrow(RangeError);
     expect(defineMysqlTable({ name: 't', columns: ['x'], idType: 'VARCHAR(64)' }).createSql()[1]).toContain('id VARCHAR(64) PRIMARY KEY');
+    // TypeScript refuses a name that isn't a column; JavaScript gets the error at run time.
+    // @ts-expect-error y isn't a column
     expect(() => defineMysqlTable({ name: 't', columns: ['x'], weights: { y: 2 } })).toThrow(/isn't a column/);
+    expect(defineMysqlTable({ name: 't', columns: ['x'] }).orderBySql()).toBe('MATCH(search) AGAINST(? IN BOOLEAN MODE) DESC');
     for (const w of [0, 1.5, 21]) expect(() => defineMysqlTable({ name: 't', columns: ['x'], weights: { x: w } })).toThrow(/whole numbers/);
   });
 

@@ -87,6 +87,12 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     );
     expect(() => docs.rank({ queryParam: '1; DROP TABLE x' })).toThrow(RangeError);
     expect(() => docs.rank({ weights: { title: -1 } })).toThrow(RangeError);
+    // @ts-expect-error titel isn't a column
+    expect(() => docs.rank({ weights: { titel: 5 } })).toThrow(/isn't a column/);
+    expect(docs.matchSql()).toBe('search @@ $1::tsquery');
+    expect(docs.matchSql({ queryParam: '$2' })).toBe('search @@ $2::tsquery');
+    expect(() => docs.matchSql({ queryParam: '1 OR true' })).toThrow(RangeError);
+    expect(docs.orderBySql({ weights: { title: 2 } })).toBe(`${docs.rank({ weights: { title: 2 } })} DESC`);
     expect(() => definePostgresTable({ name: 't', columns: ['a', 'b', 'c'] }).rank({ weights: { b: 2 } })).toThrow(/together/);
   });
 

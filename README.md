@@ -69,7 +69,7 @@ const { status } = await docs.upgrade(d1Runner(env.DB), { languages: [spanish, g
 const match = docs.match(userInput, spanish); // null when there is nothing to search for
 if (match) {
   const { results } = await env.DB
-    .prepare(`SELECT rowid, title FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank({ weights: { title: 5 } })} LIMIT 20`)
+    .prepare(`SELECT rowid, title FROM docs_fts WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql({ weights: { title: 5 } })} LIMIT 20`)
     .bind(match)
     .all();
   // Highlighting what matched: one highlighter per query, for every row and column.
@@ -282,7 +282,7 @@ Stems are matched in the row's languages. Pass them when they differ from the qu
 
 ### Weights
 
-`rank()` lists a weight for every column. Stem columns weigh 4 times their text columns by default (`stemWeight`). On MIRACL, that beat equal weights in all eleven languages with stems measured, by 0.012 to 0.045 nDCG@10 (p < 0.001 in nine, p 0.003 in German, p 0.022 in Persian).
+`rank()` lists a weight for every column; `orderBySql()` is the same with its direction (`ASC` for FTS5's `bm25`, where lower is better, and `DESC` for PostgreSQL and MySQL), so a query moved between engines can't come out reversed. A weight for a name that isn't a column throws. Stem columns weigh 4 times their text columns by default (`stemWeight`). On MIRACL, that beat equal weights in all eleven languages with stems measured, by 0.012 to 0.045 nDCG@10 (p < 0.001 in nine, p 0.003 in German, p 0.022 in Persian).
 
 No single weight is best everywhere. A `stemWeight` of 8 scored higher in Indonesian (+0.009), Arabic (+0.007) and Finnish (+0.006), each p < 0.001, and Telugu (+0.007, p 0.021), and lower in Hindi (-0.009, p 0.026) and Persian (-0.008, p 0.006); in the other five it made no significant difference.
 
@@ -370,7 +370,7 @@ await docs.upgrade(postgresRunner(client), { languages: [spanish] });
 const query = docs.match(userInput, spanish);
 if (query) {
   const { rows } = await client.query(
-    `SELECT id, title FROM docs_search WHERE search @@ $1::tsquery ORDER BY ${docs.rank({ weights: { title: 5 } })} DESC LIMIT 20`,
+    `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql({ weights: { title: 5 } })} LIMIT 20`,
     [query],
   );
 }
@@ -409,7 +409,7 @@ await docs.upgrade(mysqlRunner(connection), { languages: [spanish] });
 const query = docs.match(userInput, spanish);
 if (query) {
   const [rows] = await connection.query(
-    `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.rank()} DESC LIMIT 20`,
+    `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql()} LIMIT 20`,
     [query, query],
   );
 }
@@ -433,7 +433,7 @@ import { fuseRankings } from 'fts5-stem';
 
 const match = docs.match(userInput, spanish);
 const keyword = match
-  ? (await env.DB.prepare(`SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank()} LIMIT 100`).bind(match).all())
+  ? (await env.DB.prepare(`SELECT rowid FROM docs_fts WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql()} LIMIT 100`).bind(match).all())
       .results.map((r) => String(r.rowid))
   : [];
 const { data } = (await env.AI.run('@cf/baai/bge-m3', { text: [userInput] })) as { data: number[][] };
