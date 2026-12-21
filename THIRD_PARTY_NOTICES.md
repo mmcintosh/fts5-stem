@@ -16,8 +16,8 @@ This package is not affiliated with or endorsed by the Snowball project.
 
 ## Stemmers ported from Apache Lucene, Orama and Wikimedia
 
-The stemmers for Albanian, Bengali, Bulgarian, Galician, Latvian and Telugu (`src/ported/`, bundled
-into `dist/`) are ported to JavaScript from [Apache Lucene](https://lucene.apache.org) 10.6.1, and
+The stemmers for Bengali, Bulgarian, Galician, Latvian and Telugu (`src/ported/`, bundled into
+`dist/`) are ported to JavaScript from [Apache Lucene](https://lucene.apache.org) 10.6.1, and the one
 for Albanian from Lucene's main branch at commit 3de32d448b6b7ee6e1c3b5efd2a80f93acc7361a. The
 Slovenian stemmer is Orama's (`packages/stemmers/lib/sl.js` at commit
 f350490a2f87b08391acadfbaf875d9a5e9e2505 of [orama](https://github.com/oramasearch/orama)), with

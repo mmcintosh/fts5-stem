@@ -65,6 +65,29 @@ describe('foldToken', () => {
     expect(wrong.slice(0, 10)).toEqual([]);
   }, 120_000);
 
+  it('splits text where FTS5 does, for every code point, whatever the runtime\'s Unicode version', () => {
+    // Each code point between two letters: FTS5 makes one token of it, or two around it.
+    const db = new DatabaseSync(':memory:');
+    db.exec(`CREATE VIRTUAL TABLE t USING fts5(x, tokenize = "${TOKENIZER}")`);
+    db.exec('CREATE VIRTUAL TABLE v USING fts5vocab(t, instance)');
+    const insert = db.prepare('INSERT INTO t (rowid, x) VALUES (?, ?)');
+    const inputs: string[] = [];
+    db.exec('BEGIN');
+    for (let cp = 0; cp <= 0x10ffff; cp++) {
+      if (cp >= 0xd800 && cp <= 0xdfff) continue;
+      inputs.push(`q${String.fromCodePoint(cp)}q`);
+      insert.run(inputs.length, inputs.at(-1) as string);
+    }
+    db.exec('COMMIT');
+    const counts = new Map<number, number>();
+    for (const r of db.prepare('SELECT doc, count(*) AS n FROM v GROUP BY doc').iterate()) counts.set(Number(r.doc), Number(r.n));
+    const wrong = inputs.filter((s, i) => tokenize(s).length !== counts.get(i + 1));
+    expect(inputs.length).toBeGreaterThan(1_000_000);
+    expect(wrong.slice(0, 10)).toEqual([]);
+    // Emoji and currency signs newer than FTS5's tables stay inside a token, as FTS5 keeps them.
+    expect(tokenize('great🤣 day, 20₽').map((t) => t.token)).toEqual(['great🤣', 'day', '20₽']);
+  }, 300_000);
+
   it('folds a letter followed by a mark as FTS5 does, without joining them', () => {
     // Every Latin and Greek letter followed by each combining mark, in NFC: FTS5 folds code point
     // by code point, so a capital lowercased next to a mark must not be composed into another letter.

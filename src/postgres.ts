@@ -193,6 +193,7 @@ const stored = (value: TextInput) => (typeof value === 'string' ? value.normaliz
  */
 export function definePostgresTable<const C extends string>(options: PostgresTableOptions<C>): PostgresTable<C> {
   const { name, idColumn = 'id', idType = 'bigint', languageColumn = 'lang', searchColumn = 'search', tag = true } = options;
+  if (!Array.isArray(options.columns)) throw new TypeError('columns must be an array of column names');
   // A copy, so changing the caller's array later changes nothing here.
   const columns: readonly C[] = Object.freeze([...options.columns]);
   // Names up to 0.1.0-alpha.7, which JavaScript would otherwise ignore for the defaults.
@@ -297,6 +298,7 @@ export function definePostgresTable<const C extends string>(options: PostgresTab
     const b = rest[0] ?? a;
     // ts_rank takes weights from 0 to 1, in the order D, C, B, A; only their ratios matter.
     const raw = [b * stemWeight, a * stemWeight, b, a];
+    if (!raw.every(Number.isFinite)) throw new RangeError('Weights times stemWeight must be finite');
     const top = Math.max(...raw);
     const scaled = raw.map((x) => (top ? x / top : 0));
     return `ts_rank('{${scaled.join(',')}}', ${searchColumn}, ${parameter(queryParam)}::tsquery, ${normalization})`;

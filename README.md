@@ -19,6 +19,8 @@ deno add jsr:@mmcintosh/fts5-stem@^0.1.0-alpha.8
 bunx jsr add @mmcintosh/fts5-stem@^0.1.0-alpha.8
 ```
 
+Deno doesn't install a version less than a day old by default: for the first day after a release, set `"minimumDependencyAge": 0` in `deno.json`.
+
 Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-stem`, and the same entry points: `@mmcintosh/fts5-stem/es`.
 
 The API reference, every export with its types and documentation, is on [JSR](https://jsr.io/@mmcintosh/fts5-stem/doc), built from the source.
@@ -30,7 +32,7 @@ The API reference, every export with its types and documentation, is on [JSR](ht
 - The same pipeline on both sides: normalize, elide (French, Italian, Catalan), stem.
 - Exact and stemmed matching together. The original words stay searchable next to the stems, in one FTS5 table, ranked by one `bm25()`, and an exact match outranks a stem-only one.
 - Searches typed without accents find accented words through their stems too. A word with accents is also indexed with the stem of the word without them, where that differs: `había` is indexed as `eshab` and also as `eshabi`, the stem of `habia`, so a search for `habia` or `habian` finds it. On MIRACL Spanish questions typed without accents, that raised nDCG@10 from 0.457 to 0.469 (p < 0.001), the score of the questions with accents. It made no difference to questions typed with accents, and made the index 1.5% larger.
-- Highlighting and snippets that mark what the search matched: `noche` marks "Noches", `habia` marks "había", and a phrase is marked only where its words come in order. A fuzz test checks the marks against FTS5: a row has a mark exactly when the query matched it.
+- Highlighting and snippets that mark what the search matched: `noche` marks "Noches", `habia` marks "había", and a phrase is marked only where its words come in order. A fuzz test checks the marks against FTS5: for a word, a phrase or a prefix, a row has a mark exactly when the query matched it.
 - Rows and queries with no language. `pickLanguages()` turns a language detector's scores into the languages to index or search in: the best one when it's clearly ahead, or else all of yours. You bring the detector.
 - Typo correction, from a list of your table's own words. `defineWordList()` needs no SQLite extension, so it works on D1.
 - Synonyms, from your own lists, added at search time: changing a list needs no reindexing. Matched through stems, so a rule for `coche` works for `coches` too.
@@ -42,7 +44,7 @@ The API reference, every export with its types and documentation, is on [JSR](ht
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.9 KB with the table helpers, 8.4 KB with synonyms too and 10.7 KB with typo correction (8.7 KB with the PostgreSQL table instead, 9.3 KB with the MySQL one), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the eight ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.2 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 58 language entry points is 80 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 8.9 KB with the table helpers, 9.4 KB with synonyms too and 11.7 KB with typo correction (9.6 KB with the PostgreSQL table instead, 10.2 KB with the MySQL one), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.8 KB together, and the eight ported stemmers 0.4 to 8.1 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.2 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 58 language entry points is 80 KB.
 
 ## How it works
 
@@ -264,7 +266,7 @@ On a table of a million Wikipedia passages in five languages ([bench/detect](ben
 
 For whole questions, detecting is within 0.001 of knowing. For one or two words, there is little for a detector to go on, and it was no better than searching all five (p 0.14), so on a site with short searches you can leave the detector out and pass every language. For rows, it chose one language for 98.2% of passages, and was right for 99.7% of those.
 
-ELD's medium database adds about 570 KB gzipped to a Worker. It doesn't know Esperanto, Galician (it reports Portuguese), Irish, Nepali, Sesotho or Yiddish, and reports Indonesian as Malay (`ms`), which the package reads as Indonesian, since it stems both alike.
+ELD's medium database adds about 570 KB gzipped to a Worker. It doesn't know Afrikaans, Esperanto, Galician (it reports Portuguese), Irish, Kazakh, Luxembourgish, Macedonian, Maltese, Nepali, Sesotho, Swahili, Welsh or Yiddish, nor Bosnian apart from Croatian, and reports Indonesian as Malay (`ms`), which the package reads as Indonesian, since it stems both alike.
 
 ### Stop words
 
@@ -420,7 +422,7 @@ if (query) {
 `connection` is a mysql2 connection or pool (`mysql2/promise`); with another client, pass `match()`'s text as both parameters. The table has an `id` (`BIGINT` unless `idType` says otherwise, such as `VARCHAR(64)`), the text columns, each row's language codes, and a `search` column with the words of every column, as FTS5 folds them, and their tagged stems.
 
 - **The same rows as FTS5.** The same fuzz test as PostgreSQL's, on MySQL 8.4 and MariaDB 10.11 and 11.8 in CI, requires the same rows from both every time. The one difference: boolean mode has no prefix inside a phrase, so a word being typed that FTS5 splits, such as `l'avio`, finds `l` and `avio…` anywhere in the row, not only side by side.
-- **How words are written.** InnoDB's tables of letters are old: it would split words on thousands of letters, marks and digits it doesn't know (about 2,900 in Unicode 16), on the private use area, and on every character past U+FFFF. The package keeps only the characters InnoDB keeps, from a list measured on the servers, and writes each other one as `_` and four digits, so InnoDB keeps every word whole, whatever Unicode version the JavaScript runtime has. Each word also gets a two-character label, so no word is too short for InnoDB to index or on its list of stop words.
+- **How words are written.** InnoDB's tables of letters are old: it would split words on thousands of letters, marks and digits it doesn't know (about 2,900 in Unicode 16), on the private use area, and on every character past U+FFFF. The package keeps only the characters InnoDB keeps, from a list measured on the servers, and writes each other one as `_` and four characters, so InnoDB keeps every word whole, whatever Unicode version the JavaScript runtime has. Each word also gets a two-character label, so no word is too short for InnoDB to index or on its list of stop words.
 - **Ranking is weaker than FTS5's.** `rank()` is InnoDB's relevance, which has no column weights: `weights` writes a column more than once instead. On the same 648 Spanish questions as PostgreSQL, it scores nDCG@10 0.437 with the title written 3 times and 0.392 without, where FTS5's `bm25` scores 0.576 and PostgreSQL 0.453. Details are in [bench/mysql](bench/mysql).
 - **Speed**: the 10 best rows for a question took a median 23 ms in MySQL and 1.8 ms in FTS5 when every word must match, and 115 ms and 18 ms when any word may match (MySQL 8.4 in Docker, with a 1 GB buffer pool).
 - **MySQL's limits**, which FTS5 doesn't have: a word longer than 84 characters as written isn't indexed: 82 letters, or 16 written-out characters such as Georgian capitals, which take 5 each, the server's `innodb_ft_min_token_size` must stay at 3 or less (the default), and rows are found once their transaction commits.

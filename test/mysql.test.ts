@@ -67,6 +67,8 @@ describe('defineMysqlTable', () => {
 
   it('writes words as FTS5 folds them, and tagged stems, with a gap after each column', () => {
     expect(docs.searchText(spanish, ['Noches', "Café l'été"])).toBe('0wnoches 0x 0wcafe 0wl 0wete 0x 0sesnoch 0x 0sescaf 0seslet 0x');
+    // A token that folds to nothing (a lone combining mark) keeps its place, so "a b" isn't a phrase here.
+    expect(docs.searchText(null, ['a \u0301 b', ''])).toBe('0wa 0x 0wb 0x 0x 0x 0x');
   });
 
   it('writes a column as many times as its weight, and records the weights in the fingerprint', () => {
@@ -189,7 +191,7 @@ describe.skipIf(!url)('MySQL against FTS5, fuzzed', () => {
     [spanish, ['noche', 'Noches', 'nochecita', 'verano', 'VERANOS', 'había', 'habian', 'también', 'tambien', 'café', 'cafes', 'niño', 'ninos', 'de', 'la', 'e-mail', 'coche', 'auto']],
     [french, ["l'avion", 'avions', 'Avion', 'école', 'Écoles', 'ecole', 'été', 'ete', "aujourd'hui", "d'été", 'les', 'café']],
     [hindi, ['किताब', 'किताबें', 'पढ़ीं', 'पढ़ना', 'लड़का', 'लड़के', 'और']],
-    [german, ['Häuser', 'Haus', 'Hauses', 'über', 'Uber', 'Straße', 'strasse', 'Mädchen']],
+    [german, ['Häuser', 'Haus', 'Hauses', 'über', 'Uber', 'Straße', 'strasse', 'Mädchen', 'Haus🤣', '20₽', 'Preis₿']],
     [russian, ['столица', 'столицы', 'России', 'Россия', 'ёж', 'ежи', 'Ёлка']],
     [turkish, ['İstanbul', 'istanbul', 'ISTANBUL', 'kitaplar', 'kitap', 'ılık']],
     [arabic, ['الكتاب', 'كتب', 'مكتبة', 'الكتب']],

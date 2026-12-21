@@ -23,7 +23,7 @@ export interface MatchOptions extends ParseOptions {
    * Words to leave out of the query, unless every word is one of them: a list from
    * `fts5-stem/stopwords`, or your own. Removing very common words makes "any word" queries
    * much faster on large tables. Compared after case and accent folding ({@link stopWordKey}).
-   * Only plain words are left out: never words in a phrase, after `OR`, excluded or being typed.
+   * Only plain words are left out: never words in a phrase, joined by `OR`, excluded or being typed.
    * Treated as unchanging: the folded form of each set is kept for the next query.
    */
   stopWords?: ReadonlySet<string>;
@@ -51,7 +51,7 @@ export type IndexStatus = 'current' | 'stems' | 'table';
 
 /**
  * Runs SQL for {@link SearchTable.rebuildStems}, {@link SearchTable.upgrade} and a word list, over
- * whichever SQLite client you use. `d1Runner`, `durableObjectRunner` and `sqliteRunner` make one for D1,
+ * whichever client you use: SQLite, PostgreSQL or MySQL. `d1Runner`, `durableObjectRunner` and `sqliteRunner` make one for D1,
  * Durable Objects and `node:sqlite`, `better-sqlite3` or `bun:sqlite`; for another client:
  *
  * ```ts

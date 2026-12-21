@@ -30,7 +30,7 @@ pnpm pack:check       # the package as npm sees it
 The PostgreSQL tests run on PGlite (PostgreSQL in WebAssembly) unless `POSTGRES_URL` names a server. The MySQL tests need a server, and are skipped without one. To run both against servers, as CI does:
 
 ```sh
-docker run -d --name pg-test -e POSTGRES_PASSWORD=test -p 5432:5432 postgres:17
+docker run -d --name pg-test -e POSTGRES_PASSWORD=test -p 5432:5432 postgres:19
 POSTGRES_URL=postgres://postgres:test@localhost:5432/postgres pnpm vitest run test/postgres.test.ts
 
 docker run -d --name mysql-test -e MYSQL_ROOT_PASSWORD=test -e MYSQL_DATABASE=test -p 3306:3306 mysql:8.4
@@ -43,7 +43,7 @@ MYSQL_URL=mysql://root:test@127.0.0.1:3306/test pnpm vitest run test/mysql.test.
 - **A CHANGELOG entry** under "Unreleased", for anything a user would notice.
 - **The README**, where it describes what changed.
 - **No change to stems by accident.** The stems are stored in people's tables, so a change to what the analyzer gives for any input means rebuilding existing indexes ([docs/migrations.md](docs/migrations.md)). The golden test (`test/golden.test.ts`) catches it. If the change is meant, bump `ANALYZER_VERSION` in `src/analyzer.ts` (or, for a change to PostgreSQL's tsvector or MySQL's search text only, `VECTOR_FORM` or `TEXT_FORM`), record the new hashes with `UPDATE_GOLDEN=1 pnpm vitest run test/golden.test.ts`, and say at the top of the CHANGELOG entry that indexes need rebuilding.
-- **Numbers, measured.** A claim about ranking or speed in the README comes from a benchmark in `bench/`, with how to rerun it.
+- **Numbers, measured.** A claim about ranking or speed added to the README comes from a benchmark in `bench/`, with how to rerun it.
 
 ## Adding a language
 

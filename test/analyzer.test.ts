@@ -17,6 +17,8 @@ import { russian } from '../src/languages/ru';
 import { realWords, sample, sampleKey } from './samples';
 
 
+const serbianLike = () => languages.find((l) => l.code === 'sr') as (typeof languages)[number];
+
 describe('the whole pipeline against upstream', () => {
   // Each upstream vocabulary word, run through analyzeText as text (not one token at a time),
   // must give upstream's stem as exactly one tagged token. This catches splitting a word before
@@ -128,6 +130,10 @@ describe('findLanguage', () => {
     expect(findLanguage('pt-BR', languages)?.code).toBe('pt');
     expect(findLanguage('ES', languages)?.code).toBe('es');
     expect(findLanguage('nb', languages)?.code).toBe('no');
+    // A language passed with a code wins over another language's alias for it, in any order.
+    const croatian = { ...serbianLike(), code: 'hr', name: 'Croatian' };
+    expect(findLanguage('hr', [...languages, croatian])).toBe(croatian);
+    expect(findLanguage('hr', [croatian, ...languages])).toBe(croatian);
     expect(findLanguage('ko', languages)).toBeUndefined();
     expect(findLanguage('es', [german])).toBeUndefined();
   });

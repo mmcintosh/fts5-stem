@@ -32,7 +32,7 @@ export interface FusedResult<Id extends string | number> {
  * ```ts
  * import { fuseRankings } from 'fts5-stem';
  *
- * const keyword = (await env.DB.prepare(`SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank()} LIMIT 100`)
+ * const keyword = (await env.DB.prepare(`SELECT rowid FROM docs_fts WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql()} LIMIT 100`)
  *   .bind(match).all()).results.map((r) => String(r.rowid));
  * const vector = (await env.VECTORS.query(embedding, { topK: 100 })).matches.map((m) => m.id);
  * const results = fuseRankings([keyword, vector], { weights: [0.25, 1], k: 10, limit: 20 }); // [{ id, score, ranks }, …]

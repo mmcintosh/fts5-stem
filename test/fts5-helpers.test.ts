@@ -158,6 +158,9 @@ describe('defineSearchTable', () => {
     // @ts-expect-error titel isn't a column
     expect(() => docs.rank({ weights: { titel: 5 } })).toThrow(/isn't a column/);
     expect(docs.matchSql()).toBe('docs_fts MATCH ?');
+    expect(() => docs.rank({ weights: { title: 1e308 }, stemWeight: 1e308 })).toThrow(RangeError);
+    // From JavaScript, a string is not a list of columns.
+    expect(() => defineSearchTable({ name: 'd', columns: 'body' as never })).toThrow(TypeError);
     expect(docs.orderBySql({ weights: { title: 5 } })).toBe('bm25(docs_fts, 5, 1, 20, 4) ASC');
   });
 });

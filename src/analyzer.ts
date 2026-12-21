@@ -178,5 +178,6 @@ export function createAnalyzer(language: Language, options: AnalyzerOptions = {}
  */
 export function findLanguage(tag: string, languages: readonly Language[]): Language | undefined {
   const base = tag.trim().toLowerCase().split(/[-_]/)[0] ?? '';
-  return languages.find((l) => l.code === base || l.aliases?.includes(base));
+  // A language's own code first: an alias never hides a language passed with that code.
+  return languages.find((l) => l.code === base) ?? languages.find((l) => l.aliases?.includes(base));
 }
