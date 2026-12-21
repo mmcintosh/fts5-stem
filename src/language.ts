@@ -7,6 +7,11 @@ export interface Stemmer {
 /**
  * One language: what each per-language entry point (for example `fts5-stem/es`) exports.
  * Pass it to the analyzer; importing it is what puts its stemmer in your bundle.
+ *
+ * You can write your own. Its code must be two or three lowercase letters, must not start with
+ * another code in the same table (`est` next to `es`: `es` + `tar` and `est` + `ar` would give the
+ * same tagged stem), and must not be shared with another language in the application, since
+ * analyzers are cached by code.
  */
 export interface Language {
   /** BCP 47 primary language subtag, and the tag on every stem in this language. */

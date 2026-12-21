@@ -6,7 +6,7 @@ Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Objec
 [![Snowball](https://img.shields.io/badge/Snowball-3.2.1-informational)](https://snowballstem.org)
 [![Languages](https://img.shields.io/badge/languages-61-informational)](#languages)
 
-> **Alpha.** The API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)). What stays the same between releases, from stored stems to runtimes, is in [docs/stability.md](docs/stability.md).
+> **Alpha.** The API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)). A release that changes what is stored in your tables says so at the top of its changelog entry, and `upgrade()` rebuilds them in place ([docs/migrations.md](docs/migrations.md#after-an-upgrade-of-this-package)).
 
 ```sh
 npm install fts5-stem@alpha
