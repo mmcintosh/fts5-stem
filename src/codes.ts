@@ -47,6 +47,7 @@ export const LANGUAGE_CODES = [
   'ru',
   'sr',
   'st',
+  'sk',
   'sl',
   'es',
   'sw',

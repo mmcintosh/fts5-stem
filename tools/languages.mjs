@@ -54,6 +54,7 @@ export const LANGUAGES = [
   { code: 'ru', name: 'Russian', algorithm: 'russian' },
   { code: 'sr', name: 'Serbian', algorithm: 'serbian', aliases: ['hr', 'bs'] },
   { code: 'st', name: 'Sesotho', algorithm: 'sesotho' },
+  { code: 'sk', name: 'Slovak', algorithm: 'wikimedia-slovak', ported: 'slovak', source: "Wikimedia's SlovakStemmer" },
   { code: 'sl', name: 'Slovenian', algorithm: 'orama-slovenian', ported: 'slovenian', source: "Orama's Slovenian stemmer" },
   { code: 'es', name: 'Spanish', algorithm: 'spanish' },
   { code: 'sw', name: 'Swahili', exact: true },

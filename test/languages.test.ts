@@ -15,7 +15,7 @@ describe('languages', () => {
     expect(exact.map((l) => l.code).sort()).toEqual(Object.keys(exactSample).sort());
     expect(exact.map((l) => l.code).sort()).toEqual(['af', 'az', 'be', 'cy', 'is', 'ka', 'kk', 'lb', 'mk', 'mt', 'sw', 'tl']);
     expect(ported.map((l) => l.algorithm).sort()).toEqual(Object.keys(portedSample).sort());
-    expect(ported.map((l) => l.code).sort()).toEqual(['bg', 'bn', 'gl', 'lv', 'sl', 'sq', 'te']);
+    expect(ported.map((l) => l.code).sort()).toEqual(['bg', 'bn', 'gl', 'lv', 'sk', 'sl', 'sq', 'te']);
     expect(new Set(languages.map((l) => l.code)).size).toBe(languages.length);
     expect(languages.map((l) => l.code)).toEqual([...LANGUAGE_CODES]);
   });

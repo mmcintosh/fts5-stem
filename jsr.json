@@ -53,6 +53,7 @@
     "./ru": "./src/languages/ru.ts",
     "./sr": "./src/languages/sr.ts",
     "./st": "./src/languages/st.ts",
+    "./sk": "./src/languages/sk.ts",
     "./sl": "./src/languages/sl.ts",
     "./es": "./src/languages/es.ts",
     "./sw": "./src/languages/sw.ts",

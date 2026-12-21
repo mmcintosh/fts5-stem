@@ -515,6 +515,16 @@
         "default": "./dist/languages/st.cjs"
       }
     },
+    "./sk": {
+      "import": {
+        "types": "./dist/languages/sk.d.ts",
+        "default": "./dist/languages/sk.js"
+      },
+      "require": {
+        "types": "./dist/languages/sk.d.cts",
+        "default": "./dist/languages/sk.cjs"
+      }
+    },
     "./sl": {
       "import": {
         "types": "./dist/languages/sl.d.ts",

@@ -5,11 +5,12 @@
 //   node tools/vendor-ported.mjs           regenerate and write
 //   node tools/vendor-ported.mjs --check   regenerate, then fail if a committed file differs
 //   node tools/vendor-ported.mjs --seed words.json
-//                                          write the fixture for new words ({"bg": {"words": [...], "fuzz": [...]}, ...})
+//                                          write the fixture with new words for the languages listed
+//                                          ({"bg": {"words": [...], "fuzz": [...]}, ...}), keeping the others'
 //
 // The reference is upstream itself, run here: Lucene 10.6.1's analyzers (with stop words off), for
 // Albanian the AlbanianAnalyzer from Lucene's main branch (in no release yet), compiled against the
-// 10.6.1 jars, and Orama's Slovenian stemmer. Every download is pinned by its SHA-256. It also
+// 10.6.1 jars, Wikimedia's SlovakStemmer, compiled against them too, and Orama's Slovenian stemmer. Every download is pinned by its SHA-256. It also
 // checks src/ported/java-char.js against Java's own Character tables, and the Galician and Albanian
 // ports against every word of Lucene's test vocabularies for them. test/ported.test.ts then
 // checks the ports against the fixture, without Java.
@@ -43,15 +44,24 @@ const ALBANIAN = {
   'resources/org/apache/lucene/analysis/sq/cwords.txt': '5d0c0f93c78ddc75c52858185885cb752d6c4fd77fcf8488a04b6a0c8c208206',
   'resources/org/apache/lucene/analysis/sq/stopwords.txt': '94cb66a3628087f0214307f968d40983411c2b67f81e26f791df56f2670ea4b1',
 };
+// Slovak: Wikimedia's search-extra, opensearch-extra-analysis-slovak (SlovakStemmer.java unchanged since 300248a).
+const WIKIMEDIA = '0202434bfd1a3a7e2cf520f7ab2d9fdb67b4f032';
+const SLOVAK = {
+  'opensearch-extra-analysis-slovak/src/main/java/org/wikimedia/search/extra/analysis/slovak/SlovakStemmer.java':
+    'ffd15664b71a5e3b8302e523c29dc5fc32165f88d9d2c6383108dbc12ab45337',
+};
 // Slovenian: Orama's packages/stemmers/lib/sl.js, at the commit that added it (unchanged since).
 const ORAMA = 'f350490a2f87b08391acadfbaf875d9a5e9e2505';
 const SLOVENIAN = 'cca48dcf7ee206aaf0d07dcdb6f2d4a319336303387be5530215d8a92b2eddb5';
 
-/** Fixture key (the language's algorithm) for each Lucene analyzer Ref.java runs. */
-const LUCENE_LANGS = { bg: 'lucene-bulgarian', bn: 'lucene-bengali', gl: 'lucene-galician', lv: 'lucene-latvian', sq: 'lucene-albanian', te: 'lucene-telugu' };
+/** Fixture key (the language's algorithm) for each chain Ref.java runs: Lucene's analyzers, and Wikimedia's Slovak stemmer. */
+const LUCENE_LANGS = {
+  bg: 'lucene-bulgarian', bn: 'lucene-bengali', gl: 'lucene-galician', lv: 'lucene-latvian', sq: 'lucene-albanian', te: 'lucene-telugu',
+  sk: 'wikimedia-slovak',
+};
 const PORTS = {
   'lucene-albanian': 'albanian', 'lucene-bengali': 'bengali', 'lucene-bulgarian': 'bulgarian', 'lucene-galician': 'galician',
-  'lucene-latvian': 'latvian', 'lucene-telugu': 'telugu', 'orama-slovenian': 'slovenian',
+  'lucene-latvian': 'latvian', 'lucene-telugu': 'telugu', 'orama-slovenian': 'slovenian', 'wikimedia-slovak': 'slovak',
 };
 
 const work = mkdtempSync(join(tmpdir(), 'ported-'));
@@ -67,7 +77,7 @@ const fetchPinned = async (url, hash, file) => {
   return bytes;
 };
 
-console.log(`==> Fetching Lucene ${LUCENE}, Albanian from Lucene main ${LUCENE_MAIN.slice(0, 7)}, Orama ${ORAMA.slice(0, 7)}`);
+console.log(`==> Fetching Lucene ${LUCENE}, Albanian from Lucene main ${LUCENE_MAIN.slice(0, 7)}, Wikimedia ${WIKIMEDIA.slice(0, 7)}, Orama ${ORAMA.slice(0, 7)}`);
 const jars = [];
 for (const [name, hash] of Object.entries(JARS)) {
   const file = join(work, `${name}-${LUCENE}.jar`);
@@ -78,6 +88,9 @@ const sources = join(work, 'sq');
 for (const [path, hash] of Object.entries(ALBANIAN)) {
   await fetchPinned(`https://raw.githubusercontent.com/apache/lucene/${LUCENE_MAIN}/lucene/analysis/common/src/${path}`, hash, join(sources, path));
 }
+for (const [path, hash] of Object.entries(SLOVAK)) {
+  await fetchPinned(`https://raw.githubusercontent.com/wikimedia/search-extra/${WIKIMEDIA}/${path}`, hash, join(work, 'sk', path));
+}
 const slovenianFile = join(work, 'sl.mjs');
 await fetchPinned(`https://raw.githubusercontent.com/oramasearch/orama/${ORAMA}/packages/stemmers/lib/sl.js`, SLOVENIAN, slovenianFile);
 
@@ -85,7 +98,8 @@ console.log('==> Compiling the reference');
 const classes = join(work, 'classes');
 const classpath = [classes, ...jars].join(':');
 execFileSync('javac', ['-d', classes, '-cp', jars.join(':'), join(root, 'tools/ported/Ref.java'),
-  ...Object.keys(ALBANIAN).filter((p) => p.endsWith('.java')).map((p) => join(sources, p))], { stdio: 'inherit' });
+  ...Object.keys(ALBANIAN).filter((p) => p.endsWith('.java')).map((p) => join(sources, p)),
+  ...Object.keys(SLOVAK).map((p) => join(work, 'sk', p))], { stdio: 'inherit' });
 for (const p of Object.keys(ALBANIAN).filter((p) => p.startsWith('resources/'))) {
   const dest = join(classes, p.slice('resources/'.length));
   mkdirSync(join(dest, '..'), { recursive: true });
@@ -249,10 +263,11 @@ for (const [key, zip, entry, hash] of [
 console.log('==> Reference stems for the fixture');
 const seed = seedArg >= 0 ? JSON.parse(readFileSync(process.argv[seedArg + 1], 'utf8')) : null;
 const keyOf = (lang) => LUCENE_LANGS[lang] ?? (lang === 'sl' ? 'orama-slovenian' : lang);
-const current = seed
-  ? Object.fromEntries(Object.entries(seed).map(([lang, lists]) => [keyOf(lang), lists]))
-  : Object.fromEntries(Object.entries(JSON.parse(readFileSync(FIXTURE, 'utf8')))
-      .map(([key, lists]) => [key, { words: lists.words.map(([w]) => w), fuzz: lists.fuzz.map(([w]) => w) }]));
+const current = {
+  ...Object.fromEntries(Object.entries(JSON.parse(readFileSync(FIXTURE, 'utf8')))
+    .map(([key, lists]) => [key, { words: lists.words.map(([w]) => w), fuzz: lists.fuzz.map(([w]) => w) }])),
+  ...(seed ? Object.fromEntries(Object.entries(seed).map(([lang, lists]) => [keyOf(lang), lists])) : {}),
+};
 const sample = {};
 for (const key of Object.keys(current).sort()) {
   if (!PORTS[key]) throw new Error(`unknown language ${key}`);

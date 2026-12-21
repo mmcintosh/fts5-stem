@@ -12,7 +12,9 @@
 // (Serbian's; UniMorph's Serbo-Croatian, Latin script only) and Malay (Indonesian's; MALINDO Morph,
 // forms grouped by root, each form once).
 //   node bench/stemmers/quality.mjs
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import readline from 'node:readline';
 import { createAnalyzer, findLanguage, WORD_PATTERN } from '../../dist/index.js';
 import { languages } from '../../dist/all.js';
 
@@ -73,11 +75,26 @@ const add = (forms, form, lemma, weight) => {
   entry.weight += weight;
 };
 
-/** UniMorph: each form and lemma once; for Spanish, 1 word in 20 (by a hash of the lemma), to keep it quick; optionally only forms in one script. */
+const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619), 2166136261) >>> 0;
+/**
+ * A UniMorph file's lines, 1 word in `sample` (by a hash of the lemma). Slovak's is compressed and 1.5 GB
+ * when not, too long for one string, so it is read through xz once, line by line.
+ */
+const lineCache = new Map();
+async function readLines(file, sample) {
+  if (!file.endsWith('.xz')) return fs.readFileSync(`${WORK}unimorph/${file}`, 'utf8').split('\n');
+  const xz = spawn('xz', ['-dc', `${WORK}unimorph/${file}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const lines = [];
+  for await (const line of readline.createInterface({ input: xz.stdout, crlfDelay: Number.POSITIVE_INFINITY })) {
+    if (!(hash(line.split('\t')[0]) % sample)) lines.push(line);
+  }
+  return lines;
+}
+
+/** UniMorph: each form and lemma once; for Spanish and Slovak, 1 word in 20 or 50 (by a hash of the lemma), to keep it quick; optionally only forms in one script. */
 function unimorph(file, part, sample = 1, script) {
   const forms = new Map();
-  const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619), 2166136261) >>> 0;
-  for (const line of fs.readFileSync(`${WORK}unimorph/${file}`, 'utf8').split('\n')) {
+  for (const line of lineCache.get(file)) {
     const [lemma, form, features = ''] = line.split('\t');
     if (!oneWord.test(lemma) || !oneWord.test(form) || !part.unimorph.test(features.split(';')[0])) continue;
     if (script && !(script.test(lemma) && script.test(form))) continue;
@@ -118,6 +135,7 @@ const RUNS = [
   ['sr', null, ['Serbian-SET']],
   ['gl', null, ['Galician-CTG', 'Galician-TreeGal']],
   ['lv', ['lav/lav'], ['Latvian-LVTB']],
+  ['sk', ['slk/slk.xz', 50], ['Slovak-SNK']],
   ['sl', ['slv/slv'], ['Slovenian-SSJ']],
   ['te', ['tel/tel'], []],
   ['es', ['spa/spa', 20], ['Spanish-AnCora']],
@@ -136,6 +154,8 @@ function malindo(malayOnly) {
   }
   return forms;
 }
+
+for (const [, um] of RUNS) if (um && !lineCache.has(um[0])) lineCache.set(um[0], await readLines(um[0], um[1] ?? 1));
 
 const pct = (x) => (100 * x).toFixed(1);
 const cell = (s) => `${pct(s.p)}/${pct(s.r)}/${pct(s.f)}`.padEnd(18);

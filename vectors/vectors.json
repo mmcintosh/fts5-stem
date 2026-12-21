@@ -69672,6 +69672,2972 @@
     ]
    }
   ],
+  "sk": [
+   {
+    "input": "automatoch",
+    "analyzeText": "skautom",
+    "analyzeQuery": [
+     "skautom"
+    ],
+    "untagged": "autom",
+    "stemWord": [
+     [
+      0,
+      10,
+      "autom"
+     ]
+    ]
+   },
+   {
+    "input": "cete",
+    "analyzeText": "skcet",
+    "analyzeQuery": [
+     "skcet"
+    ],
+    "untagged": "cet",
+    "stemWord": [
+     [
+      0,
+      4,
+      "cet"
+     ]
+    ]
+   },
+   {
+    "input": "əliağa",
+    "analyzeText": "skəliağ",
+    "analyzeQuery": [
+     "skəliağ"
+    ],
+    "untagged": "əliağ",
+    "stemWord": [
+     [
+      0,
+      6,
+      "əliağ"
+     ]
+    ]
+   },
+   {
+    "input": "február",
+    "analyzeText": "skfebruár",
+    "analyzeQuery": [
+     "skfebruár"
+    ],
+    "untagged": "február",
+    "stemWord": [
+     [
+      0,
+      7,
+      "február"
+     ]
+    ]
+   },
+   {
+    "input": "októbra",
+    "analyzeText": "skoktóbr",
+    "analyzeQuery": [
+     "skoktóbr"
+    ],
+    "untagged": "októbr",
+    "stemWord": [
+     [
+      0,
+      7,
+      "októbr"
+     ]
+    ]
+   },
+   {
+    "input": "Afganistan",
+    "analyzeText": "skafganistan",
+    "analyzeQuery": [
+     "skafganistan"
+    ],
+    "untagged": "afganistan",
+    "stemWord": [
+     [
+      0,
+      10,
+      "afganistan"
+     ]
+    ]
+   },
+   {
+    "input": "Bosna",
+    "analyzeText": "skbosn",
+    "analyzeQuery": [
+     "skbosn"
+    ],
+    "untagged": "bosn",
+    "stemWord": [
+     [
+      0,
+      5,
+      "bosn"
+     ]
+    ]
+   },
+   {
+    "input": "Holandsko",
+    "analyzeText": "skholandsk",
+    "analyzeQuery": [
+     "skholandsk"
+    ],
+    "untagged": "holandsk",
+    "stemWord": [
+     [
+      0,
+      9,
+      "holandsk"
+     ]
+    ]
+   },
+   {
+    "input": "Švajčiarsko",
+    "analyzeText": "skšvajčiarsk",
+    "analyzeQuery": [
+     "skšvajčiarsk"
+    ],
+    "untagged": "švajčiarsk",
+    "stemWord": [
+     [
+      0,
+      11,
+      "švajčiarsk"
+     ]
+    ]
+   },
+   {
+    "input": "Diego",
+    "analyzeText": "skdieg",
+    "analyzeQuery": [
+     "skdieg"
+    ],
+    "untagged": "dieg",
+    "stemWord": [
+     [
+      0,
+      5,
+      "dieg"
+     ]
+    ]
+   },
+   {
+    "input": "Európska",
+    "analyzeText": "skeurópsk",
+    "analyzeQuery": [
+     "skeurópsk"
+    ],
+    "untagged": "európsk",
+    "stemWord": [
+     [
+      0,
+      8,
+      "európsk"
+     ]
+    ]
+   },
+   {
+    "input": "Gibraltár",
+    "analyzeText": "skgibraltár",
+    "analyzeQuery": [
+     "skgibraltár"
+    ],
+    "untagged": "gibraltár",
+    "stemWord": [
+     [
+      0,
+      9,
+      "gibraltár"
+     ]
+    ]
+   },
+   {
+    "input": "Heardov",
+    "analyzeText": "skheard",
+    "analyzeQuery": [
+     "skheard"
+    ],
+    "untagged": "heard",
+    "stemWord": [
+     [
+      0,
+      7,
+      "heard"
+     ]
+    ]
+   },
+   {
+    "input": "Irán",
+    "analyzeText": "skirán",
+    "analyzeQuery": [
+     "skirán"
+    ],
+    "untagged": "irán",
+    "stemWord": [
+     [
+      0,
+      4,
+      "irán"
+     ]
+    ]
+   },
+   {
+    "input": "Kajmanie",
+    "analyzeText": "skkajmani",
+    "analyzeQuery": [
+     "skkajmani"
+    ],
+    "untagged": "kajmani",
+    "stemWord": [
+     [
+      0,
+      8,
+      "kajmani"
+     ]
+    ]
+   },
+   {
+    "input": "Moldavsko",
+    "analyzeText": "skmoldavsk",
+    "analyzeQuery": [
+     "skmoldavsk"
+    ],
+    "untagged": "moldavsk",
+    "stemWord": [
+     [
+      0,
+      9,
+      "moldavsk"
+     ]
+    ]
+   },
+   {
+    "input": "Maurícius",
+    "analyzeText": "skmauríci",
+    "analyzeQuery": [
+     "skmauríci"
+    ],
+    "untagged": "mauríci",
+    "stemWord": [
+     [
+      0,
+      9,
+      "mauríci"
+     ]
+    ]
+   },
+   {
+    "input": "Niue",
+    "analyzeText": "skniu",
+    "analyzeQuery": [
+     "skniu"
+    ],
+    "untagged": "niu",
+    "stemWord": [
+     [
+      0,
+      4,
+      "niu"
+     ]
+    ]
+   },
+   {
+    "input": "územia",
+    "analyzeText": "skúzemi",
+    "analyzeQuery": [
+     "skúzemi"
+    ],
+    "untagged": "územi",
+    "stemWord": [
+     [
+      0,
+      6,
+      "územi"
+     ]
+    ]
+   },
+   {
+    "input": "Švédsko",
+    "analyzeText": "skšvédsk",
+    "analyzeQuery": [
+     "skšvédsk"
+    ],
+    "untagged": "švédsk",
+    "stemWord": [
+     [
+      0,
+      7,
+      "švédsk"
+     ]
+    ]
+   },
+   {
+    "input": "Princov",
+    "analyzeText": "skprinc",
+    "analyzeQuery": [
+     "skprinc"
+    ],
+    "untagged": "princ",
+    "stemWord": [
+     [
+      0,
+      7,
+      "princ"
+     ]
+    ]
+   },
+   {
+    "input": "Tokelau",
+    "analyzeText": "sktokelau",
+    "analyzeQuery": [
+     "sktokelau"
+    ],
+    "untagged": "tokelau",
+    "stemWord": [
+     [
+      0,
+      7,
+      "tokelau"
+     ]
+    ]
+   },
+   {
+    "input": "Organizácia",
+    "analyzeText": "skorganizáci",
+    "analyzeQuery": [
+     "skorganizáci"
+    ],
+    "untagged": "organizáci",
+    "stemWord": [
+     [
+      0,
+      11,
+      "organizáci"
+     ]
+    ]
+   },
+   {
+    "input": "obrátenie",
+    "analyzeText": "skobráteni",
+    "analyzeQuery": [
+     "skobráteni"
+    ],
+    "untagged": "obráteni",
+    "stemWord": [
+     [
+      0,
+      9,
+      "obráteni"
+     ]
+    ]
+   },
+   {
+    "input": "bosniačtina",
+    "analyzeText": "skbosniack skbosniact",
+    "analyzeQuery": [
+     "skbosniack"
+    ],
+    "untagged": "bosniack bosniact",
+    "stemWord": [
+     [
+      0,
+      11,
+      "bosniack"
+     ]
+    ]
+   },
+   {
+    "input": "gudžarátčina",
+    "analyzeText": "skgudžarátk",
+    "analyzeQuery": [
+     "skgudžarátk"
+    ],
+    "untagged": "gudžarátk",
+    "stemWord": [
+     [
+      0,
+      12,
+      "gudžarátk"
+     ]
+    ]
+   },
+   {
+    "input": "laoština",
+    "analyzeText": "sklaosk sklaost",
+    "analyzeQuery": [
+     "sklaosk"
+    ],
+    "untagged": "laosk laost",
+    "stemWord": [
+     [
+      0,
+      8,
+      "laosk"
+     ]
+    ]
+   },
+   {
+    "input": "rumunčina",
+    "analyzeText": "skrumunk",
+    "analyzeQuery": [
+     "skrumunk"
+    ],
+    "untagged": "rumunk",
+    "stemWord": [
+     [
+      0,
+      9,
+      "rumunk"
+     ]
+    ]
+   },
+   {
+    "input": "ukrajinčina",
+    "analyzeText": "skukrajink",
+    "analyzeQuery": [
+     "skukrajink"
+    ],
+    "untagged": "ukrajink",
+    "stemWord": [
+     [
+      0,
+      11,
+      "ukrajink"
+     ]
+    ]
+   },
+   {
+    "input": "týždne",
+    "analyzeText": "sktýždn",
+    "analyzeQuery": [
+     "sktýždn"
+    ],
+    "untagged": "týždn",
+    "stemWord": [
+     [
+      0,
+      6,
+      "týždn"
+     ]
+    ]
+   },
+   {
+    "input": "sekunda",
+    "analyzeText": "sksekund",
+    "analyzeQuery": [
+     "sksekund"
+    ],
+    "untagged": "sekund",
+    "stemWord": [
+     [
+      0,
+      7,
+      "sekund"
+     ]
+    ]
+   },
+   {
+    "input": "najncodôôinich",
+    "analyzeText": "skncodôô",
+    "analyzeQuery": [
+     "skncodôô"
+    ],
+    "untagged": "ncodôô",
+    "stemWord": [
+     [
+      0,
+      14,
+      "ncodôô"
+     ]
+    ]
+   },
+   {
+    "input": "najýacavĺiné",
+    "analyzeText": "skýacavĺ",
+    "analyzeQuery": [
+     "skýacavĺ"
+    ],
+    "untagged": "ýacavĺ",
+    "stemWord": [
+     [
+      0,
+      12,
+      "ýacavĺ"
+     ]
+    ]
+   },
+   {
+    "input": "aézáinat",
+    "analyzeText": "skaézá",
+    "analyzeQuery": [
+     "skaézá"
+    ],
+    "untagged": "aézá",
+    "stemWord": [
+     [
+      0,
+      8,
+      "aézá"
+     ]
+    ]
+   },
+   {
+    "input": "ffzý",
+    "analyzeText": "skffz",
+    "analyzeQuery": [
+     "skffz"
+    ],
+    "untagged": "ffz",
+    "stemWord": [
+     [
+      0,
+      4,
+      "ffz"
+     ]
+    ]
+   },
+   {
+    "input": "Cováoaine",
+    "analyzeText": "skcováoa",
+    "analyzeQuery": [
+     "skcováoa"
+    ],
+    "untagged": "cováoa",
+    "stemWord": [
+     [
+      0,
+      9,
+      "cováoa"
+     ]
+    ]
+   },
+   {
+    "input": "mwóİežiního",
+    "analyzeText": "skmwói̇eh",
+    "analyzeQuery": [
+     "skmwói̇eh"
+    ],
+    "untagged": "mwói̇eh",
+    "stemWord": [
+     [
+      0,
+      11,
+      "mwói̇eh"
+     ]
+    ]
+   },
+   {
+    "input": "najĺňpóčtete",
+    "analyzeText": "skĺňpóck sklnpoct",
+    "analyzeQuery": [
+     "skĺňpóck"
+    ],
+    "untagged": "ĺňpóck lnpoct",
+    "stemWord": [
+     [
+      0,
+      12,
+      "ĺňpóck"
+     ]
+    ]
+   },
+   {
+    "input": "Ýmťšinému",
+    "analyzeText": "skýmťš skymtsinemu",
+    "analyzeQuery": [
+     "skýmťš"
+    ],
+    "untagged": "ýmťš ymtsinemu",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ýmťš"
+     ]
+    ]
+   },
+   {
+    "input": "najfzdrinat",
+    "analyzeText": "skfzdr",
+    "analyzeQuery": [
+     "skfzdr"
+    ],
+    "untagged": "fzdr",
+    "stemWord": [
+     [
+      0,
+      11,
+      "fzdr"
+     ]
+    ]
+   },
+   {
+    "input": "čňjbďťzaťom",
+    "analyzeText": "skčňjbďťz skcnjbdtzat",
+    "analyzeQuery": [
+     "skčňjbďťz"
+    ],
+    "untagged": "čňjbďťz cnjbdtzat",
+    "stemWord": [
+     [
+      0,
+      11,
+      "čňjbďťz"
+     ]
+    ]
+   },
+   {
+    "input": "ilinému",
+    "analyzeText": "skilin skilinemu",
+    "analyzeQuery": [
+     "skilin"
+    ],
+    "untagged": "ilin ilinemu",
+    "stemWord": [
+     [
+      0,
+      7,
+      "ilin"
+     ]
+    ]
+   },
+   {
+    "input": "séΣófčinov",
+    "analyzeText": "skséσófčin",
+    "analyzeQuery": [
+     "skséσófčin"
+    ],
+    "untagged": "séσófčin",
+    "stemWord": [
+     [
+      0,
+      10,
+      "séσófčin"
+     ]
+    ]
+   },
+   {
+    "input": "rťzete",
+    "analyzeText": "skrťh",
+    "analyzeQuery": [
+     "skrťh"
+    ],
+    "untagged": "rťh",
+    "stemWord": [
+     [
+      0,
+      6,
+      "rťh"
+     ]
+    ]
+   },
+   {
+    "input": "ĺΣžemi",
+    "analyzeText": "skĺσh",
+    "analyzeQuery": [
+     "skĺσh"
+    ],
+    "untagged": "ĺσh",
+    "stemWord": [
+     [
+      0,
+      6,
+      "ĺσh"
+     ]
+    ]
+   },
+   {
+    "input": "ívdčinúm",
+    "analyzeText": "skívdk skivdcinum",
+    "analyzeQuery": [
+     "skívdk"
+    ],
+    "untagged": "ívdk ivdcinum",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ívdk"
+     ]
+    ]
+   },
+   {
+    "input": "Ysľttdinmi",
+    "analyzeText": "skysľttd",
+    "analyzeQuery": [
+     "skysľttd"
+    ],
+    "untagged": "ysľttd",
+    "stemWord": [
+     [
+      0,
+      10,
+      "ysľttd"
+     ]
+    ]
+   },
+   {
+    "input": "najtaďťwýinom",
+    "analyzeText": "sktaďťwý",
+    "analyzeQuery": [
+     "sktaďťwý"
+    ],
+    "untagged": "taďťwý",
+    "stemWord": [
+     [
+      0,
+      13,
+      "taďťwý"
+     ]
+    ]
+   },
+   {
+    "input": "najİzfẞinú",
+    "analyzeText": "ski̇zfß skizfßinu",
+    "analyzeQuery": [
+     "ski̇zfß"
+    ],
+    "untagged": "i̇zfß izfßinu",
+    "stemWord": [
+     [
+      0,
+      10,
+      "i̇zfß"
+     ]
+    ]
+   },
+   {
+    "input": "dňecinám",
+    "analyzeText": "skdňek skdnecinam",
+    "analyzeQuery": [
+     "skdňek"
+    ],
+    "untagged": "dňek dnecinam",
+    "stemWord": [
+     [
+      0,
+      8,
+      "dňek"
+     ]
+    ]
+   },
+   {
+    "input": "ĺniné",
+    "analyzeText": "skĺnin",
+    "analyzeQuery": [
+     "skĺnin"
+    ],
+    "untagged": "ĺnin",
+    "stemWord": [
+     [
+      0,
+      5,
+      "ĺnin"
+     ]
+    ]
+   },
+   {
+    "input": "najtxinové",
+    "analyzeText": "sknajtx sktxin",
+    "analyzeQuery": [
+     "sknajtx"
+    ],
+    "untagged": "najtx txin",
+    "stemWord": [
+     [
+      0,
+      10,
+      "najtx"
+     ]
+    ]
+   },
+   {
+    "input": "bwpačtích",
+    "analyzeText": "skbwpack skbwpact",
+    "analyzeQuery": [
+     "skbwpack"
+    ],
+    "untagged": "bwpack bwpact",
+    "stemWord": [
+     [
+      0,
+      9,
+      "bwpack"
+     ]
+    ]
+   },
+   {
+    "input": "iäĺŕjyinaty",
+    "analyzeText": "skiäĺŕjy",
+    "analyzeQuery": [
+     "skiäĺŕjy"
+    ],
+    "untagged": "iäĺŕjy",
+    "stemWord": [
+     [
+      0,
+      11,
+      "iäĺŕjy"
+     ]
+    ]
+   },
+   {
+    "input": "hpmĺini",
+    "analyzeText": "skhpmĺ",
+    "analyzeQuery": [
+     "skhpmĺ"
+    ],
+    "untagged": "hpmĺ",
+    "stemWord": [
+     [
+      0,
+      7,
+      "hpmĺ"
+     ]
+    ]
+   },
+   {
+    "input": "Ťcxšinatoch",
+    "analyzeText": "skťcxš",
+    "analyzeQuery": [
+     "skťcxš"
+    ],
+    "untagged": "ťcxš",
+    "stemWord": [
+     [
+      0,
+      11,
+      "ťcxš"
+     ]
+    ]
+   },
+   {
+    "input": "mčiniho",
+    "analyzeText": "skmčin",
+    "analyzeQuery": [
+     "skmčin"
+    ],
+    "untagged": "mčin",
+    "stemWord": [
+     [
+      0,
+      7,
+      "mčin"
+     ]
+    ]
+   },
+   {
+    "input": "pdzržršti",
+    "analyzeText": "skpdzržrsk skpdzrzrst",
+    "analyzeQuery": [
+     "skpdzržrsk"
+    ],
+    "untagged": "pdzržrsk pdzrzrst",
+    "stemWord": [
+     [
+      0,
+      9,
+      "pdzržrsk"
+     ]
+    ]
+   },
+   {
+    "input": "Mďẞačém",
+    "analyzeText": "skmďßa skmdßacem",
+    "analyzeQuery": [
+     "skmďßa"
+    ],
+    "untagged": "mďßa mdßacem",
+    "stemWord": [
+     [
+      0,
+      7,
+      "mďßa"
+     ]
+    ]
+   },
+   {
+    "input": "oľžmčbiními",
+    "analyzeText": "skoľžmčb skolzmcbini",
+    "analyzeQuery": [
+     "skoľžmčb"
+    ],
+    "untagged": "oľžmčb olzmcbini",
+    "stemWord": [
+     [
+      0,
+      11,
+      "oľžmčb"
+     ]
+    ]
+   },
+   {
+    "input": "mňauštin",
+    "analyzeText": "skmňausk skmnaust",
+    "analyzeQuery": [
+     "skmňausk"
+    ],
+    "untagged": "mňausk mnaust",
+    "stemWord": [
+     [
+      0,
+      8,
+      "mňausk"
+     ]
+    ]
+   },
+   {
+    "input": "Ríčfiními",
+    "analyzeText": "skríčf skricfini",
+    "analyzeQuery": [
+     "skríčf"
+    ],
+    "untagged": "ríčf ricfini",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ríčf"
+     ]
+    ]
+   },
+   {
+    "input": "eôinami",
+    "analyzeText": "skeôin",
+    "analyzeQuery": [
+     "skeôin"
+    ],
+    "untagged": "eôin",
+    "stemWord": [
+     [
+      0,
+      7,
+      "eôin"
+     ]
+    ]
+   },
+   {
+    "input": "ıdášdlines",
+    "analyzeText": "skıdášdli",
+    "analyzeQuery": [
+     "skıdášdli"
+    ],
+    "untagged": "ıdášdli",
+    "stemWord": [
+     [
+      0,
+      10,
+      "ıdášdli"
+     ]
+    ]
+   },
+   {
+    "input": "žéuzĺwžat",
+    "analyzeText": "skžéuzĺwž",
+    "analyzeQuery": [
+     "skžéuzĺwž"
+    ],
+    "untagged": "žéuzĺwž",
+    "stemWord": [
+     [
+      0,
+      9,
+      "žéuzĺwž"
+     ]
+    ]
+   },
+   {
+    "input": "úyefxôinami",
+    "analyzeText": "skúyefxô",
+    "analyzeQuery": [
+     "skúyefxô"
+    ],
+    "untagged": "úyefxô",
+    "stemWord": [
+     [
+      0,
+      11,
+      "úyefxô"
+     ]
+    ]
+   },
+   {
+    "input": "Rhĺĺňbži",
+    "analyzeText": "skrhĺĺňbh",
+    "analyzeQuery": [
+     "skrhĺĺňbh"
+    ],
+    "untagged": "rhĺĺňbh",
+    "stemWord": [
+     [
+      0,
+      8,
+      "rhĺĺňbh"
+     ]
+    ]
+   },
+   {
+    "input": "Ľkjcĺẞzmi",
+    "analyzeText": "skľkjcĺßz",
+    "analyzeQuery": [
+     "skľkjcĺßz"
+    ],
+    "untagged": "ľkjcĺßz",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ľkjcĺßz"
+     ]
+    ]
+   },
+   {
+    "input": "gťťyklčtoch",
+    "analyzeText": "skgťťyklčt",
+    "analyzeQuery": [
+     "skgťťyklčt"
+    ],
+    "untagged": "gťťyklčt",
+    "stemWord": [
+     [
+      0,
+      11,
+      "gťťyklčt"
+     ]
+    ]
+   },
+   {
+    "input": "ľİgİéšžách",
+    "analyzeText": "skľi̇gi̇éšž skligieszach",
+    "analyzeQuery": [
+     "skľi̇gi̇éšž"
+    ],
+    "untagged": "ľi̇gi̇éšž ligieszach",
+    "stemWord": [
+     [
+      0,
+      10,
+      "ľi̇gi̇éšž"
+     ]
+    ]
+   },
+   {
+    "input": "ščqvxýine",
+    "analyzeText": "skščqvxý",
+    "analyzeQuery": [
+     "skščqvxý"
+    ],
+    "untagged": "ščqvxý",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ščqvxý"
+     ]
+    ]
+   },
+   {
+    "input": "cawžlbiny",
+    "analyzeText": "skcawžlb",
+    "analyzeQuery": [
+     "skcawžlb"
+    ],
+    "untagged": "cawžlb",
+    "stemWord": [
+     [
+      0,
+      9,
+      "cawžlb"
+     ]
+    ]
+   },
+   {
+    "input": "ťuém",
+    "analyzeText": "skťuém",
+    "analyzeQuery": [
+     "skťuém"
+    ],
+    "untagged": "ťuém",
+    "stemWord": [
+     [
+      0,
+      4,
+      "ťuém"
+     ]
+    ]
+   },
+   {
+    "input": "najúíino",
+    "analyzeText": "sknajúí",
+    "analyzeQuery": [
+     "sknajúí"
+    ],
+    "untagged": "najúí",
+    "stemWord": [
+     [
+      0,
+      8,
+      "najúí"
+     ]
+    ]
+   },
+   {
+    "input": "Najčňinúm",
+    "analyzeText": "sknajčň skcninum",
+    "analyzeQuery": [
+     "sknajčň"
+    ],
+    "untagged": "najčň cninum",
+    "stemWord": [
+     [
+      0,
+      9,
+      "najčň"
+     ]
+    ]
+   },
+   {
+    "input": "žíáhwzinové",
+    "analyzeText": "skžíáhwh skziahwzin",
+    "analyzeQuery": [
+     "skžíáhwh"
+    ],
+    "untagged": "žíáhwh ziahwzin",
+    "stemWord": [
+     [
+      0,
+      11,
+      "žíáhwh"
+     ]
+    ]
+   },
+   {
+    "input": "Rčqrlťcové",
+    "analyzeText": "skrčqrlťc",
+    "analyzeQuery": [
+     "skrčqrlťc"
+    ],
+    "untagged": "rčqrlťc",
+    "stemWord": [
+     [
+      0,
+      10,
+      "rčqrlťc"
+     ]
+    ]
+   },
+   {
+    "input": "šxiným",
+    "analyzeText": "skšxin sksxinym",
+    "analyzeQuery": [
+     "skšxin"
+    ],
+    "untagged": "šxin sxinym",
+    "stemWord": [
+     [
+      0,
+      6,
+      "šxin"
+     ]
+    ]
+   },
+   {
+    "input": "najúmžoch",
+    "analyzeText": "skúmž",
+    "analyzeQuery": [
+     "skúmž"
+    ],
+    "untagged": "úmž",
+    "stemWord": [
+     [
+      0,
+      9,
+      "úmž"
+     ]
+    ]
+   },
+   {
+    "input": "najrťipúúinúm",
+    "analyzeText": "skrťipúú skrtipuuinum",
+    "analyzeQuery": [
+     "skrťipúú"
+    ],
+    "untagged": "rťipúú rtipuuinum",
+    "stemWord": [
+     [
+      0,
+      13,
+      "rťipúú"
+     ]
+    ]
+   },
+   {
+    "input": "dýinete",
+    "analyzeText": "skdýin",
+    "analyzeQuery": [
+     "skdýin"
+    ],
+    "untagged": "dýin",
+    "stemWord": [
+     [
+      0,
+      7,
+      "dýin"
+     ]
+    ]
+   },
+   {
+    "input": "ľĺxdiních",
+    "analyzeText": "skľĺxd",
+    "analyzeQuery": [
+     "skľĺxd"
+    ],
+    "untagged": "ľĺxd",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ľĺxd"
+     ]
+    ]
+   },
+   {
+    "input": "smlčinat",
+    "analyzeText": "sksmlk",
+    "analyzeQuery": [
+     "sksmlk"
+    ],
+    "untagged": "smlk",
+    "stemWord": [
+     [
+      0,
+      8,
+      "smlk"
+     ]
+    ]
+   },
+   {
+    "input": "Ťírôzaťom",
+    "analyzeText": "skťírôz sktirozat",
+    "analyzeQuery": [
+     "skťírôz"
+    ],
+    "untagged": "ťírôz tirozat",
+    "stemWord": [
+     [
+      0,
+      9,
+      "ťírôz"
+     ]
+    ]
+   },
+   {
+    "input": "əliağa",
+    "analyzeText": "skəliağ",
+    "analyzeQuery": [
+     "skəliağ"
+    ],
+    "untagged": "əliağ",
+    "stemWord": [
+     [
+      0,
+      7,
+      "əliağ"
+     ]
+    ]
+   },
+   {
+    "input": "február",
+    "analyzeText": "skfebruár",
+    "analyzeQuery": [
+     "skfebruár"
+    ],
+    "untagged": "február",
+    "stemWord": [
+     [
+      0,
+      8,
+      "február"
+     ]
+    ]
+   },
+   {
+    "input": "októbra",
+    "analyzeText": "skoktóbr",
+    "analyzeQuery": [
+     "skoktóbr"
+    ],
+    "untagged": "októbr",
+    "stemWord": [
+     [
+      0,
+      8,
+      "októbr"
+     ]
+    ]
+   },
+   {
+    "input": "Švajčiarsko",
+    "analyzeText": "skšvajčiarsk",
+    "analyzeQuery": [
+     "skšvajčiarsk"
+    ],
+    "untagged": "švajčiarsk",
+    "stemWord": [
+     [
+      0,
+      13,
+      "švajčiarsk"
+     ]
+    ]
+   },
+   {
+    "input": "Európska",
+    "analyzeText": "skeurópsk",
+    "analyzeQuery": [
+     "skeurópsk"
+    ],
+    "untagged": "európsk",
+    "stemWord": [
+     [
+      0,
+      9,
+      "európsk"
+     ]
+    ]
+   },
+   {
+    "input": "Gibraltár",
+    "analyzeText": "skgibraltár",
+    "analyzeQuery": [
+     "skgibraltár"
+    ],
+    "untagged": "gibraltár",
+    "stemWord": [
+     [
+      0,
+      10,
+      "gibraltár"
+     ]
+    ]
+   },
+   {
+    "input": "Irán",
+    "analyzeText": "skirán",
+    "analyzeQuery": [
+     "skirán"
+    ],
+    "untagged": "irán",
+    "stemWord": [
+     [
+      0,
+      5,
+      "irán"
+     ]
+    ]
+   },
+   {
+    "input": "Maurícius",
+    "analyzeText": "skmauríci",
+    "analyzeQuery": [
+     "skmauríci"
+    ],
+    "untagged": "mauríci",
+    "stemWord": [
+     [
+      0,
+      10,
+      "mauríci"
+     ]
+    ]
+   },
+   {
+    "input": "územia",
+    "analyzeText": "skúzemi",
+    "analyzeQuery": [
+     "skúzemi"
+    ],
+    "untagged": "územi",
+    "stemWord": [
+     [
+      0,
+      7,
+      "územi"
+     ]
+    ]
+   },
+   {
+    "input": "Švédsko",
+    "analyzeText": "skšvédsk",
+    "analyzeQuery": [
+     "skšvédsk"
+    ],
+    "untagged": "švédsk",
+    "stemWord": [
+     [
+      0,
+      9,
+      "švédsk"
+     ]
+    ]
+   },
+   {
+    "input": "Organizácia",
+    "analyzeText": "skorganizáci",
+    "analyzeQuery": [
+     "skorganizáci"
+    ],
+    "untagged": "organizáci",
+    "stemWord": [
+     [
+      0,
+      12,
+      "organizáci"
+     ]
+    ]
+   },
+   {
+    "input": "obrátenie",
+    "analyzeText": "skobráteni",
+    "analyzeQuery": [
+     "skobráteni"
+    ],
+    "untagged": "obráteni",
+    "stemWord": [
+     [
+      0,
+      10,
+      "obráteni"
+     ]
+    ]
+   },
+   {
+    "input": "bosniačtina",
+    "analyzeText": "skbosniack skbosniact",
+    "analyzeQuery": [
+     "skbosniack"
+    ],
+    "untagged": "bosniack bosniact",
+    "stemWord": [
+     [
+      0,
+      12,
+      "bosniack"
+     ]
+    ]
+   },
+   {
+    "input": "gudžarátčina",
+    "analyzeText": "skgudžarátk",
+    "analyzeQuery": [
+     "skgudžarátk"
+    ],
+    "untagged": "gudžarátk",
+    "stemWord": [
+     [
+      0,
+      15,
+      "gudžarátk"
+     ]
+    ]
+   },
+   {
+    "input": "laoština",
+    "analyzeText": "sklaosk sklaost",
+    "analyzeQuery": [
+     "sklaosk"
+    ],
+    "untagged": "laosk laost",
+    "stemWord": [
+     [
+      0,
+      9,
+      "laosk"
+     ]
+    ]
+   },
+   {
+    "input": "rumunčina",
+    "analyzeText": "skrumunk",
+    "analyzeQuery": [
+     "skrumunk"
+    ],
+    "untagged": "rumunk",
+    "stemWord": [
+     [
+      0,
+      10,
+      "rumunk"
+     ]
+    ]
+   },
+   {
+    "input": "ukrajinčina",
+    "analyzeText": "skukrajink",
+    "analyzeQuery": [
+     "skukrajink"
+    ],
+    "untagged": "ukrajink",
+    "stemWord": [
+     [
+      0,
+      12,
+      "ukrajink"
+     ]
+    ]
+   },
+   {
+    "input": "týždne",
+    "analyzeText": "sktýždn",
+    "analyzeQuery": [
+     "sktýždn"
+    ],
+    "untagged": "týždn",
+    "stemWord": [
+     [
+      0,
+      8,
+      "týždn"
+     ]
+    ]
+   },
+   {
+    "input": "najncodôôinich",
+    "analyzeText": "skncodôô",
+    "analyzeQuery": [
+     "skncodôô"
+    ],
+    "untagged": "ncodôô",
+    "stemWord": [
+     [
+      0,
+      16,
+      "ncodôô"
+     ]
+    ]
+   },
+   {
+    "input": "najýacavĺiné",
+    "analyzeText": "skýacavĺ",
+    "analyzeQuery": [
+     "skýacavĺ"
+    ],
+    "untagged": "ýacavĺ",
+    "stemWord": [
+     [
+      0,
+      15,
+      "ýacavĺ"
+     ]
+    ]
+   },
+   {
+    "input": "aézáinat",
+    "analyzeText": "skaézá",
+    "analyzeQuery": [
+     "skaézá"
+    ],
+    "untagged": "aézá",
+    "stemWord": [
+     [
+      0,
+      10,
+      "aézá"
+     ]
+    ]
+   },
+   {
+    "input": "ffzý",
+    "analyzeText": "skffz",
+    "analyzeQuery": [
+     "skffz"
+    ],
+    "untagged": "ffz",
+    "stemWord": [
+     [
+      0,
+      5,
+      "ffz"
+     ]
+    ]
+   },
+   {
+    "input": "Cováoaine",
+    "analyzeText": "skcováoa",
+    "analyzeQuery": [
+     "skcováoa"
+    ],
+    "untagged": "cováoa",
+    "stemWord": [
+     [
+      0,
+      10,
+      "cováoa"
+     ]
+    ]
+   },
+   {
+    "input": "mwóİežiního",
+    "analyzeText": "skmwói̇eh",
+    "analyzeQuery": [
+     "skmwói̇eh"
+    ],
+    "untagged": "mwói̇eh",
+    "stemWord": [
+     [
+      0,
+      15,
+      "mwói̇eh"
+     ]
+    ]
+   },
+   {
+    "input": "najĺňpóčtete",
+    "analyzeText": "skĺňpóck sklnpoct",
+    "analyzeQuery": [
+     "skĺňpóck"
+    ],
+    "untagged": "ĺňpóck lnpoct",
+    "stemWord": [
+     [
+      0,
+      16,
+      "ĺňpóck"
+     ]
+    ]
+   },
+   {
+    "input": "Ýmťšinému",
+    "analyzeText": "skýmťš skymtsinemu",
+    "analyzeQuery": [
+     "skýmťš"
+    ],
+    "untagged": "ýmťš ymtsinemu",
+    "stemWord": [
+     [
+      0,
+      13,
+      "ýmťš"
+     ]
+    ]
+   },
+   {
+    "input": "čňjbďťzaťom",
+    "analyzeText": "skčňjbďťz skcnjbdtzat",
+    "analyzeQuery": [
+     "skčňjbďťz"
+    ],
+    "untagged": "čňjbďťz cnjbdtzat",
+    "stemWord": [
+     [
+      0,
+      16,
+      "čňjbďťz"
+     ]
+    ]
+   },
+   {
+    "input": "ilinému",
+    "analyzeText": "skilin skilinemu",
+    "analyzeQuery": [
+     "skilin"
+    ],
+    "untagged": "ilin ilinemu",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ilin"
+     ]
+    ]
+   },
+   {
+    "input": "séΣófčinov",
+    "analyzeText": "skséσófčin",
+    "analyzeQuery": [
+     "skséσófčin"
+    ],
+    "untagged": "séσófčin",
+    "stemWord": [
+     [
+      0,
+      13,
+      "séσófčin"
+     ]
+    ]
+   },
+   {
+    "input": "rťzete",
+    "analyzeText": "skrťh",
+    "analyzeQuery": [
+     "skrťh"
+    ],
+    "untagged": "rťh",
+    "stemWord": [
+     [
+      0,
+      7,
+      "rťh"
+     ]
+    ]
+   },
+   {
+    "input": "ĺΣžemi",
+    "analyzeText": "skĺσh",
+    "analyzeQuery": [
+     "skĺσh"
+    ],
+    "untagged": "ĺσh",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ĺσh"
+     ]
+    ]
+   },
+   {
+    "input": "ívdčinúm",
+    "analyzeText": "skívdk skivdcinum",
+    "analyzeQuery": [
+     "skívdk"
+    ],
+    "untagged": "ívdk ivdcinum",
+    "stemWord": [
+     [
+      0,
+      11,
+      "ívdk"
+     ]
+    ]
+   },
+   {
+    "input": "Ysľttdinmi",
+    "analyzeText": "skysľttd",
+    "analyzeQuery": [
+     "skysľttd"
+    ],
+    "untagged": "ysľttd",
+    "stemWord": [
+     [
+      0,
+      11,
+      "ysľttd"
+     ]
+    ]
+   },
+   {
+    "input": "najtaďťwýinom",
+    "analyzeText": "sktaďťwý",
+    "analyzeQuery": [
+     "sktaďťwý"
+    ],
+    "untagged": "taďťwý",
+    "stemWord": [
+     [
+      0,
+      16,
+      "taďťwý"
+     ]
+    ]
+   },
+   {
+    "input": "najİzfẞinú",
+    "analyzeText": "ski̇zfß skizfßinu",
+    "analyzeQuery": [
+     "ski̇zfß"
+    ],
+    "untagged": "i̇zfß izfßinu",
+    "stemWord": [
+     [
+      0,
+      12,
+      "i̇zfß"
+     ]
+    ]
+   },
+   {
+    "input": "dňecinám",
+    "analyzeText": "skdňek skdnecinam",
+    "analyzeQuery": [
+     "skdňek"
+    ],
+    "untagged": "dňek dnecinam",
+    "stemWord": [
+     [
+      0,
+      10,
+      "dňek"
+     ]
+    ]
+   },
+   {
+    "input": "ĺniné",
+    "analyzeText": "skĺnin",
+    "analyzeQuery": [
+     "skĺnin"
+    ],
+    "untagged": "ĺnin",
+    "stemWord": [
+     [
+      0,
+      7,
+      "ĺnin"
+     ]
+    ]
+   },
+   {
+    "input": "najtxinové",
+    "analyzeText": "sknajtx sktxin",
+    "analyzeQuery": [
+     "sknajtx"
+    ],
+    "untagged": "najtx txin",
+    "stemWord": [
+     [
+      0,
+      11,
+      "najtx"
+     ]
+    ]
+   },
+   {
+    "input": "bwpačtích",
+    "analyzeText": "skbwpack skbwpact",
+    "analyzeQuery": [
+     "skbwpack"
+    ],
+    "untagged": "bwpack bwpact",
+    "stemWord": [
+     [
+      0,
+      11,
+      "bwpack"
+     ]
+    ]
+   },
+   {
+    "input": "iäĺŕjyinaty",
+    "analyzeText": "skiäĺŕjy",
+    "analyzeQuery": [
+     "skiäĺŕjy"
+    ],
+    "untagged": "iäĺŕjy",
+    "stemWord": [
+     [
+      0,
+      14,
+      "iäĺŕjy"
+     ]
+    ]
+   },
+   {
+    "input": "hpmĺini",
+    "analyzeText": "skhpmĺ",
+    "analyzeQuery": [
+     "skhpmĺ"
+    ],
+    "untagged": "hpmĺ",
+    "stemWord": [
+     [
+      0,
+      8,
+      "hpmĺ"
+     ]
+    ]
+   },
+   {
+    "input": "Ťcxšinatoch",
+    "analyzeText": "skťcxš",
+    "analyzeQuery": [
+     "skťcxš"
+    ],
+    "untagged": "ťcxš",
+    "stemWord": [
+     [
+      0,
+      13,
+      "ťcxš"
+     ]
+    ]
+   },
+   {
+    "input": "mčiniho",
+    "analyzeText": "skmčin",
+    "analyzeQuery": [
+     "skmčin"
+    ],
+    "untagged": "mčin",
+    "stemWord": [
+     [
+      0,
+      8,
+      "mčin"
+     ]
+    ]
+   },
+   {
+    "input": "pdzržršti",
+    "analyzeText": "skpdzržrsk skpdzrzrst",
+    "analyzeQuery": [
+     "skpdzržrsk"
+    ],
+    "untagged": "pdzržrsk pdzrzrst",
+    "stemWord": [
+     [
+      0,
+      11,
+      "pdzržrsk"
+     ]
+    ]
+   },
+   {
+    "input": "Mďẞačém",
+    "analyzeText": "skmďßa skmdßacem",
+    "analyzeQuery": [
+     "skmďßa"
+    ],
+    "untagged": "mďßa mdßacem",
+    "stemWord": [
+     [
+      0,
+      10,
+      "mďßa"
+     ]
+    ]
+   },
+   {
+    "input": "oľžmčbiními",
+    "analyzeText": "skoľžmčb skolzmcbini",
+    "analyzeQuery": [
+     "skoľžmčb"
+    ],
+    "untagged": "oľžmčb olzmcbini",
+    "stemWord": [
+     [
+      0,
+      15,
+      "oľžmčb"
+     ]
+    ]
+   },
+   {
+    "input": "mňauštin",
+    "analyzeText": "skmňausk skmnaust",
+    "analyzeQuery": [
+     "skmňausk"
+    ],
+    "untagged": "mňausk mnaust",
+    "stemWord": [
+     [
+      0,
+      10,
+      "mňausk"
+     ]
+    ]
+   },
+   {
+    "input": "Ríčfiními",
+    "analyzeText": "skríčf skricfini",
+    "analyzeQuery": [
+     "skríčf"
+    ],
+    "untagged": "ríčf ricfini",
+    "stemWord": [
+     [
+      0,
+      12,
+      "ríčf"
+     ]
+    ]
+   },
+   {
+    "input": "eôinami",
+    "analyzeText": "skeôin",
+    "analyzeQuery": [
+     "skeôin"
+    ],
+    "untagged": "eôin",
+    "stemWord": [
+     [
+      0,
+      8,
+      "eôin"
+     ]
+    ]
+   },
+   {
+    "input": "ıdášdlines",
+    "analyzeText": "skıdášdli",
+    "analyzeQuery": [
+     "skıdášdli"
+    ],
+    "untagged": "ıdášdli",
+    "stemWord": [
+     [
+      0,
+      12,
+      "ıdášdli"
+     ]
+    ]
+   },
+   {
+    "input": "žéuzĺwžat",
+    "analyzeText": "skžéuzĺwž",
+    "analyzeQuery": [
+     "skžéuzĺwž"
+    ],
+    "untagged": "žéuzĺwž",
+    "stemWord": [
+     [
+      0,
+      13,
+      "žéuzĺwž"
+     ]
+    ]
+   },
+   {
+    "input": "úyefxôinami",
+    "analyzeText": "skúyefxô",
+    "analyzeQuery": [
+     "skúyefxô"
+    ],
+    "untagged": "úyefxô",
+    "stemWord": [
+     [
+      0,
+      13,
+      "úyefxô"
+     ]
+    ]
+   },
+   {
+    "input": "Rhĺĺňbži",
+    "analyzeText": "skrhĺĺňbh",
+    "analyzeQuery": [
+     "skrhĺĺňbh"
+    ],
+    "untagged": "rhĺĺňbh",
+    "stemWord": [
+     [
+      0,
+      12,
+      "rhĺĺňbh"
+     ]
+    ]
+   },
+   {
+    "input": "Ľkjcĺẞzmi",
+    "analyzeText": "skľkjcĺßz",
+    "analyzeQuery": [
+     "skľkjcĺßz"
+    ],
+    "untagged": "ľkjcĺßz",
+    "stemWord": [
+     [
+      0,
+      11,
+      "ľkjcĺßz"
+     ]
+    ]
+   },
+   {
+    "input": "gťťyklčtoch",
+    "analyzeText": "skgťťyklčt",
+    "analyzeQuery": [
+     "skgťťyklčt"
+    ],
+    "untagged": "gťťyklčt",
+    "stemWord": [
+     [
+      0,
+      14,
+      "gťťyklčt"
+     ]
+    ]
+   },
+   {
+    "input": "ľİgİéšžách",
+    "analyzeText": "skľi̇gi̇éšž skligieszach",
+    "analyzeQuery": [
+     "skľi̇gi̇éšž"
+    ],
+    "untagged": "ľi̇gi̇éšž ligieszach",
+    "stemWord": [
+     [
+      0,
+      17,
+      "ľi̇gi̇éšž"
+     ]
+    ]
+   },
+   {
+    "input": "ščqvxýine",
+    "analyzeText": "skščqvxý",
+    "analyzeQuery": [
+     "skščqvxý"
+    ],
+    "untagged": "ščqvxý",
+    "stemWord": [
+     [
+      0,
+      12,
+      "ščqvxý"
+     ]
+    ]
+   },
+   {
+    "input": "cawžlbiny",
+    "analyzeText": "skcawžlb",
+    "analyzeQuery": [
+     "skcawžlb"
+    ],
+    "untagged": "cawžlb",
+    "stemWord": [
+     [
+      0,
+      10,
+      "cawžlb"
+     ]
+    ]
+   },
+   {
+    "input": "ťuém",
+    "analyzeText": "skťuém",
+    "analyzeQuery": [
+     "skťuém"
+    ],
+    "untagged": "ťuém",
+    "stemWord": [
+     [
+      0,
+      6,
+      "ťuém"
+     ]
+    ]
+   },
+   {
+    "input": "najúíino",
+    "analyzeText": "sknajúí",
+    "analyzeQuery": [
+     "sknajúí"
+    ],
+    "untagged": "najúí",
+    "stemWord": [
+     [
+      0,
+      10,
+      "najúí"
+     ]
+    ]
+   },
+   {
+    "input": "Najčňinúm",
+    "analyzeText": "sknajčň skcninum",
+    "analyzeQuery": [
+     "sknajčň"
+    ],
+    "untagged": "najčň cninum",
+    "stemWord": [
+     [
+      0,
+      12,
+      "najčň"
+     ]
+    ]
+   },
+   {
+    "input": "žíáhwzinové",
+    "analyzeText": "skžíáhwh skziahwzin",
+    "analyzeQuery": [
+     "skžíáhwh"
+    ],
+    "untagged": "žíáhwh ziahwzin",
+    "stemWord": [
+     [
+      0,
+      15,
+      "žíáhwh"
+     ]
+    ]
+   },
+   {
+    "input": "Rčqrlťcové",
+    "analyzeText": "skrčqrlťc",
+    "analyzeQuery": [
+     "skrčqrlťc"
+    ],
+    "untagged": "rčqrlťc",
+    "stemWord": [
+     [
+      0,
+      13,
+      "rčqrlťc"
+     ]
+    ]
+   },
+   {
+    "input": "šxiným",
+    "analyzeText": "skšxin sksxinym",
+    "analyzeQuery": [
+     "skšxin"
+    ],
+    "untagged": "šxin sxinym",
+    "stemWord": [
+     [
+      0,
+      8,
+      "šxin"
+     ]
+    ]
+   },
+   {
+    "input": "najúmžoch",
+    "analyzeText": "skúmž",
+    "analyzeQuery": [
+     "skúmž"
+    ],
+    "untagged": "úmž",
+    "stemWord": [
+     [
+      0,
+      11,
+      "úmž"
+     ]
+    ]
+   },
+   {
+    "input": "najrťipúúinúm",
+    "analyzeText": "skrťipúú skrtipuuinum",
+    "analyzeQuery": [
+     "skrťipúú"
+    ],
+    "untagged": "rťipúú rtipuuinum",
+    "stemWord": [
+     [
+      0,
+      17,
+      "rťipúú"
+     ]
+    ]
+   },
+   {
+    "input": "dýinete",
+    "analyzeText": "skdýin",
+    "analyzeQuery": [
+     "skdýin"
+    ],
+    "untagged": "dýin",
+    "stemWord": [
+     [
+      0,
+      8,
+      "dýin"
+     ]
+    ]
+   },
+   {
+    "input": "ľĺxdiních",
+    "analyzeText": "skľĺxd",
+    "analyzeQuery": [
+     "skľĺxd"
+    ],
+    "untagged": "ľĺxd",
+    "stemWord": [
+     [
+      0,
+      12,
+      "ľĺxd"
+     ]
+    ]
+   },
+   {
+    "input": "smlčinat",
+    "analyzeText": "sksmlk",
+    "analyzeQuery": [
+     "sksmlk"
+    ],
+    "untagged": "smlk",
+    "stemWord": [
+     [
+      0,
+      9,
+      "smlk"
+     ]
+    ]
+   },
+   {
+    "input": "Ťírôzaťom",
+    "analyzeText": "skťírôz sktirozat",
+    "analyzeQuery": [
+     "skťírôz"
+    ],
+    "untagged": "ťírôz tirozat",
+    "stemWord": [
+     [
+      0,
+      13,
+      "ťírôz"
+     ]
+    ]
+   },
+   {
+    "input": "automatoch cete əliağa február októbra",
+    "analyzeText": "skautom skcet skəliağ skfebruár skoktóbr",
+    "analyzeQuery": [
+     "skautom",
+     "skcet",
+     "skəliağ",
+     "skfebruár",
+     "skoktóbr"
+    ],
+    "untagged": "autom cet əliağ február októbr",
+    "stemWord": [
+     [
+      0,
+      10,
+      "autom"
+     ],
+     [
+      11,
+      15,
+      "cet"
+     ],
+     [
+      16,
+      22,
+      "əliağ"
+     ],
+     [
+      23,
+      30,
+      "február"
+     ],
+     [
+      31,
+      38,
+      "októbr"
+     ]
+    ]
+   },
+   {
+    "input": "Afganistan, Bosna, Holandsko, Švajčiarsko, Diego",
+    "analyzeText": "skafganistan skbosn skholandsk skšvajčiarsk skdieg",
+    "analyzeQuery": [
+     "skafganistan",
+     "skbosn",
+     "skholandsk",
+     "skšvajčiarsk",
+     "skdieg"
+    ],
+    "untagged": "afganistan bosn holandsk švajčiarsk dieg",
+    "stemWord": [
+     [
+      0,
+      10,
+      "afganistan"
+     ],
+     [
+      12,
+      17,
+      "bosn"
+     ],
+     [
+      19,
+      28,
+      "holandsk"
+     ],
+     [
+      30,
+      41,
+      "švajčiarsk"
+     ],
+     [
+      43,
+      48,
+      "dieg"
+     ]
+    ]
+   },
+   {
+    "input": "Európska Gibraltár Heardov Irán Kajmanie",
+    "analyzeText": "skeurópsk skgibraltár skheard skirán skkajmani",
+    "analyzeQuery": [
+     "skeurópsk",
+     "skgibraltár",
+     "skheard",
+     "skirán",
+     "skkajmani"
+    ],
+    "untagged": "európsk gibraltár heard irán kajmani",
+    "stemWord": [
+     [
+      0,
+      8,
+      "európsk"
+     ],
+     [
+      9,
+      18,
+      "gibraltár"
+     ],
+     [
+      19,
+      26,
+      "heard"
+     ],
+     [
+      27,
+      31,
+      "irán"
+     ],
+     [
+      32,
+      40,
+      "kajmani"
+     ]
+    ]
+   },
+   {
+    "input": "Moldavsko, Maurícius, Niue, územia, Švédsko",
+    "analyzeText": "skmoldavsk skmauríci skniu skúzemi skšvédsk",
+    "analyzeQuery": [
+     "skmoldavsk",
+     "skmauríci",
+     "skniu",
+     "skúzemi",
+     "skšvédsk"
+    ],
+    "untagged": "moldavsk mauríci niu územi švédsk",
+    "stemWord": [
+     [
+      0,
+      9,
+      "moldavsk"
+     ],
+     [
+      11,
+      20,
+      "mauríci"
+     ],
+     [
+      22,
+      26,
+      "niu"
+     ],
+     [
+      28,
+      34,
+      "územi"
+     ],
+     [
+      36,
+      43,
+      "švédsk"
+     ]
+    ]
+   },
+   {
+    "input": "Princov Tokelau Organizácia obrátenie bosniačtina",
+    "analyzeText": "skprinc sktokelau skorganizáci skobráteni skbosniack skbosniact",
+    "analyzeQuery": [
+     "skprinc",
+     "sktokelau",
+     "skorganizáci",
+     "skobráteni",
+     "skbosniack"
+    ],
+    "untagged": "princ tokelau organizáci obráteni bosniack bosniact",
+    "stemWord": [
+     [
+      0,
+      7,
+      "princ"
+     ],
+     [
+      8,
+      15,
+      "tokelau"
+     ],
+     [
+      16,
+      27,
+      "organizáci"
+     ],
+     [
+      28,
+      37,
+      "obráteni"
+     ],
+     [
+      38,
+      49,
+      "bosniack"
+     ]
+    ]
+   },
+   {
+    "input": "",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "   ",
+    "analyzeText": "",
+    "analyzeQuery": [],
+    "untagged": "",
+    "stemWord": []
+   },
+   {
+    "input": "NOCHE Noche noche",
+    "analyzeText": "sknoch sknoch sknoch",
+    "analyzeQuery": [
+     "sknoch"
+    ],
+    "untagged": "noch noch noch",
+    "stemWord": [
+     [
+      0,
+      5,
+      "noch"
+     ],
+     [
+      6,
+      11,
+      "noch"
+     ],
+     [
+      12,
+      17,
+      "noch"
+     ]
+    ]
+   },
+   {
+    "input": "había HABÍA habia",
+    "analyzeText": "skhabí skhabí skhabi",
+    "analyzeQuery": [
+     "skhabí"
+    ],
+    "untagged": "habí habí habi",
+    "stemWord": [
+     [
+      0,
+      5,
+      "habí"
+     ],
+     [
+      6,
+      11,
+      "habí"
+     ],
+     [
+      12,
+      17,
+      "habi"
+     ]
+    ]
+   },
+   {
+    "input": "café café",
+    "analyzeText": "skcaf skcaf",
+    "analyzeQuery": [
+     "skcaf"
+    ],
+    "untagged": "caf caf",
+    "stemWord": [
+     [
+      0,
+      5,
+      "caf"
+     ],
+     [
+      6,
+      10,
+      "caf"
+     ]
+    ]
+   },
+   {
+    "input": "l'avion l’avion lʼavion d'été",
+    "analyzeText": "sklavion sklavion sklavion skdét",
+    "analyzeQuery": [
+     "sklavion",
+     "skdét"
+    ],
+    "untagged": "lavion lavion lavion dét",
+    "stemWord": [
+     [
+      0,
+      7,
+      "lavion"
+     ],
+     [
+      8,
+      15,
+      "lavion"
+     ],
+     [
+      16,
+      23,
+      "lavion"
+     ],
+     [
+      24,
+      29,
+      "dét"
+     ]
+    ]
+   },
+   {
+    "input": "aujourd’hui",
+    "analyzeText": "skaujourdhu",
+    "analyzeQuery": [
+     "skaujourdhu"
+    ],
+    "untagged": "aujourdhu",
+    "stemWord": [
+     [
+      0,
+      11,
+      "aujourdhu"
+     ]
+    ]
+   },
+   {
+    "input": "İstanbul IŞIK ışık",
+    "analyzeText": "ski̇stanbul skişik skışık",
+    "analyzeQuery": [
+     "ski̇stanbul",
+     "skişik",
+     "skışık"
+    ],
+    "untagged": "i̇stanbul işik ışık",
+    "stemWord": [
+     [
+      0,
+      8,
+      "i̇stanbul"
+     ],
+     [
+      9,
+      13,
+      "işik"
+     ],
+     [
+      14,
+      18,
+      "ışık"
+     ]
+    ]
+   },
+   {
+    "input": "ﬁnancial ﬂow",
+    "analyzeText": "skﬁnancial skﬂow",
+    "analyzeQuery": [
+     "skﬁnancial",
+     "skﬂow"
+    ],
+    "untagged": "ﬁnancial ﬂow",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ﬁnancial"
+     ],
+     [
+      9,
+      12,
+      "ﬂow"
+     ]
+    ]
+   },
+   {
+    "input": "naïve façade",
+    "analyzeText": "sknaïv skfaçad",
+    "analyzeQuery": [
+     "sknaïv",
+     "skfaçad"
+    ],
+    "untagged": "naïv façad",
+    "stemWord": [
+     [
+      0,
+      5,
+      "naïv"
+     ],
+     [
+      6,
+      12,
+      "façad"
+     ]
+    ]
+   },
+   {
+    "input": "e-mail co-op",
+    "analyzeText": "ske skmail skco skop",
+    "analyzeQuery": [
+     "ske",
+     "skmail",
+     "skco",
+     "skop"
+    ],
+    "untagged": "e mail co op",
+    "stemWord": [
+     [
+      0,
+      1,
+      "e"
+     ],
+     [
+      2,
+      6,
+      "mail"
+     ],
+     [
+      7,
+      9,
+      "co"
+     ],
+     [
+      10,
+      12,
+      "op"
+     ]
+    ]
+   },
+   {
+    "input": "soft­hyphen",
+    "analyzeText": "sksofthyphen",
+    "analyzeQuery": [
+     "sksofthyphen"
+    ],
+    "untagged": "softhyphen",
+    "stemWord": [
+     [
+      0,
+      11,
+      "softhyphen"
+     ]
+    ]
+   },
+   {
+    "input": "آئین‌ها و قوانین",
+    "analyzeText": "skآئینها skو skقوانین",
+    "analyzeQuery": [
+     "skآئینها",
+     "skو",
+     "skقوانین"
+    ],
+    "untagged": "آئینها و قوانین",
+    "stemWord": [
+     [
+      0,
+      7,
+      "آئینها"
+     ],
+     [
+      8,
+      9,
+      "و"
+     ],
+     [
+      10,
+      16,
+      "قوانین"
+     ]
+    ]
+   },
+   {
+    "input": "كتاب كتابي",
+    "analyzeText": "skكتاب skكتابي",
+    "analyzeQuery": [
+     "skكتاب",
+     "skكتابي"
+    ],
+    "untagged": "كتاب كتابي",
+    "stemWord": [
+     [
+      0,
+      4,
+      "كتاب"
+     ],
+     [
+      5,
+      10,
+      "كتابي"
+     ]
+    ]
+   },
+   {
+    "input": "किताबें पढ़ीं",
+    "analyzeText": "skकिताबें skपढ़ीं",
+    "analyzeQuery": [
+     "skकिताबें",
+     "skपढ़ीं"
+    ],
+    "untagged": "किताबें पढ़ीं",
+    "stemWord": [
+     [
+      0,
+      7,
+      "किताबें"
+     ],
+     [
+      8,
+      13,
+      "पढ़ीं"
+     ]
+    ]
+   },
+   {
+    "input": "क़िला",
+    "analyzeText": "skक़िला",
+    "analyzeQuery": [
+     "skक़िला"
+    ],
+    "untagged": "क़िला",
+    "stemWord": [
+     [
+      0,
+      5,
+      "क़िला"
+     ]
+    ]
+   },
+   {
+    "input": "Москва ёлка",
+    "analyzeText": "skмосква skёлка",
+    "analyzeQuery": [
+     "skмосква",
+     "skёлка"
+    ],
+    "untagged": "москва ёлка",
+    "stemWord": [
+     [
+      0,
+      6,
+      "москва"
+     ],
+     [
+      7,
+      11,
+      "ёлка"
+     ]
+    ]
+   },
+   {
+    "input": "Ελληνικά",
+    "analyzeText": "skελληνικά",
+    "analyzeQuery": [
+     "skελληνικά"
+    ],
+    "untagged": "ελληνικά",
+    "stemWord": [
+     [
+      0,
+      8,
+      "ελληνικά"
+     ]
+    ]
+   },
+   {
+    "input": "東京都に住む",
+    "analyzeText": "sk東京都に住む",
+    "analyzeQuery": [
+     "sk東京都に住む"
+    ],
+    "untagged": "東京都に住む",
+    "stemWord": [
+     [
+      0,
+      6,
+      "東京都に住む"
+     ]
+    ]
+   },
+   {
+    "input": "123 4,5 3.14 2026-12-06",
+    "analyzeText": "sk123 sk4 sk5 sk3 sk14 sk2026 sk12 sk06",
+    "analyzeQuery": [
+     "sk123",
+     "sk4",
+     "sk5",
+     "sk3",
+     "sk14",
+     "sk2026",
+     "sk12",
+     "sk06"
+    ],
+    "untagged": "123 4 5 3 14 2026 12 06",
+    "stemWord": [
+     [
+      0,
+      3,
+      "123"
+     ],
+     [
+      4,
+      5,
+      "4"
+     ],
+     [
+      6,
+      7,
+      "5"
+     ],
+     [
+      8,
+      9,
+      "3"
+     ],
+     [
+      10,
+      12,
+      "14"
+     ],
+     [
+      13,
+      17,
+      "2026"
+     ],
+     [
+      18,
+      20,
+      "12"
+     ],
+     [
+      21,
+      23,
+      "06"
+     ]
+    ]
+   },
+   {
+    "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx y",
+    "analyzeText": "sky",
+    "analyzeQuery": [
+     "sky"
+    ],
+    "untagged": "y",
+    "stemWord": [
+     [
+      0,
+      300,
+      ""
+     ],
+     [
+      301,
+      302,
+      "y"
+     ]
+    ]
+   }
+  ],
   "sl": [
    {
     "input": "hiša",

@@ -4,7 +4,7 @@ Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Objec
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Snowball](https://img.shields.io/badge/Snowball-3.2.1-informational)](https://snowballstem.org)
-[![Languages](https://img.shields.io/badge/languages-60-informational)](#languages)
+[![Languages](https://img.shields.io/badge/languages-61-informational)](#languages)
 
 > **Alpha.** The API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)).
 
@@ -23,7 +23,7 @@ Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-
 
 ## Features
 
-- 60 languages: 45 stemmed, Chinese, Japanese and Thai [split into words](#chinese-japanese-and-thai), and 12 [searched as written](#languages), with no stemmer yet. 35 stemmers are from official Snowball 3.2.1, verified against upstream's own vocabularies: 11.5 million words, 0 mismatches, Arabic's 9.2 million included. Seven are [ported from Lucene and Orama](#languages) and checked against upstream's own code, Lucene's unit tests included. Croatian, Bosnian and Malay use the stemmer of a related language.
+- 61 languages: 46 stemmed, Chinese, Japanese and Thai [split into words](#chinese-japanese-and-thai), and 12 [searched as written](#languages), with no stemmer yet. 35 stemmers are from official Snowball 3.2.1, verified against upstream's own vocabularies: 11.5 million words, 0 mismatches, Arabic's 9.2 million included. Eight are [ported from Lucene, Wikimedia and Orama](#languages) and checked against upstream's own code, upstream's unit tests included. Croatian, Bosnian and Malay use the stemmer of a related language.
 - Language-tagged stems. Spanish "noche" and German "noch" both stem to `noch`, so each stem carries its language (`esnoch`, `denoch`) and never matches across languages.
 - The same pipeline on both sides: normalize, elide (French, Italian, Catalan), stem.
 - Exact and stemmed matching together. The original words stay searchable next to the stems, in one FTS5 table, ranked by one `bm25()`, and an exact match outranks a stem-only one.
@@ -40,7 +40,7 @@ Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.0 KB with the table helpers, 7.5 KB with synonyms too and 9.4 KB with typo correction (7.8 KB with the PostgreSQL table instead, 8.6 KB with the MySQL one), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the seven ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 57 entry points is 80 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.0 KB with the table helpers, 7.5 KB with synonyms too and 9.4 KB with typo correction (7.8 KB with the PostgreSQL table instead, 8.6 KB with the MySQL one), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the eight ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 58 entry points is 80 KB.
 
 ## How it works
 
@@ -322,7 +322,7 @@ To reproduce, see [bench/miracl](bench/miracl); `node bench/miracl/compare.mjs` 
 
 ## Languages
 
-Albanian, Arabic, Armenian, Basque, Bengali, Bosnian, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Esperanto, Estonian, Finnish, French, Galician, German, Greek, Hindi, Hungarian, Indonesian, Irish, Italian, Japanese, Latvian, Lithuanian, Malay, Nepali, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Sesotho, Slovenian, Spanish, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian and Yiddish, and, with no stemmer yet, Afrikaans, Azerbaijani, Belarusian, Georgian, Icelandic, Kazakh, Luxembourgish, Macedonian, Maltese, Swahili, Tagalog and Welsh.
+Albanian, Arabic, Armenian, Basque, Bengali, Bosnian, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Esperanto, Estonian, Finnish, French, Galician, German, Greek, Hindi, Hungarian, Indonesian, Irish, Italian, Japanese, Latvian, Lithuanian, Malay, Nepali, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Sesotho, Slovak, Slovenian, Spanish, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian and Yiddish, and, with no stemmer yet, Afrikaans, Azerbaijani, Belarusian, Georgian, Icelandic, Kazakh, Luxembourgish, Macedonian, Maltese, Swahili, Tagalog and Welsh.
 
 Croatian and Bosnian use Snowball's Serbian stemmer, which is based on a Croatian one, and Malay uses the Indonesian stemmer, as Wikipedia's search does for all three. Import `serbian` or `indonesian` for them: `findLanguage()` and `pickLanguages()` read the tags `hr`, `bs` and `ms` as those languages, and their stems share Serbian's and Indonesian's tags, as Norwegian's do for `nb` and `nn`. In running Croatian text, the Serbian stemmer joins a word's forms about as well as it does in Serbian (F1 89.8 against 91.1), and on a list of Malay and Indonesian forms the Indonesian stemmer scores 88.5, against 79.4 for no stemming ([bench/stemmers](bench/stemmers)).
 
@@ -330,7 +330,7 @@ The twelve languages with no stemmer yet are searched as written: a search finds
 
 Vietnamese isn't among them. FTS5 removes accents, and in Vietnamese the accents mark the tones: `ma`, `má`, `mà`, `mã`, `mạ` and `mả` are six different words that FTS5 would read as one.
 
-Snowball has no stemmer for seven of them, so theirs are ported to JavaScript from other projects, under the Apache License 2.0. Each port is checked against upstream's own code, run by [tools/vendor-ported.mjs](tools/vendor-ported.mjs), and the Lucene ports pass Lucene's unit tests for them. Sources, tests and scores are in [bench/stemmers](bench/stemmers):
+Snowball has no stemmer for eight of them, so theirs are ported to JavaScript from other projects, under the Apache License 2.0 (Slovak's suffix list is also under the MIT License). Each port is checked against upstream's own code, run by [tools/vendor-ported.mjs](tools/vendor-ported.mjs), and the Lucene and Wikimedia ports pass upstream's unit tests for them. Sources, tests and scores are in [bench/stemmers](bench/stemmers):
 
 | Language | Ported from | Joins a word's forms in running text (F1; first five letters in brackets) | On MIRACL (nDCG@10, exact words only → default) |
 |---|---|---|---|
@@ -339,6 +339,7 @@ Snowball has no stemmer for seven of them, so theirs are ported to JavaScript fr
 | Bulgarian | Lucene 10.6.1 | 86.9 (79.8) | |
 | Galician | Lucene 10.6.1 | 84.7 (79.1) | |
 | Latvian | Lucene 10.6.1 | 86.2 (75.6) | |
+| Slovak | Wikimedia's search, commit 0202434 | 83.2 (78.7) | |
 | Slovenian | Orama (in no release yet) | 90.5 (74.5) | |
 | Telugu | Lucene 10.6.1 | | 0.428 → **0.455** |
 
@@ -477,7 +478,7 @@ The alphas so far cover:
 - vendored, verified stemmers, and the analyzer;
 - seven more languages, with stemmers ported from Lucene and Orama;
 - Chinese, Japanese and Thai, split into words;
-- Croatian, Bosnian and Malay through related stemmers, and twelve languages searched as written;
+- Slovak, ported from Wikimedia; Croatian, Bosnian and Malay through related stemmers; and twelve languages searched as written;
 - the FTS5 helpers, with default weights measured in fourteen languages;
 - search box syntax, search as you type, stop words and highlighting;
 - migrations and upgrades, with ready-made runners;
@@ -500,7 +501,7 @@ Potential future improvements, each tracked in an issue:
 | | This package | FTS5 `porter` | `snowball-stemmers` (npm) | SQLite C extensions | PostgreSQL text search |
 |---|---|---|---|---|---|
 | Needs no SQLite extension (D1, Durable Objects) | ✓ | ✓ | ✓ | ✗ | ✗ |
-| Languages | 60, 45 of them stemmed | English only | 23 | Snowball's | Snowball's |
+| Languages | 61, 46 of them stemmed | English only | 23 | Snowball's | Snowball's |
 | Matches upstream Snowball 3.2.1 | ✓, verified | n/a | ✗, an older release (Dutch differs on 45.76% of words, Romanian on 15.18%) | depends on the build | depends on the version |
 | Languages kept apart in one table | ✓, tagged stems | ✗ | ✗ | ✗ | per configuration |
 

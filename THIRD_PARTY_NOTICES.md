@@ -14,14 +14,17 @@ licence, reproduced in full in `dist/LICENSE.snowball`:
 
 This package is not affiliated with or endorsed by the Snowball project.
 
-## Stemmers ported from Apache Lucene and Orama
+## Stemmers ported from Apache Lucene, Orama and Wikimedia
 
 The stemmers for Albanian, Bengali, Bulgarian, Galician, Latvian and Telugu (`src/ported/`, bundled
 into `dist/`) are ported to JavaScript from [Apache Lucene](https://lucene.apache.org) 10.6.1, and
 for Albanian from Lucene's main branch at commit 3de32d448b6b7ee6e1c3b5efd2a80f93acc7361a. The
 Slovenian stemmer is Orama's (`packages/stemmers/lib/sl.js` at commit
 f350490a2f87b08391acadfbaf875d9a5e9e2505 of [orama](https://github.com/oramasearch/orama)), with
-its export renamed. They are covered by the Apache License, Version 2.0, reproduced in full in
+its export renamed. The Slovak stemmer is ported from Wikimedia's `SlovakStemmer`
+(`opensearch-extra-analysis-slovak` at commit 0202434bfd1a3a7e2cf520f7ab2d9fdb67b4f032 of
+[search-extra](https://github.com/wikimedia/search-extra)), which the Wikimedia Foundation licenses
+under the Apache License, Version 2.0. They are covered by the Apache License, Version 2.0, reproduced in full in
 `dist/LICENSE.apache`, and `dist/NOTICE` carries upstream's notices:
 
 > Apache Lucene
@@ -32,7 +35,14 @@ its export renamed. They are covered by the Apache License, Version 2.0, reprodu
 
 > Copyright 2023 OramaSearch Inc.
 
-This package is not affiliated with or endorsed by the Apache Software Foundation or Orama.
+Wikimedia's Slovak stemmer is based on Lucene's Light Stemmer for Czech, and its Slovak suffix
+information is adapted from [stemm-sk](https://github.com/mrshu/stemm-sk), under the MIT License,
+which `dist/NOTICE` reproduces in full:
+
+> Copyright (c) 2015 Marek Šuppa
+
+This package is not affiliated with or endorsed by the Apache Software Foundation, Orama or the
+Wikimedia Foundation.
 
 ## Stop word lists
 

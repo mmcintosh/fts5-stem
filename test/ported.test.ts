@@ -1,8 +1,8 @@
 // The stemmers in src/ported/, against their upstream code. tools/vendor-ported.mjs runs upstream
 // (Lucene's analyzers, Orama's stemmer) to write test/fixtures/ported-sample.json and checks every
 // word of Lucene's Galician and Albanian test vocabularies; this guards later changes without Java.
-// test/fixtures/lucene-tests.json holds the single-word assertions of Lucene's own unit tests for
-// these stemmers, with the stems as Lucene's tests write them.
+// test/fixtures/lucene-tests.json holds the single-word assertions of upstream's own unit tests for
+// these stemmers (Lucene's, and Wikimedia's for Slovak), with the stems as the tests write them.
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { languages } from '../src/all';
@@ -36,7 +36,7 @@ describe('ported stemmers against upstream', () => {
   }
 
   for (const [algorithm, tests] of Object.entries(luceneTests)) {
-    it(`${algorithm} passes Lucene's own tests`, async () => {
+    it(`${algorithm} passes upstream's own tests`, async () => {
       const { stem, parts } = await load(algorithm);
       const checks: [string, Pairs | undefined, ((w: string) => string) | undefined][] = [
         ['whole chain', tests.cases, stem],
@@ -59,6 +59,9 @@ describe('ported stemmers against upstream', () => {
     const notice = readFileSync(new URL('NOTICE', dir), 'utf8');
     expect(notice).toContain('Apache Lucene');
     expect(notice).toContain('Orama');
+    expect(notice).toContain('Wikimedia');
+    expect(notice).toContain('Copyright (c) 2015 Marek Šuppa');
+    expect(notice).toContain('The above copyright notice and this permission notice shall be included');
   });
 });
 
@@ -75,6 +78,8 @@ describe('ported languages in the analyzer', () => {
     expect(analyze('gl', 'correspondente corresponderá')).toEqual(['glcorrespond']);
     expect(analyze('sq', 'malet maleve')).toEqual(['sqmal']);
     expect(analyze('sl', 'hišah hišam')).toEqual(['slhiš']);
+    // Wikimedia's documentation example: seven forms, one stem.
+    expect(analyze('sk', 'slovník slovníka slovníkom slovníky slovníkov slovníkoch')).toEqual(['skslovník']);
     expect(analyze('bn', 'বাড়ী বারী')).toEqual(['bnবার']);
     // Lucene's normalizer writes వు as మ (TestTeluguFilters), so both forms index as వస్తుమ.
     expect(analyze('te', 'వస్తువులు వస్తువు')).toEqual(['teవస్తుమ']);

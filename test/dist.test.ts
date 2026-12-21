@@ -19,7 +19,7 @@ describe.skipIf(!built)('built package', () => {
   it('exposes the core through import and require', async () => {
     const esm = await import(new URL('index.js', dist).href);
     const cjs = createRequire(import.meta.url)(new URL('index.cjs', dist).pathname);
-    expect(esm.LANGUAGE_CODES).toHaveLength(57);
+    expect(esm.LANGUAGE_CODES).toHaveLength(58);
     expect(cjs.LANGUAGE_CODES).toEqual(esm.LANGUAGE_CODES);
   });
 
