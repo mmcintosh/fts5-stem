@@ -33,8 +33,12 @@ export interface FusedResult<Id extends string | number> {
  * const keyword = (await env.DB.prepare(`SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank()} LIMIT 100`)
  *   .bind(match).all()).results.map((r) => String(r.rowid));
  * const vector = (await env.VECTORS.query(embedding, { topK: 100 })).matches.map((m) => m.id);
- * const results = fuseRankings([keyword, vector], { limit: 20 }); // [{ id, score, ranks }, …]
+ * const results = fuseRankings([keyword, vector], { weights: [0.25, 1], k: 10, limit: 20 }); // [{ id, score, ranks }, …]
  * ```
+ *
+ * The keyword list weighs 0.25 there: with a strong embedding model (`bge-m3`, on MIRACL in three
+ * languages), equal weights did worse than the vector list alone, and 0.25 with k 10 never did.
+ * See the README's "Hybrid search".
  *
  * An id is compared as it is, so a list of numbers and a list of strings never share one: convert
  * one side first (`String(rowid)`, as above). The lists must hold ids of one type, or this throws a

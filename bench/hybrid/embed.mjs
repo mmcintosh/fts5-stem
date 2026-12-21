@@ -3,14 +3,28 @@
 // Vectorize would use, for rank.mjs.
 //
 // Needs bench/postgres/rank.mjs to have built that database, the MIRACL data from
-// bench/miracl/fetch.sh, and the Worker in worker/ running locally (`npx wrangler dev` there), which
+// bench/miracl/fetch.sh, and the Worker in worker/ running locally (`npx wrangler@latest dev` there), which
 // calls Workers AI through Wrangler's login: EMBED_URL, default http://127.0.0.1:8787. Writes work/LANG.passages.f32 (one 1024-float vector per
 // passage, in the database's rowid order) and work/LANG.questions.f32 with work/LANG.questions.json
 // (their ids, in order). Stopped and run again, it carries on where it stopped.
 import { closeSync, createReadStream, existsSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync, writeSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import readline from 'node:readline';
 import { createGunzip } from 'node:zlib';
+
+// Split on \n only: node:readline also breaks lines at U+2028 and U+2029, which occur in passages.
+async function* jsonLines(stream) {
+  let buf = '';
+  for await (const chunk of stream.setEncoding('utf8')) {
+    buf += chunk;
+    let i = buf.indexOf('\n');
+    while (i >= 0) {
+      yield buf.slice(0, i);
+      buf = buf.slice(i + 1);
+      i = buf.indexOf('\n');
+    }
+  }
+  if (buf) yield buf;
+}
 
 const L = process.argv[2] ?? 'es';
 const DIM = 1024;
@@ -99,8 +113,7 @@ if (!SHORT) {
   const order = db.prepare('SELECT docid FROM ids ORDER BY rowid').all().map((r) => r.docid);
   const at = new Map(order.map((d, i) => [d, i]));
   passages.length = order.length;
-  const rl = readline.createInterface({ input: createReadStream(`${DATA}/docs-sampled.jsonl.gz`).pipe(createGunzip()) });
-  for await (const line of rl) {
+  for await (const line of jsonLines(createReadStream(`${DATA}/docs-sampled.jsonl.gz`).pipe(createGunzip()))) {
     const d = JSON.parse(line);
     const i = at.get(d.docid);
     if (i !== undefined) passages[i] = `${d.title}\n${d.text}`;

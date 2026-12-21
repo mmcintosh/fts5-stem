@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Hybrid search**: `fuseRankings()` merges ranked lists of ids, such as an FTS5 search's rowids and a vector index's matches, by reciprocal rank fusion, with `k` (default 60), a weight per list and a `limit`. On MIRACL Spanish with `bge-m3` through Workers AI ([bench/hybrid](bench/hybrid)), merging at the defaults beat vector search alone by 0.034 nDCG@10 on two-word searches, and scored 0.044 below it on full questions, where a lower keyword weight helps. The README gives the numbers and the settings.
+- **Hybrid search**: `fuseRankings()` merges ranked lists of ids, such as an FTS5 search's rowids and a vector index's matches, by reciprocal rank fusion, with `k` (default 60), a weight per list and a `limit`. Measured on MIRACL in Spanish, German and French with `bge-m3` through Workers AI ([bench/hybrid](bench/hybrid)): with the keyword list weighing 0.25 and k 10, merging beat vector search alone by 0.009 to 0.016 nDCG@10 in three of six tests and matched it in the others; at the defaults, it did worse in four. The README gives the numbers and recommends that setting.
 
 ## 0.1.0-alpha.7 (2026-12-20)
 

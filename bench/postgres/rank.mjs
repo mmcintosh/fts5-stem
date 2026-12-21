@@ -11,12 +11,26 @@
 // REUSE=1 ranks on the tables a run before loaded, without loading them again.
 import { createReadStream, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
-import readline from 'node:readline';
 import { createGunzip } from 'node:zlib';
 import pg from 'pg';
 import { defineSearchTable, findLanguage } from '../../dist/index.js';
 import { definePostgresTable } from '../../dist/postgres.js';
 import { languages } from '../../dist/all.js';
+
+// Split on \n only: node:readline also breaks lines at U+2028 and U+2029, which occur in passages.
+async function* jsonLines(stream) {
+  let buf = '';
+  for await (const chunk of stream.setEncoding('utf8')) {
+    buf += chunk;
+    let i = buf.indexOf('\n');
+    while (i >= 0) {
+      yield buf.slice(0, i);
+      buf = buf.slice(i + 1);
+      i = buf.indexOf('\n');
+    }
+  }
+  if (buf) yield buf;
+}
 
 const L = process.argv[2] ?? 'es';
 const PASSAGES = Number(process.env.PASSAGES ?? 250000);
@@ -50,8 +64,7 @@ const hash = (s) => {
 };
 let total = 0;
 const ids = [];
-const rl = readline.createInterface({ input: createReadStream(`${DATA}/docs-sampled.jsonl.gz`).pipe(createGunzip()) });
-for await (const line of rl) {
+for await (const line of jsonLines(createReadStream(`${DATA}/docs-sampled.jsonl.gz`).pipe(createGunzip()))) {
   total++;
   ids.push(JSON.parse(line).docid);
 }
@@ -88,8 +101,7 @@ if (!REUSE) {
     batch = [];
   };
   db.exec('BEGIN');
-  const docs = readline.createInterface({ input: createReadStream(`${DATA}/docs-sampled.jsonl.gz`).pipe(createGunzip()) });
-  for await (const line of docs) {
+  for await (const line of jsonLines(createReadStream(`${DATA}/docs-sampled.jsonl.gz`).pipe(createGunzip()))) {
     const d = JSON.parse(line);
     if (!keep.has(d.docid)) continue;
     rowid++;

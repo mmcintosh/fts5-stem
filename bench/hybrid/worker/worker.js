@@ -1,5 +1,5 @@
 // Embeds texts with Workers AI's @cf/baai/bge-m3 for embed.mjs. Run locally with
-// `npx wrangler dev` from this folder: the AI binding goes to Workers AI through Wrangler's login, so
+// `npx wrangler@latest dev` from this folder: the AI binding goes to Workers AI through Wrangler's login, so
 // no API token is needed, and nothing is deployed. POST { "text": [...] }, get { "data": [[...], ...] }.
 export default {
   async fetch(request, env) {
