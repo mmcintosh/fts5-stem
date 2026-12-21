@@ -121,6 +121,8 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
       [docs.match('playa OR arena OR invierno', spanish)],
     );
     expect(ranked.rows.map((r) => Number(r.id))).toEqual([2, 1]);
+    await client.query(docs.deleteSql(), [2]);
+    expect(await ids('docs_search', 'search', docs.match('noche', spanish))).toEqual([1]);
   });
 
   it('takes rows past PostgreSQL limits without an error, and still finds their words', async () => {

@@ -120,6 +120,8 @@ export interface MysqlTable<C extends string = string> {
    * replaces the row if its id is there already.
    */
   insertSql(): string;
+  /** `DELETE FROM <name> WHERE <id> = ?`, with the id as its parameter. */
+  deleteSql(): string;
   /** The parameters for insertSql: the id, the text values (as NFC), the language codes and the search text. */
   insertParams(id: string | number | bigint, languages: Languages, values: readonly TextInput[]): SqlValue[];
   /**
@@ -322,6 +324,7 @@ export function defineMysqlTable<const C extends string>(options: MysqlTableOpti
     insertSql: () =>
       `REPLACE INTO ${name} (${[idColumn, ...columns, languageColumn, searchColumn].join(', ')}) VALUES (${['?', ...columns.map(() => '?'), '?', '?'].join(', ')})`,
     insertParams: (id, languages, values) => [id, ...values.map(toStored), codesOf(languages), searchText(languages, values)],
+    deleteSql: () => `DELETE FROM ${name} WHERE ${idColumn} = ?`,
     match: (query, languages, matchOptions = {}) => {
       const { groups, excluded } = plan(query, toArray(languages).map(analyzerFor), tag, matchOptions);
       const any = matchOptions.mode === 'any';

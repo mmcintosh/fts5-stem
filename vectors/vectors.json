@@ -94241,7 +94241,8 @@
    "CREATE VIRTUAL TABLE IF NOT EXISTS docs_fts USING fts5(title, body, title_stem, body_stem, lang UNINDEXED, tokenize = \"unicode61 remove_diacritics 2 categories 'L* N* Co M*'\")",
    "INSERT INTO fts5_stem_meta (name, value) VALUES ('docs_fts', '{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"tokenizer\":\"unicode61 remove_diacritics 2 categories ''L* N* Co M*''\",\"columns\":[\"title\",\"body\"],\"stemColumns\":[\"title_stem\",\"body_stem\"],\"languageColumn\":\"lang\"}') ON CONFLICT (name) DO NOTHING"
   ],
-  "insertSql": "INSERT INTO docs_fts (rowid, title, body, title_stem, body_stem, lang) VALUES (?, ?, ?, ?, ?, ?)",
+  "insertSql": "INSERT OR REPLACE INTO docs_fts (rowid, title, body, title_stem, body_stem, lang) VALUES (?, ?, ?, ?, ?, ?)",
+  "deleteSql": "DELETE FROM docs_fts WHERE rowid = ?",
   "fingerprint": "{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"tokenizer\":\"unicode61 remove_diacritics 2 categories 'L* N* Co M*'\",\"columns\":[\"title\",\"body\"],\"stemColumns\":[\"title_stem\",\"body_stem\"],\"languageColumn\":\"lang\"}",
   "rank": [
    "bm25(docs_fts, 1, 1, 4, 4)",
@@ -96145,6 +96146,7 @@
    "INSERT INTO fts5_stem_meta (name, value) VALUES ('docs_search', '{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"vector\":2,\"engine\":\"postgresql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"vectorColumn\":\"search\"}') ON CONFLICT (name) DO NOTHING"
   ],
   "insertSql": "INSERT INTO docs_search (id, title, body, lang, search) VALUES ($1, $2, $3, $4, $5::tsvector) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, body = EXCLUDED.body, lang = EXCLUDED.lang, search = EXCLUDED.search",
+  "deleteSql": "DELETE FROM docs_search WHERE id = $1",
   "fingerprint": "{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"vector\":2,\"engine\":\"postgresql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"vectorColumn\":\"search\"}",
   "rank": [
    "ts_rank('{1,1,0.25,0.25}', search, $1::tsquery, 0)",
@@ -96586,6 +96588,7 @@
    "INSERT IGNORE INTO fts5_stem_meta (name, value) VALUES ('docs_search', '{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"text\":2,\"weights\":[1,1],\"engine\":\"mysql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"searchColumn\":\"search\"}')"
   ],
   "insertSql": "REPLACE INTO docs_search (id, title, body, lang, search) VALUES (?, ?, ?, ?, ?)",
+  "deleteSql": "DELETE FROM docs_search WHERE id = ?",
   "matchSql": "MATCH(search) AGAINST(? IN BOOLEAN MODE)",
   "fingerprint": "{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"text\":2,\"weights\":[1,1],\"engine\":\"mysql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"searchColumn\":\"search\"}",
   "rows": [

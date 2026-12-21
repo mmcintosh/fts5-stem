@@ -138,6 +138,8 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
     const q = docs.match('noche fría', spanish, { mode: 'any' });
     const ranked = await query(`SELECT id FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.rank()} DESC`, [q, q]);
     expect(ranked.map((r) => Number(r.id))).toEqual([2, 1]);
+    await query(docs.deleteSql(), [2]);
+    expect(await ids(docs, docs.match('noche', spanish))).toEqual([1]);
   });
 
   it('rebuilds the search text in place when the analyzer changes, through upgrade', async () => {

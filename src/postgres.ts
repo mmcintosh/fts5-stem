@@ -122,6 +122,8 @@ export interface PostgresTable<C extends string = string> {
    * replaces the row if its id is there already.
    */
   insertSql(): string;
+  /** `DELETE FROM <name> WHERE <id> = $1`, with the id as its parameter. */
+  deleteSql(): string;
   /**
    * The parameters for insertSql: the id, the text values (as NFC, without NUL characters, which
    * PostgreSQL's text can't hold), the language codes and the tsvector.
@@ -327,6 +329,7 @@ export function definePostgresTable<const C extends string>(options: PostgresTab
       `INSERT INTO ${name} (${[idColumn, ...written].join(', ')}) VALUES ($1, ${columns.map((_, i) => `$${i + 2}`).join(', ')}, $${columns.length + 2}, $${columns.length + 3}::tsvector) ` +
       `ON CONFLICT (${idColumn}) DO UPDATE SET ${written.map((c) => `${c} = EXCLUDED.${c}`).join(', ')}`,
     insertParams: (id, languages, values) => [id, ...values.map(stored), codesOf(languages), searchVector(languages, values)],
+    deleteSql: () => `DELETE FROM ${name} WHERE ${idColumn} = $1`,
     match: (query, languages, matchOptions = {}) => {
       const { groups, excluded } = plan(query, toArray(languages).map(analyzerFor), tag, matchOptions);
       const any = matchOptions.mode === 'any';

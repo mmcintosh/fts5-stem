@@ -58,8 +58,10 @@ const docs = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] })
 // Once, or in a migration: the table, and a small table that records its fingerprint.
 for (const sql of docs.migrationSql()) await env.DB.exec(sql);
 
-// Each row, stemmed in the row's language.
+// Each row, stemmed in the row's language. A row inserted again replaces the one there.
 await env.DB.prepare(docs.insertSql()).bind(...docs.insertParams(id, spanish, [title, body])).run();
+// And a row deleted:
+await env.DB.prepare(docs.deleteSql()).bind(id).run();
 
 // After an upgrade of this package: rebuilds the stems in place if the analyzer changed.
 const { status } = await docs.upgrade(d1Runner(env.DB), { languages: [spanish, german] }); // every language the rows use
