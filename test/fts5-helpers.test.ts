@@ -24,7 +24,7 @@ function open(table: SearchTable) {
   for (const sql of table.createSql()) db.exec(sql);
   const insert = db.prepare(table.insertSql());
   for (const [id, lang, title, body] of ROWS) insert.run(...table.insertParams(id, lang, [title, body]));
-  const { sql, params } = table.writeFingerprint();
+  const { sql, params } = table.writeFingerprintSql();
   db.prepare(sql).run(...params);
   return db;
 }
@@ -205,7 +205,7 @@ describe('staleness', () => {
     const docs = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] });
     const db = open(docs);
     const read = (t: SearchTable) => {
-      const { sql, params } = t.readFingerprint();
+      const { sql, params } = t.readFingerprintSql();
       return (db.prepare(sql).get(...params) as { value: string } | undefined)?.value;
     };
     expect(docs.isStale(read(docs))).toBe(false);
@@ -260,7 +260,7 @@ describe('rebuildStems', () => {
       db.exec("UPDATE docs_fts SET title_stem = '', body_stem = ''");
       db.prepare(`UPDATE ${META_TABLE} SET value = ?`).run(JSON.stringify({ ...JSON.parse(docs.fingerprint), analyzer: 'old' }));
       expect(search(db, docs, docs.match('noche', spanish))).toEqual([]);
-      const read = () => (db.prepare(docs.readFingerprint().sql).get(...docs.readFingerprint().params) as { value: string }).value;
+      const read = () => (db.prepare(docs.readFingerprintSql().sql).get(...docs.readFingerprintSql().params) as { value: string }).value;
       expect(docs.status(read())).toBe('stems');
 
       expect(await docs.rebuildStems(runnerFor(db, withBatch), { languages, batchSize: 3 })).toBe(8);
@@ -275,7 +275,7 @@ describe('rebuildStems', () => {
     const db = new DatabaseSync(':memory:');
     for (const sql of docs.createSql()) db.exec(sql);
     expect(await docs.rebuildStems(runnerFor(db, true), { languages })).toBe(0);
-    expect(docs.status((db.prepare(docs.readFingerprint().sql).get(docs.name) as { value: string }).value)).toBe('current');
+    expect(docs.status((db.prepare(docs.readFingerprintSql().sql).get(docs.name) as { value: string }).value)).toBe('current');
   });
 
   it('refuses a row in a language it was not given', async () => {

@@ -66,11 +66,17 @@ export interface SqlRunner {
   /** Runs a statement. */
   run(sql: string, params: readonly SqlValue[]): unknown;
   /** Runs several statements together (D1's batch, or a transaction). Optional: run is used instead. */
-  batch?(statements: readonly { sql: string; params: readonly SqlValue[] }[]): unknown;
+  batch?(statements: readonly SqlStatement[]): unknown;
 }
 
 /** A value bound to a SQL parameter. */
 export type SqlValue = string | number | bigint | null;
+
+/** A statement and the values for its parameters, in order. */
+export interface SqlStatement {
+  readonly sql: string;
+  readonly params: SqlValue[];
+}
 
 export interface RebuildOptions {
   /** The languages the rows may be in; each row's codes are looked up here. */
@@ -369,7 +375,7 @@ export interface RebuildSql {
   update: string;
   /** The values that update sets, for a row's languages and text. */
   values: (languages: readonly Language[], text: readonly (string | null)[]) => SqlValue[];
-  writeFingerprint: () => { sql: string; params: readonly SqlValue[] };
+  writeFingerprintSql: () => SqlStatement;
 }
 
 /** Recomputes every row's indexed values from its text and recorded languages, in batches, then records the fingerprint. */
@@ -401,7 +407,7 @@ export const rebuildRows = async (runner: SqlRunner, sql: RebuildSql, { language
     last = rows[rows.length - 1]?.id as SqlValue;
     if (rows.length < batchSize) break;
   }
-  const { sql: write, params } = sql.writeFingerprint();
+  const { sql: write, params } = sql.writeFingerprintSql();
   await runner.run(write, params);
   return count;
 };
@@ -409,11 +415,11 @@ export const rebuildRows = async (runner: SqlRunner, sql: RebuildSql, { language
 /** Reads the stored fingerprint and, if the status is `stems`, rebuilds. */
 export const upgradeWith = async (
   runner: SqlRunner,
-  readFingerprint: () => { sql: string; params: readonly SqlValue[] },
+  readFingerprintSql: () => SqlStatement,
   status: (stored: string | null) => IndexStatus,
   rebuild: () => Promise<number>,
 ): Promise<UpgradeResult> => {
-  const { sql, params } = readFingerprint();
+  const { sql, params } = readFingerprintSql();
   const stored = (await runner.all(sql, params))[0]?.value;
   const found = status(typeof stored === 'string' ? stored : null);
   return { status: found, rows: found === 'stems' ? await rebuild() : 0 };

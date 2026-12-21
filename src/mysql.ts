@@ -18,6 +18,7 @@ import {
   type RebuildOptions,
   rebuildRows,
   type SqlRunner,
+  type SqlStatement,
   type SqlValue,
   sqlString,
   type TermSplit,
@@ -82,10 +83,10 @@ export interface MysqlTable {
    * parameters, like the migration. The fingerprint table itself stays: other tables use it.
    */
   dropSql(): string[];
-  /** SQL and parameters to record the current fingerprint, after (re)building the index. */
-  writeFingerprint(): { sql: string; params: [string, string] };
-  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. */
-  readFingerprint(): { sql: string; params: [string] };
+  /** SQL and parameters to record the current fingerprint, after (re)building the index. Runs nothing. */
+  writeFingerprintSql(): SqlStatement;
+  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. Runs nothing. */
+  readFingerprintSql(): SqlStatement;
   /** What the stored fingerprint means for the table, as for the FTS5 table: see {@link IndexStatus}. */
   status(stored: string | null | undefined): IndexStatus;
   /** True unless {@link MysqlTable.status} is `current`. */
@@ -255,10 +256,10 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
       `${languageColumn} VARCHAR(255), ${searchColumn} LONGTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, ` +
       `FULLTEXT KEY ${name}_${searchColumn} (${searchColumn})) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   ];
-  const readFingerprint = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] as [string] });
-  const writeFingerprint = () => ({
+  const readFingerprintSql = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] });
+  const writeFingerprintSql = () => ({
     sql: `REPLACE INTO ${META_TABLE} (name, value) VALUES (?, ?)`,
-    params: [name, fingerprint] as [string, string],
+    params: [name, fingerprint],
   });
 
   const select = `SELECT ${idColumn} AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
@@ -273,7 +274,7 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
         next: `${select} WHERE ${idColumn} > ? ORDER BY ${idColumn} LIMIT ?`,
         update: `UPDATE ${name} SET ${searchColumn} = ? WHERE ${idColumn} = ?`,
         values: (languages: readonly Language[], text: readonly (string | null)[]) => [searchText(languages, text)],
-        writeFingerprint,
+        writeFingerprintSql,
       },
       rebuildOptions,
     );
@@ -292,12 +293,12 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
     // The fingerprint goes too, so the new table's migration records its own (a fingerprint left
     // behind would be kept by the migration, and report the new table as needing a rebuild).
     dropSql: () => [`DROP TABLE IF EXISTS ${name}`, createSql()[0] as string, `DELETE FROM ${META_TABLE} WHERE name = ${sqlString(name)}`],
-    writeFingerprint,
-    readFingerprint,
+    writeFingerprintSql,
+    readFingerprintSql,
     status,
     isStale: (s) => status(s) !== 'current',
     rebuildStems,
-    upgrade: (runner, rebuildOptions) => upgradeWith(runner, readFingerprint, status, () => rebuildStems(runner, rebuildOptions)),
+    upgrade: (runner, rebuildOptions) => upgradeWith(runner, readFingerprintSql, status, () => rebuildStems(runner, rebuildOptions)),
     searchText,
     insertSql: () =>
       `REPLACE INTO ${name} (${[idColumn, ...columns, languageColumn, searchColumn].join(', ')}) VALUES (${['?', ...columns.map(() => '?'), '?', '?'].join(', ')})`,

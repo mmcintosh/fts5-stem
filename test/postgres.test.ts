@@ -69,7 +69,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
   });
 
   it('writes words as FTS5 folds them, and tagged stems, each column apart', () => {
-    expect(docs.vector(spanish, ['Noches', "Café l'été"])).toBe("'noches':1A 'cafe':3B 'l':4B 'ete':5B 'esnoch':7C 'escaf':9D 'eslet':10D");
+    expect(docs.searchVector(spanish, ['Noches', "Café l'été"])).toBe("'noches':1A 'cafe':3B 'l':4B 'ete':5B 'esnoch':7C 'escaf':9D 'eslet':10D");
   });
 
   it('quotes everything typed: no input is read as tsquery syntax', () => {
@@ -82,10 +82,10 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
 
   it('ranks with ts_rank, the weights scaled to 0 to 1', () => {
     expect(docs.rank()).toBe("ts_rank('{1,1,0.25,0.25}', search, $1::tsquery, 0)");
-    expect(docs.rank({ query: '$3', weights: { title: 2 }, stemWeight: 1, normalization: 1 })).toBe(
+    expect(docs.rank({ queryParam: '$3', weights: { title: 2 }, stemWeight: 1, normalization: 1 })).toBe(
       "ts_rank('{0.5,1,0.5,1}', search, $3::tsquery, 1)",
     );
-    expect(() => docs.rank({ query: '1; DROP TABLE x' })).toThrow(RangeError);
+    expect(() => docs.rank({ queryParam: '1; DROP TABLE x' })).toThrow(RangeError);
     expect(() => docs.rank({ weights: { title: -1 } })).toThrow(RangeError);
     expect(() => definePostgresTable({ name: 't', columns: ['a', 'b', 'c'] }).rank({ weights: { b: 2 } })).toThrow(/together/);
   });
@@ -139,7 +139,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     await fresh(docs);
     const runner = postgresRunner(client);
     for (let id = 1; id <= 7; id++) await client.query(docs.insertSql(), docs.insertParams(id, id % 2 ? spanish : german, [`Häuser ${id}`, 'noches']));
-    const { sql, params } = docs.writeFingerprint();
+    const { sql, params } = docs.writeFingerprintSql();
     await client.query(sql, params);
     expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0 });
     const old = docs.fingerprint.replace(/"analyzer":"[^"]+"/, '"analyzer":"old"');
@@ -158,7 +158,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     for (const sql of t.dropSql()) await client.query(sql);
     for (const sql of t.migrationSql()) await client.query(sql);
     for (const sql of t.migrationSql()) await client.query(sql);
-    const { sql, params } = t.readFingerprint();
+    const { sql, params } = t.readFingerprintSql();
     expect((await client.query(sql, params)).rows[0]?.value).toBe(t.fingerprint);
     await client.query(t.insertSql(), t.insertParams('a-1', french, ["L'été"]));
     expect((await client.query('SELECT id FROM migrated WHERE search @@ $1::tsquery', [t.match('été', french)])).rows).toEqual([{ id: 'a-1' }]);

@@ -1,4 +1,4 @@
-export interface FuseOptions {
+export interface FuseRankingsOptions {
   /**
    * The constant in each list's term, 1 / (k + rank): the larger it is, the less a first place
    * outweighs a tenth. Default 60, as in Elasticsearch and OpenSearch, and in Cormack, Clarke and
@@ -55,7 +55,7 @@ export interface FusedResult<Id extends string | number> {
  */
 export function fuseRankings<Id extends string | number>(
   lists: readonly (readonly Id[])[],
-  options: FuseOptions = {},
+  options: FuseRankingsOptions = {},
 ): FusedResult<Id>[] {
   const { k = 60, weights, limit } = options;
   if (!(Number.isFinite(k) && k >= 0)) throw new RangeError(`k must be a number from 0, got ${k}`);

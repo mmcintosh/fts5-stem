@@ -16,6 +16,7 @@ import {
   type RebuildOptions,
   rebuildRows,
   type SqlRunner,
+  type SqlStatement,
   type SqlValue,
   sqlString,
   type TermSplit,
@@ -35,6 +36,7 @@ export {
   type RankOptions,
   type RebuildOptions,
   type SqlRunner,
+  type SqlStatement,
   type SqlValue,
   stopKeys,
   type UpgradeResult,
@@ -92,11 +94,11 @@ export interface SearchTable {
    * no parameters, like the migration. The fingerprint table itself stays: other tables use it.
    */
   dropSql(): string[];
-  /** SQL and parameters to record the current fingerprint, after (re)building the index. */
-  writeFingerprint(): { sql: string; params: [string, string] };
-  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. */
-  readFingerprint(): { sql: string; params: [string] };
-  /** What the stored fingerprint (from readFingerprint) means for the table: see {@link IndexStatus}. */
+  /** SQL and parameters to record the current fingerprint, after (re)building the index. Runs nothing. */
+  writeFingerprintSql(): SqlStatement;
+  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. Runs nothing. */
+  readFingerprintSql(): SqlStatement;
+  /** What the stored fingerprint (from readFingerprintSql) means for the table: see {@link IndexStatus}. */
   status(stored: string | null | undefined): IndexStatus;
   /** True unless {@link SearchTable.status} is `current`. */
   isStale(stored: string | null | undefined): boolean;
@@ -184,10 +186,10 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
     `CREATE TABLE IF NOT EXISTS ${META_TABLE} (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
     `CREATE VIRTUAL TABLE IF NOT EXISTS ${name} USING fts5(${[...columns, ...stemColumns].join(', ')}, ${languageColumn} UNINDEXED, tokenize = "${tokenizer}")`,
   ];
-  const readFingerprint = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] as [string] });
-  const writeFingerprint = () => ({
+  const readFingerprintSql = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] });
+  const writeFingerprintSql = () => ({
     sql: `INSERT INTO ${META_TABLE} (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value`,
-    params: [name, fingerprint] as [string, string],
+    params: [name, fingerprint],
   });
 
   const select = `SELECT rowid AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
@@ -202,12 +204,12 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
         next: `${select} WHERE rowid > ? ORDER BY rowid LIMIT ?`,
         update: `UPDATE ${name} SET ${stemColumns.map((c) => `${c} = ?`).join(', ')} WHERE rowid = ?`,
         values: stemValues,
-        writeFingerprint,
+        writeFingerprintSql,
       },
       rebuildOptions,
     );
   const upgrade = (runner: SqlRunner, rebuildOptions: RebuildOptions): Promise<UpgradeResult> =>
-    upgradeWith(runner, readFingerprint, status, () => rebuildStems(runner, rebuildOptions));
+    upgradeWith(runner, readFingerprintSql, status, () => rebuildStems(runner, rebuildOptions));
 
   return {
     name,
@@ -224,8 +226,8 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
     // The fingerprint goes too, so the new table's migration records its own (a fingerprint left
     // behind would be kept by the migration, and report the new table as needing a rebuild).
     dropSql: () => [`DROP TABLE IF EXISTS ${name}`, createSql()[0] as string, `DELETE FROM ${META_TABLE} WHERE name = ${sqlString(name)}`],
-    writeFingerprint,
-    readFingerprint,
+    writeFingerprintSql,
+    readFingerprintSql,
     status,
     isStale: (stored) => status(stored) !== 'current',
     rebuildStems,

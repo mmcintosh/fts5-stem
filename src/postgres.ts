@@ -19,6 +19,7 @@ import {
   type RebuildOptions,
   rebuildRows,
   type SqlRunner,
+  type SqlStatement,
   type SqlValue,
   sqlString,
   type TermSplit,
@@ -39,14 +40,14 @@ export interface PostgresTableOptions {
   /** The column that records each row's language codes, for {@link PostgresTable.rebuildStems}. Default `lang`. */
   languageColumn?: string;
   /** The tsvector column with the words and stems of every column. Default `search`. */
-  vectorColumn?: string;
+  searchColumn?: string;
   /** Tag stems with their language code. Default true; see {@link AnalyzerOptions.tag}. */
   tag?: boolean;
 }
 
 export interface PostgresRankOptions extends RankOptions {
-  /** The parameter that holds the match() query. Default `$1`. */
-  query?: string;
+  /** The parameter that holds the match() query, such as `$2`. Default `$1`. */
+  queryParam?: string;
   /** ts_rank's normalization: a bit mask (see PostgreSQL's documentation). Default 0. */
   normalization?: number;
 }
@@ -64,7 +65,7 @@ export interface PostgresTable {
   readonly columns: readonly string[];
   readonly idColumn: string;
   readonly languageColumn: string;
-  readonly vectorColumn: string;
+  readonly searchColumn: string;
   /**
    * What the stored index depends on: the analyzer version, the tag option, the form of the
    * tsvector and the columns. See {@link PostgresTable.status}.
@@ -83,10 +84,10 @@ export interface PostgresTable {
    * parameters, like the migration. The fingerprint table itself stays: other tables use it.
    */
   dropSql(): string[];
-  /** SQL and parameters to record the current fingerprint, after (re)building the index. */
-  writeFingerprint(): { sql: string; params: [string, string] };
-  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. */
-  readFingerprint(): { sql: string; params: [string] };
+  /** SQL and parameters to record the current fingerprint, after (re)building the index. Runs nothing. */
+  writeFingerprintSql(): SqlStatement;
+  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. Runs nothing. */
+  readFingerprintSql(): SqlStatement;
   /** What the stored fingerprint means for the table, as for the FTS5 table: see {@link IndexStatus}. */
   status(stored: string | null | undefined): IndexStatus;
   /** True unless {@link PostgresTable.status} is `current`. */
@@ -99,9 +100,9 @@ export interface PostgresTable {
   /** Reads the stored fingerprint and, if the status is `stems`, rebuilds the tsvectors in place. */
   upgrade(runner: SqlRunner, options: RebuildOptions): Promise<UpgradeResult>;
   /** The tsvector for one row, as text for a `::tsvector` parameter, given its text values in column order. */
-  vector(languages: Languages, values: readonly TextInput[]): string;
+  searchVector(languages: Languages, values: readonly TextInput[]): string;
   /**
-   * `INSERT INTO <name> (<id>, <columns>, <language column>, <vector column>) VALUES ($1, …)`, which
+   * `INSERT INTO <name> (<id>, <columns>, <language column>, <search column>) VALUES ($1, …)`, which
    * replaces the row if its id is there already.
    */
   insertSql(): string;
@@ -112,7 +113,7 @@ export interface PostgresTable {
   insertParams(id: SqlValue, languages: Languages, values: readonly TextInput[]): SqlValue[];
   /**
    * A tsquery, as text, for a search box query, or null when it has no words to look for (don't run
-   * the query then). Use it as `WHERE <vector column> @@ $1::tsquery`. It finds the rows the FTS5
+   * the query then). Use it as `WHERE <search column> @@ $1::tsquery`. It finds the rows the FTS5
    * table's match() finds, with the same options.
    */
   match(query: TextInput, languages: Languages, options?: MatchOptions): string | null;
@@ -166,26 +167,27 @@ const stored = (value: TextInput) => (typeof value === 'string' ? value.normaliz
  * ```
  */
 export function definePostgresTable(options: PostgresTableOptions): PostgresTable {
-  const { name, columns, idColumn = 'id', idType = 'bigint', languageColumn = 'lang', vectorColumn = 'search', tag = true } = options;
+  const { name, columns, idColumn = 'id', idType = 'bigint', languageColumn = 'lang', searchColumn = 'search', tag = true } = options;
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
   for (const c of columns) checkIdentifier('Column name', c);
   checkIdentifier('Id column name', idColumn);
   checkIdentifier('Language column name', languageColumn);
-  checkIdentifier('Vector column name', vectorColumn);
+  checkIdentifier('Search column name', searchColumn);
   if (!ID_TYPE.test(idType)) throw new RangeError(`idType must be a type name such as bigint or uuid, got "${idType}"`);
-  const allColumns = [idColumn, ...columns, languageColumn, vectorColumn];
+  const allColumns = [idColumn, ...columns, languageColumn, searchColumn];
   if (new Set(allColumns.map((c) => c.toLowerCase())).size !== allColumns.length) {
     throw new RangeError('Column names must be unique (PostgreSQL folds them to lower case)');
   }
 
   const { fingerprint, status } = fingerprintOf(
     { tag, vector: VECTOR_FORM },
-    { engine: 'postgresql', columns, idColumn, languageColumn, vectorColumn },
+    // The key stays vectorColumn, the option's old name: renaming it would ask every table for a new one.
+    { engine: 'postgresql', columns, idColumn, languageColumn, vectorColumn: searchColumn },
   );
   const analyzerFor = analyzerCache(tag);
 
-  const vector = (languages: Languages, values: readonly TextInput[]) => {
+  const searchVector = (languages: Languages, values: readonly TextInput[]) => {
     if (values.length !== columns.length) throw new RangeError(`Expected ${columns.length} values, got ${values.length}`);
     const analyzers = toArray(languages).map(analyzerFor);
     const positions = new Map<string, string[]>();
@@ -221,13 +223,13 @@ export function definePostgresTable(options: PostgresTableOptions): PostgresTabl
 
   const createSql = () => [
     `CREATE TABLE IF NOT EXISTS ${META_TABLE} (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
-    `CREATE TABLE IF NOT EXISTS ${name} (${idColumn} ${idType} PRIMARY KEY, ${columns.map((c) => `${c} TEXT`).join(', ')}, ${languageColumn} TEXT, ${vectorColumn} TSVECTOR NOT NULL)`,
-    `CREATE INDEX IF NOT EXISTS ${name}_${vectorColumn}_idx ON ${name} USING GIN (${vectorColumn})`,
+    `CREATE TABLE IF NOT EXISTS ${name} (${idColumn} ${idType} PRIMARY KEY, ${columns.map((c) => `${c} TEXT`).join(', ')}, ${languageColumn} TEXT, ${searchColumn} TSVECTOR NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS ${name}_${searchColumn}_idx ON ${name} USING GIN (${searchColumn})`,
   ];
-  const readFingerprint = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = $1`, params: [name] as [string] });
-  const writeFingerprint = () => ({
+  const readFingerprintSql = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = $1`, params: [name] });
+  const writeFingerprintSql = () => ({
     sql: `INSERT INTO ${META_TABLE} (name, value) VALUES ($1, $2) ON CONFLICT (name) DO UPDATE SET value = EXCLUDED.value`,
-    params: [name, fingerprint] as [string, string],
+    params: [name, fingerprint],
   });
 
   const select = `SELECT ${idColumn} AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
@@ -240,20 +242,20 @@ export function definePostgresTable(options: PostgresTableOptions): PostgresTabl
         languageColumn,
         first: `${select} ORDER BY ${idColumn} LIMIT $1`,
         next: `${select} WHERE ${idColumn} > $1 ORDER BY ${idColumn} LIMIT $2`,
-        update: `UPDATE ${name} SET ${vectorColumn} = $1::tsvector WHERE ${idColumn} = $2`,
-        values: (languages: readonly Language[], text: readonly (string | null)[]) => [vector(languages, text)],
-        writeFingerprint,
+        update: `UPDATE ${name} SET ${searchColumn} = $1::tsvector WHERE ${idColumn} = $2`,
+        values: (languages: readonly Language[], text: readonly (string | null)[]) => [searchVector(languages, text)],
+        writeFingerprintSql,
       },
       rebuildOptions,
     );
 
-  const written = [...columns, languageColumn, vectorColumn];
+  const written = [...columns, languageColumn, searchColumn];
   return {
     name,
     columns,
     idColumn,
     languageColumn,
-    vectorColumn,
+    searchColumn,
     fingerprint,
     createSql,
     migrationSql: () => [
@@ -263,17 +265,17 @@ export function definePostgresTable(options: PostgresTableOptions): PostgresTabl
     // The fingerprint goes too, so the new table's migration records its own (a fingerprint left
     // behind would be kept by the migration, and report the new table as needing a rebuild).
     dropSql: () => [`DROP TABLE IF EXISTS ${name}`, createSql()[0] as string, `DELETE FROM ${META_TABLE} WHERE name = ${sqlString(name)}`],
-    writeFingerprint,
-    readFingerprint,
+    writeFingerprintSql,
+    readFingerprintSql,
     status,
     isStale: (s) => status(s) !== 'current',
     rebuildStems,
-    upgrade: (runner, rebuildOptions) => upgradeWith(runner, readFingerprint, status, () => rebuildStems(runner, rebuildOptions)),
-    vector,
+    upgrade: (runner, rebuildOptions) => upgradeWith(runner, readFingerprintSql, status, () => rebuildStems(runner, rebuildOptions)),
+    searchVector,
     insertSql: () =>
       `INSERT INTO ${name} (${[idColumn, ...written].join(', ')}) VALUES ($1, ${columns.map((_, i) => `$${i + 2}`).join(', ')}, $${columns.length + 2}, $${columns.length + 3}::tsvector) ` +
       `ON CONFLICT (${idColumn}) DO UPDATE SET ${written.map((c) => `${c} = EXCLUDED.${c}`).join(', ')}`,
-    insertParams: (id, languages, values) => [id, ...values.map(stored), codesOf(languages), vector(languages, values)],
+    insertParams: (id, languages, values) => [id, ...values.map(stored), codesOf(languages), searchVector(languages, values)],
     match: (query, languages, matchOptions = {}) => {
       const { groups, excluded } = plan(query, toArray(languages).map(analyzerFor), tag, matchOptions);
       const any = matchOptions.mode === 'any';
@@ -322,8 +324,8 @@ export function definePostgresTable(options: PostgresTableOptions): PostgresTabl
       const terms = plan(query, queryAnalyzers, tag, matchOptions).groups.flatMap((g) => g.flatMap((t) => t.parts ?? [t]));
       return createHighlighter(terms, queryAnalyzers, analyzersFor);
     },
-    rank: ({ query = '$1', weights = {}, stemWeight = 4, normalization = 0 } = {}) => {
-      if (!PARAMETER.test(query)) throw new RangeError(`query must be a parameter such as $1, got "${query}"`);
+    rank: ({ queryParam = '$1', weights = {}, stemWeight = 4, normalization = 0 } = {}) => {
+      if (!PARAMETER.test(queryParam)) throw new RangeError(`queryParam must be a parameter such as $1, got "${queryParam}"`);
       if (!Number.isInteger(normalization) || normalization < 0 || normalization > 63) {
         throw new RangeError(`normalization must be an integer from 0 to 63, got ${normalization}`);
       }
@@ -342,7 +344,7 @@ export function definePostgresTable(options: PostgresTableOptions): PostgresTabl
       const raw = [b * stemWeight, a * stemWeight, b, a];
       const top = Math.max(...raw);
       const scaled = raw.map((x) => (top ? x / top : 0));
-      return `ts_rank('{${scaled.join(',')}}', ${vectorColumn}, ${query}::tsquery, ${normalization})`;
+      return `ts_rank('{${scaled.join(',')}}', ${searchColumn}, ${queryParam}::tsquery, ${normalization})`;
     },
   };
 }

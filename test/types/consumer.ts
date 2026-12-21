@@ -44,7 +44,7 @@ const alternatives: readonly (readonly string[])[] = synonyms.synonymsOf(['coche
 const pgTable: PostgresTable = definePostgresTable({ name: 'docs_search', columns: ['title', 'body'], idType: 'uuid' });
 const tsquery: string | null = pgTable.match('noches', spanish, { synonyms, stopWords: spanishStopWords });
 const pgParams = pgTable.insertParams('3f1c', spanish, ['Título', null]);
-const pgRank: string = pgTable.rank({ query: '$2', weights: { title: 5 } });
+const pgRank: string = pgTable.rank({ queryParam: '$2', weights: { title: 5 } });
 const pgUpgraded: Promise<UpgradeResult> = pgTable.upgrade(postgresRunner({ query: async () => ({ rows: [] }) }), { languages: [spanish] });
 const myTable: MysqlTable = defineMysqlTable({ name: 'docs_search', columns: ['title', 'body'], idType: 'VARCHAR(64)' });
 const booleanQuery: string | null = myTable.match('noches', spanish, { synonyms, stopWords: spanishStopWords, mode: 'any' });

@@ -141,7 +141,7 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
     await fresh(docs);
     const runner = mysqlRunner(connection);
     for (let id = 1; id <= 7; id++) await query(docs.insertSql(), docs.insertParams(id, id % 2 ? spanish : german, [`Häuser ${id}`, 'noches']));
-    const { sql, params } = docs.writeFingerprint();
+    const { sql, params } = docs.writeFingerprintSql();
     await query(sql, params);
     expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0 });
     const old = docs.fingerprint.replace(/"analyzer":"[^"]+"/, '"analyzer":"old"');
@@ -160,7 +160,7 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
     for (const sql of t.dropSql()) await query(sql);
     for (const sql of t.migrationSql()) await query(sql);
     for (const sql of t.migrationSql()) await query(sql);
-    const { sql, params } = t.readFingerprint();
+    const { sql, params } = t.readFingerprintSql();
     expect((await query(sql, params))[0]?.value).toBe(t.fingerprint);
     await query(t.insertSql(), t.insertParams('a-1', french, ["L'été"]));
     expect(await query(`SELECT id FROM migrated WHERE ${t.matchSql()}`, [t.match('été', french)])).toEqual([{ id: 'a-1' }]);

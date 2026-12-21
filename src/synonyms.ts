@@ -3,7 +3,7 @@ import type { Language } from './language';
 import { foldDiacritics, stopWordKey } from './normalize';
 import { parseQuery } from './query';
 
-export interface SynonymOptions {
+export interface SynonymsOptions {
   /**
    * The most synonyms one word, or one multi-word entry, may have. A list that gives any more
    * throws. Each synonym adds the rows it matches to those the search ranks: on a million
@@ -54,7 +54,7 @@ export interface Synonyms {
  *
  * Throws a RangeError for a line it can't read, or a word with more than `maxSynonyms` synonyms.
  */
-export function defineSynonyms(language: Language, rules: string | readonly string[], options: SynonymOptions = {}): Synonyms {
+export function defineSynonyms(language: Language, rules: string | readonly string[], options: SynonymsOptions = {}): Synonyms {
   const { maxSynonyms = 10 } = options;
   if (!Number.isInteger(maxSynonyms) || maxSynonyms < 1) {
     throw new RangeError(`maxSynonyms must be a positive integer, got ${maxSynonyms}`);

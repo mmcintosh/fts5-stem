@@ -151,7 +151,7 @@ const postgres = {
   migrationSql: pgDocs.migrationSql(),
   insertSql: pgDocs.insertSql(),
   fingerprint: pgDocs.fingerprint,
-  rank: [pgDocs.rank(), pgDocs.rank({ query: '$2', weights: { title: 5 }, stemWeight: 2, normalization: 1 })],
+  rank: [pgDocs.rank(), pgDocs.rank({ queryParam: '$2', weights: { title: 5 }, stemWeight: 2, normalization: 1 })],
   rows: TEXTS.map(([code, text]) => ({
     language: code,
     values: [text, text.toUpperCase()],

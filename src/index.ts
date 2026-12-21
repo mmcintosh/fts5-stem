@@ -11,7 +11,7 @@ export {
   type TokenSpan,
 } from './analyzer';
 export { pickLanguages, type PickLanguagesOptions } from './detect';
-export { type FusedResult, type FuseOptions, fuseRankings } from './fuse';
+export { type FusedResult, type FuseRankingsOptions, fuseRankings } from './fuse';
 export {
   defineSearchTable,
   type IndexStatus,
@@ -23,6 +23,7 @@ export {
   type SearchTable,
   type SearchTableOptions,
   type SqlRunner,
+  type SqlStatement,
   type SqlValue,
   TOKENIZER,
   type UpgradeResult,
@@ -51,7 +52,7 @@ export {
   sqliteRunner,
 } from './runners';
 export { type ParsedQuery, type ParseOptions, parseQuery, type QueryTerm } from './query';
-export { defineSynonyms, type SynonymOptions, type Synonyms } from './synonyms';
+export { defineSynonyms, type SynonymsOptions, type Synonyms } from './synonyms';
 export { SNOWBALL_VERSION } from './version';
 export {
   type CorrectedQuery,

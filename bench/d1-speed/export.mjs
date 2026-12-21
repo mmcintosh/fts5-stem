@@ -63,7 +63,7 @@ for (const f of files) {
     if (rowid % 100_000 === 0) console.log(`  ${rowid} passages, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   }
 }
-const { sql, params } = passages.writeFingerprint();
+const { sql, params } = passages.writeFingerprintSql();
 write(sql.replace('VALUES (?, ?)', `VALUES (${params.map(literal).join(', ')})`));
 fs.closeSync(fd);
 console.log(`${code}: ${rowid} passages in ${file} files, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
