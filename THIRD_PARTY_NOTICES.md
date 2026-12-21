@@ -1,5 +1,7 @@
 # Third-party notices
 
+Paths below are the npm package's. The JSR package ships the TypeScript source instead, with the same files at `src/snowball/LICENSE.snowball`, `src/ported/LICENSE.apache` and `src/ported/NOTICE`.
+
 ## Snowball
 
 The stemmers in `dist/` (generated into `src/snowball/` by `tools/vendor-snowball.sh`) are
