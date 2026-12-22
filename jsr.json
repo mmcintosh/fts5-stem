@@ -8,6 +8,7 @@
     "./stopwords": "./src/stopwords.ts",
     "./postgres": "./src/postgres.ts",
     "./mysql": "./src/mysql.ts",
+    "./internals": "./src/internals.ts",
     "./af": "./src/languages/af.ts",
     "./sq": "./src/languages/sq.ts",
     "./ar": "./src/languages/ar.ts",

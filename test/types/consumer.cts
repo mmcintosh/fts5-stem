@@ -27,7 +27,7 @@ const stop: ReadonlySet<string> = spanishStopWords;
 const parsed: ParsedQuery = parseQuery('noches -verano', { prefix: true, minPrefixLength: 3 });
 const pieces: HighlightPiece[] = defineSearchTable({ name: 'docs', columns: ['body'] })
   .highlighter('noches', spanish, { stopWords: spanishStopWords })
-  .snippet('Las noches', { length: 100 }, [spanish]);
+  .snippet('Las noches', [spanish], { maxLength: 100 });
 const tsquery: string | null = definePostgresTable({ name: 'docs_search', columns: ['body'] }).match('noches', spanish);
 const booleanQuery: string | null = defineMysqlTable({ name: 'docs_search', columns: ['body'] }).match('noches', spanish);
 // @ts-expect-error tag must be a boolean

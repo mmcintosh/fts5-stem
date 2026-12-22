@@ -93827,6 +93827,21 @@
      "thนักเรียน thไป thโรงเรียน",
      "th"
     ]
+   },
+   {
+    "language": "el",
+    "values": [
+     "Η οδος και ο δρόμος, µικρό ϐιβλίο.",
+     "Η ΟΔΟΣ ΚΑΙ Ο ΔΡΌΜΟΣ, ΜΙΚΡΌ ΒΙΒΛΊΟ."
+    ],
+    "insertParams": [
+     1,
+     "Η οδος και ο δρόμος, µικρό ϐιβλίο.",
+     "Η ΟΔΟΣ ΚΑΙ Ο ΔΡΌΜΟΣ, ΜΙΚΡΌ ΒΙΒΛΊΟ.",
+     "elη elοδ elκα elο elδρομ elµικρ elϐιβλι",
+     "elη elοδ elκα elο elδρομ elμικρ elβιβλι",
+     "el"
+    ]
    }
   ],
   "match": [
@@ -94838,6 +94853,66 @@
      "excluded": []
     },
     "match": "({title body} : \"nyc\"* OR {title_stem body_stem} : (\"esnyc\"))"
+   },
+   {
+    "query": "\"οδοσ\" µικρό",
+    "languages": [
+     "el"
+    ],
+    "options": {},
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "οδοσ"
+        ],
+        "phrase": true,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "µικρό"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "({title body} : \"οδοσ\") AND ({title body} : \"µικρό\" OR {title_stem body_stem} : (\"elµικρ\"))"
+   },
+   {
+    "query": "ΟΔΟΣ βιβλιο",
+    "languages": [],
+    "options": {},
+    "parsed": {
+     "groups": [
+      [
+       {
+        "words": [
+         "ΟΔΟΣ"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ],
+      [
+       {
+        "words": [
+         "βιβλιο"
+        ],
+        "phrase": false,
+        "prefix": false
+       }
+      ]
+     ],
+     "excluded": []
+    },
+    "match": "({title body} : \"ΟΔΟΣ\") AND ({title body} : \"βιβλιο\")"
    }
   ],
   "highlight": [
@@ -95504,6 +95579,24 @@
     },
     "text": "Un auto en Nueva York, y pan de queso.",
     "ranges": []
+   },
+   {
+    "query": "\"οδοσ\" µικρό",
+    "languages": [
+     "el"
+    ],
+    "options": {},
+    "text": "Η οδος και ο δρόμος, µικρό ϐιβλίο.",
+    "ranges": [
+     {
+      "start": 2,
+      "end": 6
+     },
+     {
+      "start": 21,
+      "end": 26
+     }
+    ]
    }
   ]
  },
@@ -95524,10 +95617,10 @@
    "CREATE TABLE IF NOT EXISTS fts5_stem_meta (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
    "CREATE TABLE IF NOT EXISTS docs_search (id bigint PRIMARY KEY, title TEXT, body TEXT, lang TEXT, search TSVECTOR NOT NULL)",
    "CREATE INDEX IF NOT EXISTS docs_search_search_idx ON docs_search USING GIN (search)",
-   "INSERT INTO fts5_stem_meta (name, value) VALUES ('docs_search', '{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"vector\":1,\"engine\":\"postgresql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"vectorColumn\":\"search\"}') ON CONFLICT (name) DO NOTHING"
+   "INSERT INTO fts5_stem_meta (name, value) VALUES ('docs_search', '{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"vector\":2,\"engine\":\"postgresql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"vectorColumn\":\"search\"}') ON CONFLICT (name) DO NOTHING"
   ],
   "insertSql": "INSERT INTO docs_search (id, title, body, lang, search) VALUES ($1, $2, $3, $4, $5::tsvector) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, body = EXCLUDED.body, lang = EXCLUDED.lang, search = EXCLUDED.search",
-  "fingerprint": "{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"vector\":1,\"engine\":\"postgresql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"vectorColumn\":\"search\"}",
+  "fingerprint": "{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"vector\":2,\"engine\":\"postgresql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"vectorColumn\":\"search\"}",
   "rank": [
    "ts_rank('{1,1,0.25,0.25}', search, $1::tsquery, 0)",
    "ts_rank('{0.2,1,0.1,0.5}', search, $2::tsquery, 1)"
@@ -95629,6 +95722,20 @@
      "นักเรียนไปโรงเรียน",
      "th",
      "'นักเรียนไปโรงเรียน':1A,3B 'thนักเรียน':5C,9D 'thไป':6C,10D 'thโรงเรียน':7C,11D"
+    ]
+   },
+   {
+    "language": "el",
+    "values": [
+     "Η οδος και ο δρόμος, µικρό ϐιβλίο.",
+     "Η ΟΔΟΣ ΚΑΙ Ο ΔΡΌΜΟΣ, ΜΙΚΡΌ ΒΙΒΛΊΟ."
+    ],
+    "insertParams": [
+     1,
+     "Η οδος και ο δρόμος, µικρό ϐιβλίο.",
+     "Η ΟΔΟΣ ΚΑΙ Ο ΔΡΌΜΟΣ, ΜΙΚΡΌ ΒΙΒΛΊΟ.",
+     "el",
+     "'η':1A,9B 'οδοσ':2A,10B 'και':3A,11B 'ο':4A,12B 'δρόμοσ':5A,13B 'μικρό':6A,14B 'βιβλίο':7A,15B 'elη':17C,25D 'elοδ':18C,26D 'elκα':19C,27D 'elο':20C,28D 'elδρομ':21C,29D 'elμικρ':22C,30D 'elβιβλι':23C,31D"
     ]
    }
   ],
@@ -95919,6 +96026,20 @@
      "synonyms": "es"
     },
     "match": "('nyc':*AB | 'esnyc':CD)"
+   },
+   {
+    "query": "\"οδοσ\" µικρό",
+    "languages": [
+     "el"
+    ],
+    "options": {},
+    "match": "'οδοσ':AB & ('μικρό':AB | 'elμικρ':CD)"
+   },
+   {
+    "query": "ΟΔΟΣ βιβλιο",
+    "languages": [],
+    "options": {},
+    "match": "'οδοσ':AB & 'βιβλιο':AB"
    }
   ]
  },
@@ -95937,11 +96058,11 @@
   "migrationSql": [
    "CREATE TABLE IF NOT EXISTS fts5_stem_meta (name VARCHAR(255) PRIMARY KEY, value TEXT NOT NULL) DEFAULT CHARSET=utf8mb4",
    "CREATE TABLE IF NOT EXISTS docs_search (id BIGINT PRIMARY KEY, title MEDIUMTEXT, body MEDIUMTEXT, lang VARCHAR(255), search LONGTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, FULLTEXT KEY docs_search_search (search)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4",
-   "INSERT IGNORE INTO fts5_stem_meta (name, value) VALUES ('docs_search', '{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"text\":1,\"weights\":[1,1],\"engine\":\"mysql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"searchColumn\":\"search\"}')"
+   "INSERT IGNORE INTO fts5_stem_meta (name, value) VALUES ('docs_search', '{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"text\":2,\"weights\":[1,1],\"engine\":\"mysql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"searchColumn\":\"search\"}')"
   ],
   "insertSql": "REPLACE INTO docs_search (id, title, body, lang, search) VALUES (?, ?, ?, ?, ?)",
   "matchSql": "MATCH(search) AGAINST(? IN BOOLEAN MODE)",
-  "fingerprint": "{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"text\":1,\"weights\":[1,1],\"engine\":\"mysql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"searchColumn\":\"search\"}",
+  "fingerprint": "{\"analyzer\":\"fts5-stem-3+snowball-3.2.1\",\"tag\":true,\"text\":2,\"weights\":[1,1],\"engine\":\"mysql\",\"columns\":[\"title\",\"body\"],\"idColumn\":\"id\",\"languageColumn\":\"lang\",\"searchColumn\":\"search\"}",
   "rows": [
    {
     "language": "es",
@@ -96039,6 +96160,20 @@
      "นักเรียนไปโรงเรียน",
      "th",
      "0wนักเรียนไปโรงเรียน 0x 0wนักเรียนไปโรงเรียน 0x 0sthนักเรียน 0sthไป 0sthโรงเรียน 0x 0sthนักเรียน 0sthไป 0sthโรงเรียน 0x"
+    ]
+   },
+   {
+    "language": "el",
+    "values": [
+     "Η οδος και ο δρόμος, µικρό ϐιβλίο.",
+     "Η ΟΔΟΣ ΚΑΙ Ο ΔΡΌΜΟΣ, ΜΙΚΡΌ ΒΙΒΛΊΟ."
+    ],
+    "insertParams": [
+     1,
+     "Η οδος και ο δρόμος, µικρό ϐιβλίο.",
+     "Η ΟΔΟΣ ΚΑΙ Ο ΔΡΌΜΟΣ, ΜΙΚΡΌ ΒΙΒΛΊΟ.",
+     "el",
+     "0wη 0wοδοσ 0wκαι 0wο 0wδρόμοσ 0wμικρό 0wβιβλίο 0x 0wη 0wοδοσ 0wκαι 0wο 0wδρόμοσ 0wμικρό 0wβιβλίο 0x 0selη 0selοδ 0selκα 0selο 0selδρομ 0selμικρ 0selβιβλι 0x 0selη 0selοδ 0selκα 0selο 0selδρομ 0selμικρ 0selβιβλι 0x"
     ]
    }
   ],
@@ -96329,6 +96464,20 @@
      "synonyms": "es"
     },
     "match": "+(0wnyc* 0sesnyc)"
+   },
+   {
+    "query": "\"οδοσ\" µικρό",
+    "languages": [
+     "el"
+    ],
+    "options": {},
+    "match": "+0wοδοσ +(0wμικρό 0selμικρ)"
+   },
+   {
+    "query": "ΟΔΟΣ βιβλιο",
+    "languages": [],
+    "options": {},
+    "match": "+0wοδοσ +0wβιβλιο"
    }
   ]
  }

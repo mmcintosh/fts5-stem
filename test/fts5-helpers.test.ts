@@ -24,7 +24,7 @@ function open(table: SearchTable) {
   for (const sql of table.createSql()) db.exec(sql);
   const insert = db.prepare(table.insertSql());
   for (const [id, lang, title, body] of ROWS) insert.run(...table.insertParams(id, lang, [title, body]));
-  const { sql, params } = table.writeFingerprint();
+  const { sql, params } = table.writeFingerprintSql();
   db.prepare(sql).run(...params);
   return db;
 }
@@ -32,7 +32,7 @@ const search = (db: DatabaseSync, table: SearchTable, match: string | null) =>
   match === null
     ? []
     : db
-        .prepare(`SELECT rowid FROM ${table.name} WHERE ${table.name} MATCH ? ORDER BY ${table.rank({ weights: { title: 5 } })}`)
+        .prepare(`SELECT rowid FROM ${table.name} WHERE ${table.matchSql()} ORDER BY ${table.orderBySql({ weights: table.columns.includes('title') ? { title: 5 } : {} })}`)
         .all(match)
         .map((r) => Number(r.rowid));
 
@@ -154,6 +154,10 @@ describe('defineSearchTable', () => {
     expect(docs.rank({ stemWeight: 1 })).toBe('bm25(docs_fts, 1, 1, 1, 1)');
     expect(docs.rank({ weights: { title: 5 }, stemWeight: 2 })).toBe('bm25(docs_fts, 5, 1, 10, 2)');
     expect(() => docs.rank({ stemWeight: -1 })).toThrow(RangeError);
+    // @ts-expect-error titel isn't a column
+    expect(() => docs.rank({ weights: { titel: 5 } })).toThrow(/isn't a column/);
+    expect(docs.matchSql()).toBe('docs_fts MATCH ?');
+    expect(docs.orderBySql({ weights: { title: 5 } })).toBe('bm25(docs_fts, 5, 1, 20, 4) ASC');
   });
 });
 
@@ -205,7 +209,7 @@ describe('staleness', () => {
     const docs = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] });
     const db = open(docs);
     const read = (t: SearchTable) => {
-      const { sql, params } = t.readFingerprint();
+      const { sql, params } = t.readFingerprintSql();
       return (db.prepare(sql).get(...params) as { value: string } | undefined)?.value;
     };
     expect(docs.isStale(read(docs))).toBe(false);
@@ -260,7 +264,7 @@ describe('rebuildStems', () => {
       db.exec("UPDATE docs_fts SET title_stem = '', body_stem = ''");
       db.prepare(`UPDATE ${META_TABLE} SET value = ?`).run(JSON.stringify({ ...JSON.parse(docs.fingerprint), analyzer: 'old' }));
       expect(search(db, docs, docs.match('noche', spanish))).toEqual([]);
-      const read = () => (db.prepare(docs.readFingerprint().sql).get(...docs.readFingerprint().params) as { value: string }).value;
+      const read = () => (db.prepare(docs.readFingerprintSql().sql).get(...docs.readFingerprintSql().params) as { value: string }).value;
       expect(docs.status(read())).toBe('stems');
 
       expect(await docs.rebuildStems(runnerFor(db, withBatch), { languages, batchSize: 3 })).toBe(8);
@@ -275,7 +279,7 @@ describe('rebuildStems', () => {
     const db = new DatabaseSync(':memory:');
     for (const sql of docs.createSql()) db.exec(sql);
     expect(await docs.rebuildStems(runnerFor(db, true), { languages })).toBe(0);
-    expect(docs.status((db.prepare(docs.readFingerprint().sql).get(docs.name) as { value: string }).value)).toBe('current');
+    expect(docs.status((db.prepare(docs.readFingerprintSql().sql).get(docs.name) as { value: string }).value)).toBe('current');
   });
 
   it('refuses a row in a language it was not given', async () => {

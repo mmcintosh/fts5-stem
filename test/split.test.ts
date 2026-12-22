@@ -211,7 +211,7 @@ describe('highlighting', () => {
 
   it('cuts snippets between words', () => {
     const text = `${'我在上海学习历史'.repeat(40)}北京${'他喜欢喝茶和咖啡'.repeat(40)}`;
-    const pieces = docs.highlighter('北京', chinese).snippet(text, { length: 60 });
+    const pieces = docs.highlighter('北京', chinese).snippet(text, undefined, { maxLength: 60 });
     expect(pieces.filter((p) => p.hit).map((p) => p.text)).toEqual(['北京']);
     const body = pieces.slice(1, -1).map((p) => p.text).join('');
     expect(body.length).toBeLessThanOrEqual(60);

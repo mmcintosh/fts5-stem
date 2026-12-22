@@ -12,6 +12,7 @@ export const META_TABLE = 'fts5_stem_meta';
 /** Which languages a row or a query is in: one, several (a query), or none (exact matching only). */
 export type Languages = Language | readonly Language[] | null | undefined;
 
+/** How {@link SearchTable.match} reads a query, on top of how {@link parseQuery} reads it. */
 export interface MatchOptions extends ParseOptions {
   /**
    * `all`: every word must match (the default, as search boxes usually behave). `any`: one word is
@@ -66,12 +67,21 @@ export interface SqlRunner {
   /** Runs a statement. */
   run(sql: string, params: readonly SqlValue[]): unknown;
   /** Runs several statements together (D1's batch, or a transaction). Optional: run is used instead. */
-  batch?(statements: readonly { sql: string; params: readonly SqlValue[] }[]): unknown;
+  batch?(statements: readonly { readonly sql: string; readonly params: readonly SqlValue[] }[]): unknown;
 }
 
 /** A value bound to a SQL parameter. */
 export type SqlValue = string | number | bigint | null;
 
+/** A statement and the values for its parameters, in order. */
+export interface SqlStatement {
+  /** The SQL, with `?` or `$1` parameters as the engine takes them. */
+  readonly sql: string;
+  /** The values for the parameters, in order. */
+  readonly params: SqlValue[];
+}
+
+/** What {@link SearchTable.rebuildStems} and upgrade need to know about the rows. */
 export interface RebuildOptions {
   /** The languages the rows may be in; each row's codes are looked up here. */
   languages: readonly Language[];
@@ -82,14 +92,15 @@ export interface RebuildOptions {
 /** What {@link SearchTable.upgrade} found, and the rows it rebuilt. */
 export interface UpgradeResult {
   /** The status before the upgrade. After it, `stems` is `current`; `table` is unchanged. */
-  status: IndexStatus;
+  readonly status: IndexStatus;
   /** The rows whose stems were rebuilt: 0 unless the status was `stems`. */
-  rows: number;
+  readonly rows: number;
 }
 
-export interface RankOptions {
-  /** Each text column's weight. Columns not listed weigh 1. */
-  weights?: Readonly<Record<string, number>>;
+/** How a search table ranks rows: see each table's `rank()`. `C` is the table's column names. */
+export interface RankOptions<C extends string = string> {
+  /** Each text column's weight, by name. Columns not listed weigh 1; a name that isn't a column throws. */
+  weights?: Readonly<Partial<Record<C, number>>>;
   /**
    * The stem columns' weight, as a multiple of their text columns' weights. Default 4: on MIRACL
    * it beat 1 in all eleven languages with stems measured, by 0.012 to 0.045 nDCG@10. 8 scored
@@ -97,6 +108,12 @@ export interface RankOptions {
    */
   stemWeight?: number;
 }
+
+/** Each column's weight, in column order: 1 where none is given. Throws for a name that isn't a column. */
+export const weightsOf = (columns: readonly string[], weights: Readonly<Partial<Record<string, number>>>): number[] => {
+  for (const c of Object.keys(weights)) if (!columns.includes(c)) throw new RangeError(`weights names "${c}", which isn't a column`);
+  return columns.map((c) => (Object.hasOwn(weights, c) ? (weights[c] ?? 1) : 1));
+};
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
 export const checkIdentifier = (kind: string, value: string) => {
@@ -369,7 +386,7 @@ export interface RebuildSql {
   update: string;
   /** The values that update sets, for a row's languages and text. */
   values: (languages: readonly Language[], text: readonly (string | null)[]) => SqlValue[];
-  writeFingerprint: () => { sql: string; params: readonly SqlValue[] };
+  writeFingerprintSql: () => SqlStatement;
 }
 
 /** Recomputes every row's indexed values from its text and recorded languages, in batches, then records the fingerprint. */
@@ -401,7 +418,7 @@ export const rebuildRows = async (runner: SqlRunner, sql: RebuildSql, { language
     last = rows[rows.length - 1]?.id as SqlValue;
     if (rows.length < batchSize) break;
   }
-  const { sql: write, params } = sql.writeFingerprint();
+  const { sql: write, params } = sql.writeFingerprintSql();
   await runner.run(write, params);
   return count;
 };
@@ -409,11 +426,11 @@ export const rebuildRows = async (runner: SqlRunner, sql: RebuildSql, { language
 /** Reads the stored fingerprint and, if the status is `stems`, rebuilds. */
 export const upgradeWith = async (
   runner: SqlRunner,
-  readFingerprint: () => { sql: string; params: readonly SqlValue[] },
+  readFingerprintSql: () => SqlStatement,
   status: (stored: string | null) => IndexStatus,
   rebuild: () => Promise<number>,
 ): Promise<UpgradeResult> => {
-  const { sql, params } = readFingerprint();
+  const { sql, params } = readFingerprintSql();
   const stored = (await runner.all(sql, params))[0]?.value;
   const found = status(typeof stored === 'string' ? stored : null);
   return { status: found, rows: found === 'stems' ? await rebuild() : 0 };

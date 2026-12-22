@@ -105,6 +105,9 @@ const QUERIES = [
   ['pan de queso', ['es'], { stopWords: 'es', synonyms: 'es' }],
   ['portátil OR laptop "auto"', ['es'], { synonyms: 'es' }],
   ['nyc', ['es'], { prefix: true, synonyms: 'es' }],
+  // Letters FTS5 folds that toLowerCase doesn't (final sigma, micro sign, ϐ), searched with and without stems.
+  ['"οδοσ" µικρό', ['el'], {}],
+  ['ΟΔΟΣ βιβλιο', [], {}],
 ];
 const options = (o) => ({
   ...o,
@@ -126,6 +129,7 @@ const TEXTS = [
   ['zh', '我在北京大学学习，AC米兰有哪些球员？'],
   ['ja', '東京都に住んでいます。'],
   ['th', 'นักเรียนไปโรงเรียน'],
+  ['el', 'Η οδος και ο δρόμος, µικρό ϐιβλίο.'],
 ];
 const highlight = QUERIES.flatMap(([query, codes, o]) =>
   TEXTS.filter(([code]) => codes.includes(code)).map(([code, text]) => {
@@ -147,7 +151,7 @@ const postgres = {
   migrationSql: pgDocs.migrationSql(),
   insertSql: pgDocs.insertSql(),
   fingerprint: pgDocs.fingerprint,
-  rank: [pgDocs.rank(), pgDocs.rank({ query: '$2', weights: { title: 5 }, stemWeight: 2, normalization: 1 })],
+  rank: [pgDocs.rank(), pgDocs.rank({ queryParam: '$2', weights: { title: 5 }, stemWeight: 2, normalization: 1 })],
   rows: TEXTS.map(([code, text]) => ({
     language: code,
     values: [text, text.toUpperCase()],

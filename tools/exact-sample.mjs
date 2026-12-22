@@ -10,7 +10,7 @@
 // Run it again after adding a language. The words depend on the runtime's CLDR version, so there's
 // no --check: the fixture is what the tests read, not something to keep in step with Node.
 import { writeFileSync } from 'node:fs';
-import { prepareWord, WORD_PATTERN } from '../dist/index.js';
+import { prepareWord, WORD_PATTERN } from '../dist/internals.js';
 import { LANGUAGES } from './languages.mjs';
 
 const REGIONS = 'AF AL DZ AR AM AU AT AZ BE BR BG CA CL CN CO HR CU CZ DK EG EE ET FI FR GE DE GH GR HU IS IN ID IR IQ IE IL IT JP KZ KE LV LT LU MK MT MX MA NL NZ NG NO PK PE PH PL PT RO RU RS SK SI ZA KR ES SE CH TZ TH TR UA GB US VN'.split(' ');

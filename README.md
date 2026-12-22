@@ -6,7 +6,7 @@ Multilingual stemming for SQLite FTS5, including Cloudflare D1 and Durable Objec
 [![Snowball](https://img.shields.io/badge/Snowball-3.2.1-informational)](https://snowballstem.org)
 [![Languages](https://img.shields.io/badge/languages-61-informational)](#languages)
 
-> **Alpha.** The API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)).
+> **Alpha.** The API may still change before 1.0 (see [CHANGELOG.md](CHANGELOG.md)). A release that changes what is stored in your tables says so at the top of its changelog entry, and `upgrade()` rebuilds them in place ([docs/migrations.md](docs/migrations.md#after-an-upgrade-of-this-package)).
 
 ```sh
 npm install fts5-stem@alpha
@@ -69,12 +69,12 @@ const { status } = await docs.upgrade(d1Runner(env.DB), { languages: [spanish, g
 const match = docs.match(userInput, spanish); // null when there is nothing to search for
 if (match) {
   const { results } = await env.DB
-    .prepare(`SELECT rowid, title FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank({ weights: { title: 5 } })} LIMIT 20`)
+    .prepare(`SELECT rowid, title FROM docs_fts WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql({ weights: { title: 5 } })} LIMIT 20`)
     .bind(match)
     .all();
   // Highlighting what matched: one highlighter per query, for every row and column.
   const marks = docs.highlighter(userInput, spanish);
-  const snippets = results.map((r) => marks.snippet(r.body, { length: 200 })); // [{ text, hit }, …]
+  const snippets = results.map((r) => marks.snippet(r.body)); // [{ text, hit }, …], up to 200 characters
 }
 ```
 
@@ -276,13 +276,13 @@ Words are compared after case and accent folding, so "MAS" and "más" both match
 
 `highlighter()` takes the same arguments as `match()` and marks what it matched: words matched exactly or through their stems (whole), phrases where their words come in order, and the prefix being typed. Excluded words and stop words left out of the query aren't marked.
 
-`pieces(text)` gives the whole text in pieces, `{ text, hit }`. `snippet(text, { length })` gives the part with the most different query words, cut at word boundaries, with `…` where it was cut. `ranges(text)` gives the offsets. The pieces are plain text, not HTML, so put them in the page as text (or escape them) and wrap the hits in `<mark>`.
+`pieces(text)` gives the whole text in pieces, `{ text, hit }`. `snippet(text, languages, { maxLength })` gives the part with the most different query words, cut at word boundaries, with `…` where it was cut. `ranges(text)` gives the offsets. The pieces are plain text, not HTML, so put them in the page as text (or escape them) and wrap the hits in `<mark>`.
 
-Stems are matched in the row's languages. Pass them when they differ from the query's (`marks.snippet(r.body, {}, rowLanguages)`). The marks follow the documented tokenizer; with another one, exact matches may be marked differently.
+Stems are matched in the row's languages. Pass them when they differ from the query's (`marks.snippet(r.body, rowLanguages)`); `undefined` means the query's. The marks follow the documented tokenizer; with another one, exact matches may be marked differently.
 
 ### Weights
 
-`rank()` lists a weight for every column. Stem columns weigh 4 times their text columns by default (`stemWeight`). On MIRACL, that beat equal weights in all eleven languages with stems measured, by 0.012 to 0.045 nDCG@10 (p < 0.001 in nine, p 0.003 in German, p 0.022 in Persian).
+`rank()` lists a weight for every column; `orderBySql()` is the same with its direction (`ASC` for FTS5's `bm25`, where lower is better, and `DESC` for PostgreSQL and MySQL), so a query moved between engines can't come out reversed. A weight for a name that isn't a column throws. Stem columns weigh 4 times their text columns by default (`stemWeight`). On MIRACL, that beat equal weights in all eleven languages with stems measured, by 0.012 to 0.045 nDCG@10 (p < 0.001 in nine, p 0.003 in German, p 0.022 in Persian).
 
 No single weight is best everywhere. A `stemWeight` of 8 scored higher in Indonesian (+0.009), Arabic (+0.007) and Finnish (+0.006), each p < 0.001, and Telugu (+0.007, p 0.021), and lower in Hindi (-0.009, p 0.026) and Persian (-0.008, p 0.006); in the other five it made no significant difference.
 
@@ -370,7 +370,7 @@ await docs.upgrade(postgresRunner(client), { languages: [spanish] });
 const query = docs.match(userInput, spanish);
 if (query) {
   const { rows } = await client.query(
-    `SELECT id, title FROM docs_search WHERE search @@ $1::tsquery ORDER BY ${docs.rank({ weights: { title: 5 } })} DESC LIMIT 20`,
+    `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql({ weights: { title: 5 } })} LIMIT 20`,
     [query],
   );
 }
@@ -409,7 +409,7 @@ await docs.upgrade(mysqlRunner(connection), { languages: [spanish] });
 const query = docs.match(userInput, spanish);
 if (query) {
   const [rows] = await connection.query(
-    `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.rank()} DESC LIMIT 20`,
+    `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql()} LIMIT 20`,
     [query, query],
   );
 }
@@ -433,7 +433,7 @@ import { fuseRankings } from 'fts5-stem';
 
 const match = docs.match(userInput, spanish);
 const keyword = match
-  ? (await env.DB.prepare(`SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank()} LIMIT 100`).bind(match).all())
+  ? (await env.DB.prepare(`SELECT rowid FROM docs_fts WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql()} LIMIT 100`).bind(match).all())
       .results.map((r) => String(r.rowid))
   : [];
 const { data } = (await env.AI.run('@cf/baai/bge-m3', { text: [userInput] })) as { data: number[][] };

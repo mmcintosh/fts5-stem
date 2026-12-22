@@ -2,7 +2,7 @@
 
 A Worker that searches Wikipedia passages in Spanish, French and Hindi, stored in D1. It uses the package as an application would:
 - one entry point per language;
-- `defineSearchTable` for the table, inserts, `match` and `rank`;
+- `defineSearchTable` for the table, inserts, `match`, `matchSql` and `orderBySql`;
 - `highlighter()` to mark the words that matched, in the title and a snippet of the body;
 - the stop word lists, for faster questions;
 - `defineWordList()` to correct typos, with a link to search as typed;

@@ -1,11 +1,17 @@
 /** A stemmer: reduces one lowercase word to its stem. */
 export interface Stemmer {
+  /** The word's stem; the word itself where there is nothing to remove. */
   stemWord(word: string): string;
 }
 
 /**
  * One language: what each per-language entry point (for example `fts5-stem/es`) exports.
  * Pass it to the analyzer; importing it is what puts its stemmer in your bundle.
+ *
+ * You can write your own. Its code must be two or three lowercase letters, must not start with
+ * another code in the same table (`est` next to `es`: `es` + `tar` and `est` + `ar` would give the
+ * same tagged stem), and must not be shared with another language in the application, since
+ * analyzers are cached by code.
  */
 export interface Language {
   /** BCP 47 primary language subtag, and the tag on every stem in this language. */
@@ -33,7 +39,9 @@ export interface Language {
 export interface SplitWord {
   /** The word as the stemmer gets it. It may be written differently in the text (ｶﾞ for ガ). */
   readonly word: string;
+  /** Where it starts in the text, in UTF-16 code units. */
   readonly start: number;
+  /** Where it ends, exclusive. */
   readonly end: number;
 }
 

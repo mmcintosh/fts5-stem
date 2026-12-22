@@ -25,6 +25,7 @@ export interface ParsedQuery {
   readonly excluded: readonly QueryTerm[];
 }
 
+/** How {@link parseQuery} reads a query. */
 export interface ParseOptions {
   /**
    * `web` (the default) reads what people type into search boxes, as PostgreSQL's
@@ -145,9 +146,9 @@ export function scan(text: string, syntax: 'web' | 'words'): Item[] {
 }
 
 /**
- * Reads a search box query into the terms it asks for. {@link SearchTable.match} uses it; it's
- * exported for highlighting what a query matched. Never throws on a string; null and undefined give
- * no terms.
+ * Reads a search box query into the terms it asks for, before any language's analysis: what
+ * {@link SearchTable.match} starts from. Use it to show or log how a query was read, or to build a
+ * query for another engine. Never throws on a string; null and undefined give no terms.
  */
 export function parseQuery(query: TextInput, options: ParseOptions = {}): ParsedQuery {
   const { syntax = 'web', prefix = false, minPrefixLength = 3, maxWords = 32, maxLength = 1000 } = options;

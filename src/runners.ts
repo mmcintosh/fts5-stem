@@ -4,20 +4,27 @@ import type { SqlRunner, SqlValue } from './search';
 
 /** A D1 prepared statement, as much of it as the runner uses. */
 export interface D1StatementLike {
+  /** Binds the parameters. */
   bind(...values: SqlValue[]): D1StatementLike;
+  /** Runs it and gives the rows. */
   all(): Promise<{ results: Record<string, unknown>[] }>;
+  /** Runs it. */
   run(): Promise<unknown>;
 }
 
 /** A D1 database (`env.DB`), as much of it as the runner uses. */
 export interface D1DatabaseLike {
+  /** Prepares a statement. */
   prepare(query: string): D1StatementLike;
+  /** Runs statements in one transaction. */
   batch(statements: D1StatementLike[]): Promise<unknown>;
 }
 
 /** A Durable Object's storage (`ctx.storage`), as much of it as the runner uses. */
 export interface DurableObjectStorageLike {
+  /** The SQL API: `exec` runs a statement and gives a cursor. */
   sql: { exec(query: string, ...bindings: SqlValue[]): { toArray(): Record<string, unknown>[] } };
+  /** Runs the function in one transaction. */
   transactionSync<T>(closure: () => T): T;
 }
 
@@ -26,7 +33,9 @@ export interface DurableObjectStorageLike {
  * The parameters are typed `never` so that each client's own parameter types are accepted.
  */
 export interface SqliteDatabaseLike {
+  /** Prepares a statement, to run with `all()` for rows or `run()`. */
   prepare(query: string): { all(...params: never[]): unknown[]; run(...params: never[]): unknown };
+  /** Runs SQL with no parameters. */
   exec(query: string): unknown;
 }
 

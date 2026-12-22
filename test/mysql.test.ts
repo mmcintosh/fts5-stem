@@ -4,14 +4,16 @@
 import { DatabaseSync } from 'node:sqlite';
 import mysql from 'mysql2/promise';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { defineSearchTable, defineSynonyms, type MatchOptions } from '../src/index';
+import { defineSearchTable, defineSynonyms, type MatchOptions, tokenize } from '../src/index';
 import type { Language } from '../src/language';
 import { arabic } from '../src/languages/ar';
 import { german } from '../src/languages/de';
+import { greek } from '../src/languages/el';
 import { spanish } from '../src/languages/es';
 import { french } from '../src/languages/fr';
 import { hindi } from '../src/languages/hi';
 import { japanese } from '../src/languages/ja';
+import { georgian } from '../src/languages/ka';
 import { russian } from '../src/languages/ru';
 import { thai } from '../src/languages/th';
 import { turkish } from '../src/languages/tr';
@@ -56,7 +58,10 @@ describe('defineMysqlTable', () => {
     expect(() => defineMysqlTable({ name: 't', columns: ['search'] })).toThrow(RangeError);
     expect(() => defineMysqlTable({ name: 't', columns: ['x'], idType: 'INT; DROP TABLE t' })).toThrow(RangeError);
     expect(defineMysqlTable({ name: 't', columns: ['x'], idType: 'VARCHAR(64)' }).createSql()[1]).toContain('id VARCHAR(64) PRIMARY KEY');
+    // TypeScript refuses a name that isn't a column; JavaScript gets the error at run time.
+    // @ts-expect-error y isn't a column
     expect(() => defineMysqlTable({ name: 't', columns: ['x'], weights: { y: 2 } })).toThrow(/isn't a column/);
+    expect(defineMysqlTable({ name: 't', columns: ['x'] }).orderBySql()).toBe('MATCH(search) AGAINST(? IN BOOLEAN MODE) DESC');
     for (const w of [0, 1.5, 21]) expect(() => defineMysqlTable({ name: 't', columns: ['x'], weights: { x: w } })).toThrow(/whole numbers/);
   });
 
@@ -139,7 +144,7 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
     await fresh(docs);
     const runner = mysqlRunner(connection);
     for (let id = 1; id <= 7; id++) await query(docs.insertSql(), docs.insertParams(id, id % 2 ? spanish : german, [`Häuser ${id}`, 'noches']));
-    const { sql, params } = docs.writeFingerprint();
+    const { sql, params } = docs.writeFingerprintSql();
     await query(sql, params);
     expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0 });
     const old = docs.fingerprint.replace(/"analyzer":"[^"]+"/, '"analyzer":"old"');
@@ -149,7 +154,7 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
     expect(await ids(docs, docs.match('haus', german))).toEqual([2, 4, 6]);
     expect(await ids(docs, docs.match('noche', spanish))).toEqual([1, 3, 5, 7]);
     await expect(docs.rebuildStems(runner, { languages: [spanish], batchSize: 2 })).rejects.toThrow(/"de"/);
-    expect(docs.status(docs.fingerprint.replace('"text":1', '"text":0'))).toBe('stems');
+    expect(docs.status(docs.fingerprint.replace(/"text":\d+/, '"text":0'))).toBe('stems');
     expect(docs.status(docs.fingerprint.replace('"search"', '"other"'))).toBe('table');
   });
 
@@ -158,7 +163,7 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
     for (const sql of t.dropSql()) await query(sql);
     for (const sql of t.migrationSql()) await query(sql);
     for (const sql of t.migrationSql()) await query(sql);
-    const { sql, params } = t.readFingerprint();
+    const { sql, params } = t.readFingerprintSql();
     expect((await query(sql, params))[0]?.value).toBe(t.fingerprint);
     await query(t.insertSql(), t.insertParams('a-1', french, ["L'été"]));
     expect(await query(`SELECT id FROM migrated WHERE ${t.matchSql()}`, [t.match('été', french)])).toEqual([{ id: 'a-1' }]);
@@ -176,7 +181,7 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
 });
 
 describe.skipIf(!url)('MySQL against FTS5, fuzzed', () => {
-  // Words in ten languages: accents, case, apostrophes, hyphens, inflections, scripts with vowel
+  // Words in twelve languages: accents, case, apostrophes, hyphens, inflections, scripts with vowel
   // signs, and languages written without spaces.
   const VOCAB: [Language, string[]][] = [
     [spanish, ['noche', 'Noches', 'nochecita', 'verano', 'VERANOS', 'había', 'habian', 'también', 'tambien', 'café', 'cafes', 'niño', 'ninos', 'de', 'la', 'e-mail', 'coche', 'auto']],
@@ -189,6 +194,10 @@ describe.skipIf(!url)('MySQL against FTS5, fuzzed', () => {
     [chinese, ['电脑', '计算机', '我们喜欢电脑游戏', '学生', '学生们', '𠀋']],
     [japanese, ['東京', '日本の首都', '東京都', '学生です', 'カタカナ']],
     [thai, ['นักเรียน', 'โรงเรียน', 'ไปโรงเรียน', 'กรุงเทพ']],
+    // Letters FTS5 folds and JavaScript's toLowerCase doesn't (final sigma, micro sign, the Greek
+    // symbol forms), and capitals FTS5 leaves alone (Georgian Mtavruli): see foldToken.
+    [greek, ['οδος', 'ΟΔΟΣ', 'οδοσ', 'δρόμος', 'δρόμοι', 'µικρό', 'μικρός', 'ϐιβλίο', 'βιβλίο']],
+    [georgian, ['საქართველო', 'ᲡᲐᲥᲐᲠᲗᲕᲔᲚᲝ', 'ქართული', 'ᲥᲐᲠᲗᲣᲚᲘ']],
   ];
   const ALL = VOCAB.map(([l]) => l);
   let seed = Number(process.env.FUZZ_SEED ?? 7);
@@ -235,16 +244,21 @@ describe.skipIf(!url)('MySQL against FTS5, fuzzed', () => {
 
   it('every query finds the same rows in both, but a phrase ending in a prefix, which finds more', async () => {
     await fresh(table);
+    // Rows with a word MySQL may not index: over 84 characters once written out, as a few
+    // letters run together can be (each Georgian capital takes 5). The README says so.
+    const longRows = new Set<number>();
     for (let id = 1; id <= 300; id++) {
       const [language, words] = pick(VOCAB);
       const languages = random() < 0.15 ? [language, pick(ALL)] : language;
       const values = [text(words, 4), text(words, 12)];
+      if (values.some((v) => tokenize(v).some((t) => [...t.token].length > 16))) longRows.add(id);
       sqlite.prepare(fts.insertSql()).run(...(fts.insertParams(id, languages, values) as (string | number | null)[]));
       await query(table.insertSql(), table.insertParams(id, languages, values));
     }
     const failures: string[] = [];
     let found = 0;
     let wider = 0;
+    let tooLong = 0;
     for (let i = 0; i < Number(process.env.FUZZ_QUERIES ?? 1500); i++) {
       const { q, options, languages } = randomQuery();
       const m = fts.match(q, languages, options);
@@ -259,12 +273,18 @@ describe.skipIf(!url)('MySQL against FTS5, fuzzed', () => {
         wider++;
         continue;
       }
+      // MySQL's limit: what FTS5 alone finds is in rows with a word too long for InnoDB.
+      if (inMysql.every((id) => inFts.includes(id)) && inFts.every((id) => inMysql.includes(id) || longRows.has(id))) {
+        tooLong++;
+        continue;
+      }
       failures.push(`${q} ${JSON.stringify({ ...options, synonyms: !!options.synonyms, stopWords: !!options.stopWords })} ${languages.length}: FTS5 ${inFts.length}, MySQL ${inMysql.length}; ${boolean}`);
     }
     expect(failures.slice(0, 10)).toEqual([]);
     // Queries find rows often, and not always.
     expect(found).toBeGreaterThan(10000);
     expect(wider).toBeLessThan(100);
+    expect(tooLong).toBeLessThan(50);
   }, 300_000);
 
   it('no input causes a MySQL error', async () => {

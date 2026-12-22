@@ -3,7 +3,7 @@
 // FTS5 keeps apart (the old version folded Cyrillic й to и). Checked against FTS5's own tokens.
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
-import { foldDiacritics, TOKENIZER } from '../src/index';
+import { foldDiacritics, foldToken, tokenize, TOKENIZER } from '../src/index';
 
 function fts5Tokens(inputs: string[]): string[] {
   const db = new DatabaseSync(':memory:');
@@ -49,3 +49,55 @@ describe('foldDiacritics', () => {
     expect(foldDiacritics('и́')).toBe('и');
   });
 });
+
+describe('foldToken', () => {
+  it('folds every letter, number and mark exactly as FTS5 stores it', () => {
+    // Each code point FTS5 keeps in a token, between two letters so it is never a token alone.
+    const inputs: string[] = [];
+    for (let cp = 0x41; cp <= 0x10ffff; cp++) {
+      if (cp >= 0xd800 && cp <= 0xdfff) continue;
+      const ch = String.fromCodePoint(cp);
+      if (/[\p{L}\p{N}\p{Co}\p{M}]/u.test(ch)) inputs.push(`q${ch}q`.normalize('NFC'));
+    }
+    const tokens = fts5Tokens(inputs);
+    const wrong = inputs.filter((s, i) => foldToken(s) !== tokens[i]);
+    expect(inputs.length).toBeGreaterThan(280000);
+    expect(wrong.slice(0, 10)).toEqual([]);
+  }, 120_000);
+
+  it('folds a letter followed by a mark as FTS5 does, without joining them', () => {
+    // Every Latin and Greek letter followed by each combining mark, in NFC: FTS5 folds code point
+    // by code point, so a capital lowercased next to a mark must not be composed into another letter.
+    const inputs: string[] = [];
+    for (let cp = 0x41; cp <= 0x3ff; cp++) {
+      const ch = String.fromCodePoint(cp);
+      if (!/\p{L}/u.test(ch)) continue;
+      for (let m = 0x300; m <= 0x36f; m++) inputs.push(`q${ch}${String.fromCodePoint(m)}q`.normalize('NFC'));
+    }
+    const tokens = fts5Tokens(inputs);
+    expect(inputs.filter((s, i) => foldToken(s) !== tokens[i]).slice(0, 10)).toEqual([]);
+    expect(foldToken('ΠΡΩΤΕΪ́ΝΗ')).toBe(fts5Tokens(['ΠΡΩΤΕΪ́ΝΗ'])[0]);
+  });
+
+  it('folds Greek final sigma, and leaves the capitals FTS5 leaves', () => {
+    expect(foldToken('ΟΔΟΣ')).toBe('οδοσ');
+    expect(foldToken('οδος')).toBe('οδοσ');
+    expect(foldToken('µικρό')).toBe('μικρό');
+    expect(foldToken('ᲡᲐᲥᲐᲠᲗᲕᲔᲚᲝ')).toBe('ᲡᲐᲥᲐᲠᲗᲕᲔᲚᲝ');
+    expect(foldToken('Café')).toBe('cafe');
+  });
+
+  it('tokenize finds the tokens FTS5 finds, with their places', () => {
+    const text = "L'été, ΟΔΟΣ e-mail café";
+    expect(tokenize(text)).toEqual([
+      { token: 'l', start: 0, end: 1 },
+      { token: 'ete', start: 2, end: 5 },
+      { token: 'οδοσ', start: 7, end: 11 },
+      { token: 'e', start: 12, end: 13 },
+      { token: 'mail', start: 14, end: 18 },
+      { token: 'cafe', start: 19, end: 23 },
+    ]);
+    expect(tokenize(text).map((t) => t.token)).toEqual(fts5Tokens(text.split(/[^\p{L}]+/u)));
+  });
+});
+

@@ -13,6 +13,7 @@ export const ANALYZER_VERSION = `fts5-stem-3+snowball-${SNOWBALL_VERSION}`;
 /** Language codes: two or three lowercase letters, as used for stem tags and locale casing. */
 const LANGUAGE_CODE = /^[a-z]{2,3}$/;
 
+/** How {@link createAnalyzer} writes stems. */
 export interface AnalyzerOptions {
   /**
    * Prefix each stem with the language code (`es` + `noch` = `esnoch`), so stems from different
@@ -24,22 +25,33 @@ export interface AnalyzerOptions {
 
 /** A word in the original text, with its offsets, for highlighting. */
 export interface TokenSpan {
+  /** The word as it is in the text. */
   readonly text: string;
+  /** Where it starts in the text, in UTF-16 code units. */
   readonly start: number;
+  /** Where it ends, exclusive. */
   readonly end: number;
 }
 
 /** A word's place in the original text and its stem, as the stem column has it. */
 export interface StemSpan {
+  /** The stem, tagged with the language code unless the analyzer's `tag` is false. */
   readonly stem: string;
+  /** Where the word starts in the text, in UTF-16 code units. */
   readonly start: number;
+  /** Where it ends, exclusive. */
   readonly end: number;
 }
 
 /** Text to analyze. null and undefined (a database NULL) are treated as empty. */
 export type TextInput = string | null | undefined;
 
+/**
+ * One language's analysis, from {@link createAnalyzer}: the stems a text gives at index time, and
+ * the words and stems a query gives. Every search table uses one per language.
+ */
 export interface Analyzer {
+  /** The language it analyzes. */
   readonly language: Language;
   /** {@link ANALYZER_VERSION}. */
   readonly version: string;

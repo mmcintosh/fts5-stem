@@ -33,7 +33,7 @@ const stop: ReadonlySet<string> = spanishStopWords;
 const parsed: ParsedQuery = parseQuery('noches -verano', { prefix: true, minPrefixLength: 3 });
 const pieces: HighlightPiece[] = defineSearchTable({ name: 'docs', columns: ['body'] })
   .highlighter('noches', spanish, { stopWords: spanishStopWords })
-  .snippet('Las noches', { length: 100 }, [spanish]);
+  .snippet('Las noches', [spanish], { maxLength: 100 });
 const table = defineSearchTable({ name: 'docs', columns: ['body'] });
 const migration: string[] = table.migrationSql();
 const runner: SqlRunner = sqliteRunner({ prepare: () => ({ all: () => [], run: () => undefined }), exec: () => undefined });
@@ -44,7 +44,7 @@ const alternatives: readonly (readonly string[])[] = synonyms.synonymsOf(['coche
 const pgTable: PostgresTable = definePostgresTable({ name: 'docs_search', columns: ['title', 'body'], idType: 'uuid' });
 const tsquery: string | null = pgTable.match('noches', spanish, { synonyms, stopWords: spanishStopWords });
 const pgParams = pgTable.insertParams('3f1c', spanish, ['Título', null]);
-const pgRank: string = pgTable.rank({ query: '$2', weights: { title: 5 } });
+const pgRank: string = pgTable.rank({ queryParam: '$2', weights: { title: 5 } });
 const pgUpgraded: Promise<UpgradeResult> = pgTable.upgrade(postgresRunner({ query: async () => ({ rows: [] }) }), { languages: [spanish] });
 const myTable: MysqlTable = defineMysqlTable({ name: 'docs_search', columns: ['title', 'body'], idType: 'VARCHAR(64)' });
 const booleanQuery: string | null = myTable.match('noches', spanish, { synonyms, stopWords: spanishStopWords, mode: 'any' });

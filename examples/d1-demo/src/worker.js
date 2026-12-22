@@ -72,7 +72,7 @@ async function search(url, env) {
   if (!match) return json({ typed, q, corrections, match: null, results: [] });
   const marks = passages.highlighter(q, languages, options);
   const { results, meta } = await env.DB.prepare(
-    `SELECT rowid AS id, title, body, lang FROM passages_fts WHERE passages_fts MATCH ? ORDER BY ${passages.rank({ weights: { title: 2 } })} LIMIT ${RESULTS}`,
+    `SELECT rowid AS id, title, body, lang FROM passages_fts WHERE ${passages.matchSql()} ORDER BY ${passages.orderBySql({ weights: { title: 2 } })} LIMIT ${RESULTS}`,
   )
     .bind(match)
     .all();
@@ -92,7 +92,7 @@ async function search(url, env) {
         id: r.id,
         lang: r.lang,
         title: asPairs(marks.pieces(r.title, row)),
-        body: asPairs(marks.snippet(r.body, { length: SNIPPET }, row)),
+        body: asPairs(marks.snippet(r.body, row, { maxLength: SNIPPET })),
       };
     }),
   });
@@ -103,7 +103,7 @@ async function status(env) {
   const [counts, listed, stored] = await env.DB.batch([
     env.DB.prepare('SELECT lang, count(*) AS n FROM passages_fts GROUP BY lang'),
     env.DB.prepare(`SELECT count(*) AS n FROM ${words.name}`),
-    env.DB.prepare(passages.readFingerprint().sql).bind(...passages.readFingerprint().params),
+    env.DB.prepare(passages.readFingerprintSql().sql).bind(...passages.readFingerprintSql().params),
   ]);
   const value = stored.results[0]?.value;
   return json({
@@ -129,7 +129,7 @@ async function load(request, env) {
     statements.push(env.DB.prepare('DELETE FROM examples WHERE lang = ?').bind(language.code));
     for (const e of examples) statements.push(env.DB.prepare('INSERT INTO examples (lang, question) VALUES (?, ?)').bind(language.code, e));
   }
-  statements.push(env.DB.prepare(passages.writeFingerprint().sql).bind(...passages.writeFingerprint().params));
+  statements.push(env.DB.prepare(passages.writeFingerprintSql().sql).bind(...passages.writeFingerprintSql().params));
   await env.DB.batch(statements);
   return json({ loaded: rows.length, examples: examples.length });
 }

@@ -9,10 +9,12 @@ import { defineSearchTable, defineSynonyms, type MatchOptions } from '../src/ind
 import type { Language } from '../src/language';
 import { arabic } from '../src/languages/ar';
 import { german } from '../src/languages/de';
+import { greek } from '../src/languages/el';
 import { spanish } from '../src/languages/es';
 import { french } from '../src/languages/fr';
 import { hindi } from '../src/languages/hi';
 import { japanese } from '../src/languages/ja';
+import { georgian } from '../src/languages/ka';
 import { russian } from '../src/languages/ru';
 import { thai } from '../src/languages/th';
 import { turkish } from '../src/languages/tr';
@@ -67,7 +69,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
   });
 
   it('writes words as FTS5 folds them, and tagged stems, each column apart', () => {
-    expect(docs.vector(spanish, ['Noches', "Café l'été"])).toBe("'noches':1A 'cafe':3B 'l':4B 'ete':5B 'esnoch':7C 'escaf':9D 'eslet':10D");
+    expect(docs.searchVector(spanish, ['Noches', "Café l'été"])).toBe("'noches':1A 'cafe':3B 'l':4B 'ete':5B 'esnoch':7C 'escaf':9D 'eslet':10D");
   });
 
   it('quotes everything typed: no input is read as tsquery syntax', () => {
@@ -80,11 +82,21 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
 
   it('ranks with ts_rank, the weights scaled to 0 to 1', () => {
     expect(docs.rank()).toBe("ts_rank('{1,1,0.25,0.25}', search, $1::tsquery, 0)");
-    expect(docs.rank({ query: '$3', weights: { title: 2 }, stemWeight: 1, normalization: 1 })).toBe(
+    expect(docs.rank({ queryParam: '$3', weights: { title: 2 }, stemWeight: 1, normalization: 1 })).toBe(
       "ts_rank('{0.5,1,0.5,1}', search, $3::tsquery, 1)",
     );
-    expect(() => docs.rank({ query: '1; DROP TABLE x' })).toThrow(RangeError);
+    expect(() => docs.rank({ queryParam: '1; DROP TABLE x' })).toThrow(RangeError);
     expect(() => docs.rank({ weights: { title: -1 } })).toThrow(RangeError);
+    // @ts-expect-error titel isn't a column
+    expect(() => docs.rank({ weights: { titel: 5 } })).toThrow(/isn't a column/);
+    expect(docs.matchSql()).toBe('search @@ $1::tsquery');
+    // The names up to 0.1.0-alpha.7 throw from JavaScript, rather than fall back to the defaults.
+    expect(() => docs.rank({ query: '$2' } as never)).toThrow(/queryParam/);
+    expect(() => definePostgresTable({ name: 't', columns: ['a'], vectorColumn: 'tsv' } as never)).toThrow(/searchColumn/);
+    expect(definePostgresTable({ name: 't', columns: ['constructor', 'b'] }).rank()).toContain('ts_rank(');
+    expect(docs.matchSql({ queryParam: '$2' })).toBe('search @@ $2::tsquery');
+    expect(() => docs.matchSql({ queryParam: '1 OR true' })).toThrow(RangeError);
+    expect(docs.orderBySql({ weights: { title: 2 } })).toBe(`${docs.rank({ weights: { title: 2 } })} DESC`);
     expect(() => definePostgresTable({ name: 't', columns: ['a', 'b', 'c'] }).rank({ weights: { b: 2 } })).toThrow(/together/);
   });
 
@@ -137,7 +149,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     await fresh(docs);
     const runner = postgresRunner(client);
     for (let id = 1; id <= 7; id++) await client.query(docs.insertSql(), docs.insertParams(id, id % 2 ? spanish : german, [`Häuser ${id}`, 'noches']));
-    const { sql, params } = docs.writeFingerprint();
+    const { sql, params } = docs.writeFingerprintSql();
     await client.query(sql, params);
     expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0 });
     const old = docs.fingerprint.replace(/"analyzer":"[^"]+"/, '"analyzer":"old"');
@@ -147,7 +159,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     expect(await ids('docs_search', 'search', docs.match('haus', german))).toEqual([2, 4, 6]);
     expect(await ids('docs_search', 'search', docs.match('noche', spanish))).toEqual([1, 3, 5, 7]);
     await expect(docs.rebuildStems(runner, { languages: [spanish], batchSize: 2 })).rejects.toThrow(/"de"/);
-    expect(docs.status(docs.fingerprint.replace('"vector":1', '"vector":0'))).toBe('stems');
+    expect(docs.status(docs.fingerprint.replace(/"vector":\d+/, '"vector":0'))).toBe('stems');
     expect(docs.status(docs.fingerprint.replace('"search"', '"other"'))).toBe('table');
   });
 
@@ -156,7 +168,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     for (const sql of t.dropSql()) await client.query(sql);
     for (const sql of t.migrationSql()) await client.query(sql);
     for (const sql of t.migrationSql()) await client.query(sql);
-    const { sql, params } = t.readFingerprint();
+    const { sql, params } = t.readFingerprintSql();
     expect((await client.query(sql, params)).rows[0]?.value).toBe(t.fingerprint);
     await client.query(t.insertSql(), t.insertParams('a-1', french, ["L'été"]));
     expect((await client.query('SELECT id FROM migrated WHERE search @@ $1::tsquery', [t.match('été', french)])).rows).toEqual([{ id: 'a-1' }]);
@@ -174,7 +186,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
 });
 
 describe('PostgreSQL against FTS5, fuzzed', () => {
-  // Words in ten languages: accents, case, apostrophes, hyphens, inflections, scripts with vowel
+  // Words in twelve languages: accents, case, apostrophes, hyphens, inflections, scripts with vowel
   // signs, and languages written without spaces.
   const VOCAB: [Language, string[]][] = [
     [spanish, ['noche', 'Noches', 'nochecita', 'verano', 'VERANOS', 'había', 'habian', 'también', 'tambien', 'café', 'cafes', 'niño', 'ninos', 'de', 'la', 'e-mail', 'coche', 'auto']],
@@ -187,6 +199,10 @@ describe('PostgreSQL against FTS5, fuzzed', () => {
     [chinese, ['电脑', '计算机', '我们喜欢电脑游戏', '学生', '学生们']],
     [japanese, ['東京', '日本の首都', '東京都', '学生です', 'カタカナ']],
     [thai, ['นักเรียน', 'โรงเรียน', 'ไปโรงเรียน', 'กรุงเทพ']],
+    // Letters FTS5 folds and JavaScript's toLowerCase doesn't (final sigma, micro sign, the Greek
+    // symbol forms), and capitals FTS5 leaves alone (Georgian Mtavruli): see foldToken.
+    [greek, ['οδος', 'ΟΔΟΣ', 'οδοσ', 'δρόμος', 'δρόμοι', 'µικρό', 'μικρός', 'ϐιβλίο', 'βιβλίο']],
+    [georgian, ['საქართველო', 'ᲡᲐᲥᲐᲠᲗᲕᲔᲚᲝ', 'ქართული', 'ᲥᲐᲠᲗᲣᲚᲘ']],
   ];
   const ALL = VOCAB.map(([l]) => l);
   let seed = 7;

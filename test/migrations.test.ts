@@ -21,7 +21,7 @@ const ROWS: [number, typeof spanish, string, string][] = [
   [2, german, 'Sommernächte', 'Die Nacht ist noch jung'],
 ];
 const stored = async (runner: SqlRunner, table = docs) => {
-  const { sql: q, params } = table.readFingerprint();
+  const { sql: q, params } = table.readFingerprintSql();
   return (await runner.all(q, params))[0]?.value as string | undefined;
 };
 const fill = async (runner: SqlRunner) => {

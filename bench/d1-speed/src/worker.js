@@ -99,7 +99,7 @@ async function fillWords(request, env) {
 async function status(env) {
   const [count, stored] = await env.DB.batch([
     env.DB.prepare('SELECT count(*) AS n FROM passages_fts'),
-    env.DB.prepare(passages.readFingerprint().sql).bind(...passages.readFingerprint().params),
+    env.DB.prepare(passages.readFingerprintSql().sql).bind(...passages.readFingerprintSql().params),
   ]);
   const value = stored.results[0]?.value;
   return json({ analyzer: ANALYZER_VERSION, passages: count.results[0]?.n, index: value === undefined ? 'empty' : passages.status(value) });

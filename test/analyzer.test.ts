@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { languages } from '../src/all';
-import { ANALYZER_VERSION, cleanStem, createAnalyzer, findLanguage, foldDiacritics, MAX_WORD_LENGTH, WORD_PATTERN } from '../src/index';
+import { ANALYZER_VERSION, createAnalyzer, findLanguage, foldDiacritics } from '../src/index';
+import { cleanStem, MAX_WORD_LENGTH, WORD_PATTERN } from '../src/internals';
 import { PRE_NORMALIZE } from '../src/normalize';
 import { english } from '../src/languages/en';
 import { spanish } from '../src/languages/es';

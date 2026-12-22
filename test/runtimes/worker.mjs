@@ -41,12 +41,12 @@ const synonyms = defineSynonyms(lang('es'), ['noche, velada', 'noches de verano,
 export async function check(sql, runner) {
   const [metaSql, tableSql] = docs.createSql();
   await sql(metaSql);
-  const stale = await sql(docs.readFingerprint().sql, ...docs.readFingerprint().params);
+  const stale = await sql(docs.readFingerprintSql().sql, ...docs.readFingerprintSql().params);
   await sql(tableSql);
   await sql(`CREATE VIRTUAL TABLE v USING fts5vocab(${docs.name}, 'row')`);
   for (const [i, [code, text]] of ROWS.entries()) await sql(docs.insertSql(), ...docs.insertParams(i + 1, lang(code), [text]));
-  await sql(docs.writeFingerprint().sql, ...docs.writeFingerprint().params);
-  const read = async () => (await sql(docs.readFingerprint().sql, ...docs.readFingerprint().params))[0]?.value;
+  await sql(docs.writeFingerprintSql().sql, ...docs.writeFingerprintSql().params);
+  const read = async () => (await sql(docs.readFingerprintSql().sql, ...docs.readFingerprintSql().params))[0]?.value;
   const stored = await read();
   // An analyzer upgrade: an older fingerprint and stems that no longer match. Detected, then rebuilt.
   await sql(`UPDATE ${META_TABLE} SET value = ? WHERE name = ?`, JSON.stringify({ ...JSON.parse(stored), analyzer: 'old' }), docs.name);

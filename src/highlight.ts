@@ -1,22 +1,27 @@
 import type { Analyzer, TextInput } from './analyzer';
 import type { Languages, PlannedTerm } from './search';
-import { foldDiacritics, UNSPACED, WORDS } from './normalize';
+import { foldToken, UNSPACED, WORDS } from './normalize';
 
 /** A stretch of text that the search matched: offsets into the text, end exclusive. */
 export interface HighlightRange {
+  /** Where the match starts in the text, in UTF-16 code units. */
   readonly start: number;
+  /** Where it ends, exclusive. */
   readonly end: number;
 }
 
 /** A piece of text, marked when the search matched it. Plain text, never HTML. */
 export interface HighlightPiece {
+  /** A piece of the text, as it is there: plain text, not HTML. */
   readonly text: string;
+  /** Whether the query matched it: wrap it in `<mark>`. */
   readonly hit: boolean;
 }
 
+/** How {@link Highlighter.snippet} cuts the text. */
 export interface SnippetOptions {
-  /** The longest snippet, in characters, not counting the ellipses. Default 200. */
-  length?: number;
+  /** The longest snippet, in characters (UTF-16 code units), not counting the ellipses. Default 200. */
+  maxLength?: number;
   /** Put before or after a snippet that doesn't start or end with the text. Default `…`. */
   ellipsis?: string;
 }
@@ -42,16 +47,17 @@ export interface Highlighter {
   /** The whole text, in pieces, each marked when the search matched it. */
   pieces(text: TextInput, languages?: Languages): HighlightPiece[];
   /**
-   * A part of the text around the matches, at most `length` characters, in pieces: the window
+   * A part of the text around the matches, at most `maxLength` characters, in pieces: the window
    * with the most different query terms, cut at word boundaries. Short text is returned whole.
+   * @param languages The row's languages, as for {@link Highlighter.ranges}; `undefined` for the query's.
    */
-  snippet(text: TextInput, options?: SnippetOptions, languages?: Languages): HighlightPiece[];
+  snippet(text: TextInput, languages?: Languages, options?: SnippetOptions): HighlightPiece[];
 }
 
 /** FTS5's tokens under TOKENIZER: runs of letters, numbers, private use characters and marks. */
 const TOKENS = /[\p{L}\p{N}\p{Co}\p{M}]+/gu;
-/** A token or stem as FTS5 compares it: case and accents folded. */
-export const key = (text: string) => foldDiacritics(text.toLowerCase());
+/** A token or stem as FTS5 compares it: case and accents folded ({@link foldToken}). */
+export const key = foldToken;
 
 interface Token {
   start: number;
@@ -64,6 +70,24 @@ interface Hit extends HighlightRange {
 
 export const tokensOf = (text: string): Token[] =>
   [...text.matchAll(TOKENS)].map((m) => ({ start: m.index, end: m.index + m[0].length, key: key(m[0]) }));
+
+/** A token of a text, as {@link tokenize} finds it. */
+export interface TextToken {
+  /** The token as FTS5 stores it ({@link foldToken}). */
+  readonly token: string;
+  /** Where it starts in the text, in UTF-16 code units. */
+  readonly start: number;
+  /** Where it ends, exclusive. */
+  readonly end: number;
+}
+
+/**
+ * The tokens FTS5's unicode61 tokenizer finds in a text under {@link TOKENIZER} (runs of letters,
+ * numbers, private use characters and combining marks), each folded as FTS5 stores it, with its
+ * place in the text. For text as stored (NFC). This is what the PostgreSQL and MySQL tables index
+ * as a row's words, and what an adapter for another engine would index to find the rows FTS5 finds.
+ */
+export const tokenize = (text: string): TextToken[] => tokensOf(text).map(({ key: token, start, end }) => ({ token, start, end }));
 
 /** Where the token's first letters that make up this much of its key end in the text, which may be decomposed. */
 const endOfTyped = (text: string, { start, end }: Token, length: number) => {
@@ -185,9 +209,16 @@ export function createHighlighter(
       const s = asText(text);
       return toPieces(s, ranges(s, languages), 0, s.length);
     },
-    snippet: (text, options = {}, languages) => {
-      const { length = 200, ellipsis = '…' } = options;
-      if (!Number.isInteger(length) || length < 1) throw new RangeError(`length must be a positive integer, got ${length}`);
+    snippet: (text, languages, options = {}) => {
+      // Up to 0.1.0-alpha.7 the options came second and the languages third: say so, from
+      // JavaScript too, rather than read one as the other.
+      const isLanguage = (x: unknown) => typeof (x as { createStemmer?: unknown } | null)?.createStemmer === 'function';
+      if ((languages && !Array.isArray(languages) && !isLanguage(languages)) || Array.isArray(options) || isLanguage(options)) {
+        throw new TypeError('snippet() takes (text, languages, options): pass undefined for the query\'s languages');
+      }
+      if ('length' in options) throw new TypeError('SnippetOptions.length is now maxLength');
+      const { maxLength: length = 200, ellipsis = '…' } = options;
+      if (!Number.isInteger(length) || length < 1) throw new RangeError(`maxLength must be a positive integer, got ${length}`);
       const s = asText(text);
       const analyzers = rowAnalyzers(languages);
       const found = hits(s, analyzers).sort((a, b) => a.start - b.start);

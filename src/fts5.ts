@@ -15,7 +15,9 @@ import {
   type RankOptions,
   type RebuildOptions,
   rebuildRows,
+  weightsOf,
   type SqlRunner,
+  type SqlStatement,
   type SqlValue,
   sqlString,
   type TermSplit,
@@ -35,6 +37,7 @@ export {
   type RankOptions,
   type RebuildOptions,
   type SqlRunner,
+  type SqlStatement,
   type SqlValue,
   stopKeys,
   type UpgradeResult,
@@ -48,11 +51,12 @@ export {
  */
 export const TOKENIZER = "unicode61 remove_diacritics 2 categories 'L* N* Co M*'";
 
-export interface SearchTableOptions {
+/** Describes an FTS5 search table: see {@link defineSearchTable}. `C` is the text columns' names. */
+export interface SearchTableOptions<C extends string = string> {
   /** The FTS5 table's name. Letters, digits and underscores. */
   name: string;
   /** The text columns, for example `['title', 'body']`. Each gets a stem column next to it. */
-  columns: readonly string[];
+  columns: readonly C[];
   /** The suffix of each stem column's name. Default `_stem`. */
   stemSuffix?: string;
   /**
@@ -66,9 +70,16 @@ export interface SearchTableOptions {
   tokenizer?: string;
 }
 
-export interface SearchTable {
+/**
+ * An FTS5 search table, from {@link defineSearchTable}: the SQL to create, fill, query and rank it,
+ * and its fingerprint. `C` is the text columns' names.
+ */
+export interface SearchTable<C extends string = string> {
+  /** The FTS5 table's name. */
   readonly name: string;
-  readonly columns: readonly string[];
+  /** The text columns, in order. */
+  readonly columns: readonly C[];
+  /** The stem column next to each text column, in the same order. */
   readonly stemColumns: readonly string[];
   /** The unindexed column with each row's language codes. */
   readonly languageColumn: string;
@@ -92,11 +103,11 @@ export interface SearchTable {
    * no parameters, like the migration. The fingerprint table itself stays: other tables use it.
    */
   dropSql(): string[];
-  /** SQL and parameters to record the current fingerprint, after (re)building the index. */
-  writeFingerprint(): { sql: string; params: [string, string] };
-  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. */
-  readFingerprint(): { sql: string; params: [string] };
-  /** What the stored fingerprint (from readFingerprint) means for the table: see {@link IndexStatus}. */
+  /** SQL and parameters to record the current fingerprint, after (re)building the index. Runs nothing. */
+  writeFingerprintSql(): SqlStatement;
+  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. Runs nothing. */
+  readFingerprintSql(): SqlStatement;
+  /** What the stored fingerprint (from readFingerprintSql) means for the table: see {@link IndexStatus}. */
   status(stored: string | null | undefined): IndexStatus;
   /** True unless {@link SearchTable.status} is `current`. */
   isStale(stored: string | null | undefined): boolean;
@@ -130,12 +141,19 @@ export interface SearchTable {
    *
    * ```ts
    * const marks = docs.highlighter(userInput, spanish);
-   * const pieces = marks.snippet(row.body, { length: 200 }); // [{ text, hit }, …]
+   * const pieces = marks.snippet(row.body, undefined, { maxLength: 200 }); // [{ text, hit }, …]
    * ```
    */
   highlighter(query: TextInput, languages: Languages, options?: MatchOptions): Highlighter;
-  /** A `bm25(<name>, …)` expression with a weight for every column, for ORDER BY (lower is better). */
-  rank(options?: RankOptions): string;
+  /** `<name> MATCH ?`, for WHERE, with match()'s expression as its parameter. */
+  matchSql(): string;
+  /**
+   * A `bm25(<name>, …)` expression with a weight for every column. Lower is better, so ORDER BY it
+   * ascending; {@link SearchTable.orderBySql} adds the direction.
+   */
+  rank(options?: RankOptions<C>): string;
+  /** rank() with its direction, for ORDER BY: `bm25(<name>, …) ASC`, best first. */
+  orderBySql(options?: RankOptions<C>): string;
 }
 
 
@@ -150,13 +168,15 @@ export interface SearchTable {
  * await db.prepare(docs.insertSql()).bind(...docs.insertParams(id, spanish, [title, body])).run();
  * const match = docs.match(userInput, spanish);
  * if (match) {
- *   const sql = `SELECT rowid FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank({ weights: { title: 5 } })} LIMIT 20`;
+ *   const sql = `SELECT rowid FROM docs_fts WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql({ weights: { title: 5 } })} LIMIT 20`;
  *   const { results } = await db.prepare(sql).bind(match).all();
  * }
  * ```
  */
-export function defineSearchTable(options: SearchTableOptions): SearchTable {
-  const { name, columns, stemSuffix = '_stem', languageColumn = 'lang', tag = true, tokenizer = TOKENIZER } = options;
+export function defineSearchTable<const C extends string>(options: SearchTableOptions<C>): SearchTable<C> {
+  const { name, stemSuffix = '_stem', languageColumn = 'lang', tag = true, tokenizer = TOKENIZER } = options;
+  // A copy, so changing the caller's array later changes nothing here.
+  const columns: readonly C[] = Object.freeze([...options.columns]);
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
   for (const c of columns) checkIdentifier('Column name', c);
@@ -184,11 +204,19 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
     `CREATE TABLE IF NOT EXISTS ${META_TABLE} (name TEXT PRIMARY KEY, value TEXT NOT NULL)`,
     `CREATE VIRTUAL TABLE IF NOT EXISTS ${name} USING fts5(${[...columns, ...stemColumns].join(', ')}, ${languageColumn} UNINDEXED, tokenize = "${tokenizer}")`,
   ];
-  const readFingerprint = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] as [string] });
-  const writeFingerprint = () => ({
+  const readFingerprintSql = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] });
+  const writeFingerprintSql = () => ({
     sql: `INSERT INTO ${META_TABLE} (name, value) VALUES (?, ?) ON CONFLICT (name) DO UPDATE SET value = excluded.value`,
-    params: [name, fingerprint] as [string, string],
+    params: [name, fingerprint],
   });
+
+  const rank = ({ weights, stemWeight = 4 }: RankOptions<C> = {}) => {
+    const w = weightsOf(columns, weights ?? {});
+    for (const x of [...w, stemWeight]) {
+      if (!Number.isFinite(x) || x < 0) throw new RangeError(`Weights must be finite and not negative, got ${x}`);
+    }
+    return `bm25(${name}, ${[...w, ...w.map((x) => x * stemWeight)].join(', ')})`;
+  };
 
   const select = `SELECT rowid AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
   const rebuildStems = (runner: SqlRunner, rebuildOptions: RebuildOptions) =>
@@ -202,12 +230,12 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
         next: `${select} WHERE rowid > ? ORDER BY rowid LIMIT ?`,
         update: `UPDATE ${name} SET ${stemColumns.map((c) => `${c} = ?`).join(', ')} WHERE rowid = ?`,
         values: stemValues,
-        writeFingerprint,
+        writeFingerprintSql,
       },
       rebuildOptions,
     );
   const upgrade = (runner: SqlRunner, rebuildOptions: RebuildOptions): Promise<UpgradeResult> =>
-    upgradeWith(runner, readFingerprint, status, () => rebuildStems(runner, rebuildOptions));
+    upgradeWith(runner, readFingerprintSql, status, () => rebuildStems(runner, rebuildOptions));
 
   return {
     name,
@@ -224,8 +252,8 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
     // The fingerprint goes too, so the new table's migration records its own (a fingerprint left
     // behind would be kept by the migration, and report the new table as needing a rebuild).
     dropSql: () => [`DROP TABLE IF EXISTS ${name}`, createSql()[0] as string, `DELETE FROM ${META_TABLE} WHERE name = ${sqlString(name)}`],
-    writeFingerprint,
-    readFingerprint,
+    writeFingerprintSql,
+    readFingerprintSql,
     status,
     isStale: (stored) => status(stored) !== 'current',
     rebuildStems,
@@ -263,12 +291,8 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
       const terms = plan(query, queryAnalyzers, tag, matchOptions).groups.flatMap((g) => g.flatMap((t) => t.parts ?? [t]));
       return createHighlighter(terms, queryAnalyzers, analyzersFor);
     },
-    rank: ({ weights = {}, stemWeight = 4 } = {}) => {
-      const w = columns.map((c) => weights[c] ?? 1);
-      for (const x of [...w, stemWeight]) {
-        if (!Number.isFinite(x) || x < 0) throw new RangeError(`Weights must be finite and not negative, got ${x}`);
-      }
-      return `bm25(${name}, ${[...w, ...w.map((x) => x * stemWeight)].join(', ')})`;
-    },
+    matchSql: () => `${name} MATCH ?`,
+    rank,
+    orderBySql: (rankOptions) => `${rank(rankOptions)} ASC`,
   };
 }

@@ -1,6 +1,9 @@
-// MySQL and MariaDB: the same words, stems and queries as the FTS5 table, in a FULLTEXT-indexed text
-// column. The package writes that text and the boolean mode query itself, in tokens InnoDB's parser
-// keeps whole, so words are split and folded as FTS5 splits and folds them, in every language.
+/**
+ * MySQL and MariaDB: the same words, stems and queries as the FTS5 table, in a FULLTEXT-indexed text
+ * column. The package writes that text and the boolean mode query itself, in tokens InnoDB's parser
+ * keeps whole, so words are split and folded as FTS5 splits and folds them, in every language.
+ * @module
+ */
 import type { TextInput } from './analyzer';
 import { createHighlighter, type Highlighter, key, tokensOf } from './highlight';
 import type { Language } from './language';
@@ -17,7 +20,9 @@ import {
   plan,
   type RebuildOptions,
   rebuildRows,
+  weightsOf,
   type SqlRunner,
+  type SqlStatement,
   type SqlValue,
   sqlString,
   type TermSplit,
@@ -27,11 +32,12 @@ import {
   upgradeWith,
 } from './search';
 
-export interface MysqlTableOptions {
+/** Describes a MySQL or MariaDB search table: see {@link defineMysqlTable}. `C` is the text columns' names. */
+export interface MysqlTableOptions<C extends string = string> {
   /** The table's name. Letters, digits and underscores. */
   name: string;
   /** The text columns, for example `['title', 'body']`. */
-  columns: readonly string[];
+  columns: readonly C[];
   /** The key column's name. Default `id`. */
   idColumn?: string;
   /** The key column's type. Default `BIGINT`; `VARCHAR(64)`, `CHAR(36)` and `INT` work too. */
@@ -47,7 +53,7 @@ export interface MysqlTableOptions {
    * InnoDB has no column weights, and a word written 5 times counts 5 times. Whole numbers from 1
    * to 20; a column not given is 1. Changing them rebuilds the search text in place, as {@link MysqlTable.upgrade} does.
    */
-  weights?: Readonly<Record<string, number>>;
+  weights?: Readonly<Partial<Record<C, number>>>;
 }
 
 /**
@@ -55,14 +61,24 @@ export interface MysqlTableOptions {
  * connection or a pool), or the rows alone.
  */
 export interface MysqlClientLike {
+  /** Runs a statement with `?` parameters: mysql2 gives `[rows, fields]`, other clients may give the rows. */
   query(sql: string, params?: unknown[]): Promise<unknown>;
 }
 
-export interface MysqlTable {
+/**
+ * A MySQL or MariaDB search table, from {@link defineMysqlTable}: the SQL to create, fill, query and
+ * rank it, and its fingerprint. `C` is the text columns' names.
+ */
+export interface MysqlTable<C extends string = string> {
+  /** The table's name. */
   readonly name: string;
-  readonly columns: readonly string[];
+  /** The text columns, in order. */
+  readonly columns: readonly C[];
+  /** The key column. */
   readonly idColumn: string;
+  /** The column with each row's language codes. */
   readonly languageColumn: string;
+  /** The FULLTEXT-indexed column with the words and stems of every column. */
   readonly searchColumn: string;
   /**
    * What the stored index depends on: the analyzer version, the tag option, the form of the search
@@ -82,10 +98,10 @@ export interface MysqlTable {
    * parameters, like the migration. The fingerprint table itself stays: other tables use it.
    */
   dropSql(): string[];
-  /** SQL and parameters to record the current fingerprint, after (re)building the index. */
-  writeFingerprint(): { sql: string; params: [string, string] };
-  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. */
-  readFingerprint(): { sql: string; params: [string] };
+  /** SQL and parameters to record the current fingerprint, after (re)building the index. Runs nothing. */
+  writeFingerprintSql(): SqlStatement;
+  /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. Runs nothing. */
+  readFingerprintSql(): SqlStatement;
   /** What the stored fingerprint means for the table, as for the FTS5 table: see {@link IndexStatus}. */
   status(stored: string | null | undefined): IndexStatus;
   /** True unless {@link MysqlTable.status} is `current`. */
@@ -105,7 +121,7 @@ export interface MysqlTable {
    */
   insertSql(): string;
   /** The parameters for insertSql: the id, the text values (as NFC), the language codes and the search text. */
-  insertParams(id: SqlValue, languages: Languages, values: readonly TextInput[]): SqlValue[];
+  insertParams(id: string | number | bigint, languages: Languages, values: readonly TextInput[]): SqlValue[];
   /**
    * A boolean mode query for a search box query, or null when it has no words to look for (don't run
    * the query then). Use it as the parameter of {@link MysqlTable.matchSql}. It finds the rows the
@@ -118,10 +134,13 @@ export interface MysqlTable {
   /** Marks what {@link MysqlTable.match} matched in a row's text, as the FTS5 table's highlighter does. */
   highlighter(query: TextInput, languages: Languages, options?: MatchOptions): Highlighter;
   /**
-   * InnoDB's relevance for ORDER BY, highest first (`DESC`): the same expression as matchSql(), so
-   * it takes match()'s query as a parameter again. MySQL computes it once.
+   * InnoDB's relevance, highest best: the same expression as matchSql(), so it takes match()'s query
+   * as a parameter again (MySQL computes it once). Columns are weighted by the table's `weights`
+   * option. {@link MysqlTable.orderBySql} adds the direction.
    */
   rank(): string;
+  /** rank() with its direction, for ORDER BY: `MATCH(…) AGAINST(? IN BOOLEAN MODE) DESC`, best first. */
+  orderBySql(): string;
 }
 
 /**
@@ -135,7 +154,7 @@ const GAP = '0x';
 /** InnoDB's default innodb_ft_max_token_size, in characters: a longer token isn't indexed. */
 const MAX_TOKEN = 84;
 /** Bumped when the search text's form changes: a rebuild in place brings the rows up to date. */
-const TEXT_FORM = 1;
+const TEXT_FORM = 2; // 2: letters folded exactly as FTS5 folds them (foldToken), Greek final sigma among them
 
 /**
  * The code points past ASCII that InnoDB's parser keeps inside a word in utf8mb4, measured over the
@@ -199,13 +218,15 @@ const render = (node: Node): string => {
  * await connection.query(docs.insertSql(), docs.insertParams(id, spanish, [title, body]));
  * const query = docs.match(userInput, spanish);
  * if (query) {
- *   const sql = `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.rank()} DESC LIMIT 20`;
+ *   const sql = `SELECT id, title FROM docs_search WHERE ${docs.matchSql()} ORDER BY ${docs.orderBySql()} LIMIT 20`;
  *   const [rows] = await connection.query(sql, [query, query]);
  * }
  * ```
  */
-export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
-  const { name, columns, idColumn = 'id', idType = 'BIGINT', languageColumn = 'lang', searchColumn = 'search', tag = true, weights = {} } = options;
+export function defineMysqlTable<const C extends string>(options: MysqlTableOptions<C>): MysqlTable<C> {
+  const { name, idColumn = 'id', idType = 'BIGINT', languageColumn = 'lang', searchColumn = 'search', tag = true, weights } = options;
+  // A copy, so changing the caller's array later changes nothing here.
+  const columns: readonly C[] = Object.freeze([...options.columns]);
   checkIdentifier('Table name', name);
   if (!columns.length) throw new RangeError('A search table needs at least one column');
   for (const c of columns) checkIdentifier('Column name', c);
@@ -218,8 +239,7 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
     throw new RangeError('Column names must be unique (MySQL compares them without case)');
   }
 
-  for (const c of Object.keys(weights)) if (!columns.includes(c)) throw new RangeError(`weights names "${c}", which isn't a column`);
-  const repeats = columns.map((c) => weights[c] ?? 1);
+  const repeats = weightsOf(columns, weights ?? {});
   for (const r of repeats) if (!Number.isInteger(r) || r < 1 || r > 20) throw new RangeError(`Weights must be whole numbers from 1 to 20, got ${r}`);
   const { fingerprint, status } = fingerprintOf(
     { tag, text: TEXT_FORM, weights: repeats },
@@ -255,10 +275,10 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
       `${languageColumn} VARCHAR(255), ${searchColumn} LONGTEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, ` +
       `FULLTEXT KEY ${name}_${searchColumn} (${searchColumn})) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   ];
-  const readFingerprint = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] as [string] });
-  const writeFingerprint = () => ({
+  const readFingerprintSql = () => ({ sql: `SELECT value FROM ${META_TABLE} WHERE name = ?`, params: [name] });
+  const writeFingerprintSql = () => ({
     sql: `REPLACE INTO ${META_TABLE} (name, value) VALUES (?, ?)`,
-    params: [name, fingerprint] as [string, string],
+    params: [name, fingerprint],
   });
 
   const select = `SELECT ${idColumn} AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
@@ -273,7 +293,7 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
         next: `${select} WHERE ${idColumn} > ? ORDER BY ${idColumn} LIMIT ?`,
         update: `UPDATE ${name} SET ${searchColumn} = ? WHERE ${idColumn} = ?`,
         values: (languages: readonly Language[], text: readonly (string | null)[]) => [searchText(languages, text)],
-        writeFingerprint,
+        writeFingerprintSql,
       },
       rebuildOptions,
     );
@@ -292,12 +312,12 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
     // The fingerprint goes too, so the new table's migration records its own (a fingerprint left
     // behind would be kept by the migration, and report the new table as needing a rebuild).
     dropSql: () => [`DROP TABLE IF EXISTS ${name}`, createSql()[0] as string, `DELETE FROM ${META_TABLE} WHERE name = ${sqlString(name)}`],
-    writeFingerprint,
-    readFingerprint,
+    writeFingerprintSql,
+    readFingerprintSql,
     status,
     isStale: (s) => status(s) !== 'current',
     rebuildStems,
-    upgrade: (runner, rebuildOptions) => upgradeWith(runner, readFingerprint, status, () => rebuildStems(runner, rebuildOptions)),
+    upgrade: (runner, rebuildOptions) => upgradeWith(runner, readFingerprintSql, status, () => rebuildStems(runner, rebuildOptions)),
     searchText,
     insertSql: () =>
       `REPLACE INTO ${name} (${[idColumn, ...columns, languageColumn, searchColumn].join(', ')}) VALUES (${['?', ...columns.map(() => '?'), '?', '?'].join(', ')})`,
@@ -375,11 +395,12 @@ export function defineMysqlTable(options: MysqlTableOptions): MysqlTable {
       return createHighlighter(terms, queryAnalyzers, analyzersFor);
     },
     rank: matchSql,
+    orderBySql: () => `${matchSql()} DESC`,
   };
 }
 
 /** A runner for {@link MysqlTable.rebuildStems} and upgrade over mysql2's promise API, or a client that returns the rows alone. */
-export const mysqlRunner = (client: MysqlClientLike): SqlRunner => {
+export function mysqlRunner(client: MysqlClientLike): SqlRunner {
   // mysql2 gives [rows, fields]; other clients may give the rows.
   const rows = (result: unknown) =>
     (Array.isArray(result) && Array.isArray(result[0]) ? result[0] : result) as Record<string, unknown>[];
@@ -387,4 +408,4 @@ export const mysqlRunner = (client: MysqlClientLike): SqlRunner => {
     all: async (sql, params) => rows(await client.query(sql, [...params])),
     run: (sql, params) => client.query(sql, [...params]),
   };
-};
+}
