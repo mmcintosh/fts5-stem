@@ -202,7 +202,7 @@ const { outputVersion } = createAnalyzer(spanish);
 if (stored.es !== outputVersion) await reindex('es'); // your own
 ```
 
-`ANALYZER_VERSION` changes when any language's does. It also changes with a new Snowball release, which may leave every language's stems as they were.
+`ANALYZER_VERSION` changes when any language's does. It also names the Snowball release, so it can change while every language's stems stay as they were.
 
 ### Runners
 
