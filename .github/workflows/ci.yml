@@ -69,6 +69,8 @@ jobs:
         run: pnpm test:workerd
       - if: matrix.runtime == 'browser'
         run: google-chrome --version && node test/runtimes/browser.mjs
+      - if: matrix.runtime == 'browser'
+        run: node examples/playground/build.mjs && node examples/playground/check.mjs
 
   # definePostgresTable on a PostgreSQL server: the oldest supported release and the newest. The
   # test job runs the same tests on PGlite (PostgreSQL in WebAssembly).

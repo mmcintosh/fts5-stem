@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postcards: a playground for fts5-stem</title>
+<meta name="description" content="Search a box of postcards in 61 languages and see why each one matched. Multilingual stemming for SQLite FTS5, running in your browser.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>A box of postcards</h1>
+  <p>140 of them, in 61 languages. Search for a word in any form, spelled a little wrong or without its accents, and see why each card was found.</p>
+</header>
+
+<main>
+  <search>
+    <form id="form">
+      <label class="hidden" for="q">Search the postcards</label>
+      <input id="q" type="search" placeholder="casa, mangiare, книга, 大学…" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
+      <label class="hidden" for="lang">Language of the search</label>
+      <select id="lang" disabled><option value="all">Any language</option></select>
+    </form>
+    <ul id="examples" aria-label="Searches to try"></ul>
+  </search>
+
+  <div id="summary" role="status"><p>Opening the box…</p></div>
+  <ul id="cards"></ul>
+
+  <section aria-labelledby="stems-title">
+    <h2 id="stems-title">What a stem is</h2>
+    <p>Each word is cut down to a stem that its other forms share, and the stem is marked with its language, so that Spanish <i lang="es">noche</i> (night) and German <i lang="de">noch</i> (still) stay apart. Type in any of the package's languages:</p>
+    <form id="stems-form">
+      <label>Language <select id="stems-lang"></select></label>
+      <label class="wide">Words <input id="stems-text" autocomplete="off" spellcheck="false"></label>
+    </form>
+    <ul id="stems"></ul>
+  </section>
+
+  <section aria-labelledby="how-title">
+    <h2 id="how-title">How this page works</h2>
+    <p>SQLite, its FTS5 search and <a href="https://github.com/mmcintosh/fts5-stem">fts5-stem</a> all run in your browser. What you type isn't sent anywhere. The same code runs on Cloudflare D1, Durable Objects, Node, Bun and Deno, and finds the same rows on PostgreSQL and MySQL.</p>
+    <p>You can also put a phrase in "quotes", leave a word out with -word, and write OR between two words.</p>
+    <p>The pictures are old colour prints from the Library of Congress, painted postcards from the Newberry Library, and photographs from Wikimedia Commons. <a href="https://github.com/mmcintosh/fts5-stem/blob/main/examples/playground/PHOTOS.md">Where each one comes from, and how it may be used</a>.</p>
+    <p class="links"><a href="https://github.com/mmcintosh/fts5-stem">GitHub</a> <a href="https://www.npmjs.com/package/fts5-stem">npm</a> <a href="https://jsr.io/@mmcintosh/fts5-stem">JSR</a></p>
+  </section>
+</main>
+<noscript><p>This page needs JavaScript: the search runs in your browser.</p></noscript>
+</body>
+</html>

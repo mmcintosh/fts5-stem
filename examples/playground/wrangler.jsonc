@@ -1,0 +1,8 @@
+// The playground on Cloudflare: static files only, no code or database on the server.
+{
+  "name": "fts5-stem-playground",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "workers_dev": true,
+  "preview_urls": false
+}

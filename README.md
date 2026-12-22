@@ -25,6 +25,8 @@ Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-
 
 The API reference, every export with its types and documentation, is on [JSR](https://jsr.io/@mmcintosh/fts5-stem/doc), built from the source.
 
+To see it work, there's a [playground](examples/playground): a page that searches 140 illustrated postcards in all 61 languages, in your browser, and shows why each one matched.
+
 ## Features
 
 - 61 languages: 46 stemmed, Chinese, Japanese and Thai [split into words](#chinese-japanese-and-thai), and 12 [searched as written](#languages), with no stemmer yet. 35 stemmers are from official Snowball 3.2.1, verified against upstream's own vocabularies: 11.5 million words, 0 mismatches, Arabic's 9.2 million included. Eight are [ported from Lucene, Wikimedia and Orama](#languages) and checked against upstream's own code, upstream's unit tests included where there are any. Croatian, Bosnian and Malay use the stemmer of a related language.
@@ -519,7 +521,7 @@ Bug reports, fixes and new languages are welcome: see [CONTRIBUTING.md](CONTRIBU
 
 ## License
 
-MIT © Mark McIntosh.
+MIT © Mark McIntosh. The pictures in the [playground example](examples/playground/PHOTOS.md) are not covered by it; they are not part of the published package.
 
 The Snowball stemmers are generated from [Snowball](https://snowballstem.org) and are under the BSD 3-Clause licence; their notice ships with them. This package is not affiliated with or endorsed by the Snowball project.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **A playground**, in [examples/playground](examples/playground): a page that searches 140 illustrated postcards in all 61 languages, with SQLite and this package running in the browser, and shows why each card matched. The package itself is unchanged.
+
 ## 0.1.0-alpha.9 (2026-12-21)
 
 - **A rebuild can stop and go on.** `upgrade()` and `rebuildStems()`, on all three tables, record how far they got with each batch, so a call that is cut short (a query limit, a crash, a deploy) is taken up by the next one instead of starting over. The new `maxRows` stops a call after that many rows, and `more` in the result says there is more to do, so a Worker can rebuild a table of any size over several requests; [docs/migrations.md](docs/migrations.md#large-tables) has an example. `restart: true` starts from the first row.
