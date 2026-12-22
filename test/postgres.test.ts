@@ -153,13 +153,21 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     for (let id = 1; id <= 7; id++) await client.query(docs.insertSql(), docs.insertParams(id, id % 2 ? spanish : german, [`Häuser ${id}`, 'noches']));
     const { sql, params } = docs.writeFingerprintSql();
     await client.query(sql, params);
-    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0 });
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0, more: false });
     const old = docs.fingerprint.replace(/"analyzer":"[^"]+"/, '"analyzer":"old"');
     await client.query(sql, [docs.name, old]);
     await client.query("UPDATE docs_search SET search = 'x'::tsvector");
-    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'stems', rows: 7 });
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'stems', rows: 7, more: false });
     expect(await ids('docs_search', 'search', docs.match('haus', german))).toEqual([2, 4, 6]);
     expect(await ids('docs_search', 'search', docs.match('noche', spanish))).toEqual([1, 3, 5, 7]);
+    // The same in several calls, each going on from where the one before stopped.
+    await client.query(sql, [docs.name, old]);
+    await client.query("UPDATE docs_search SET search = 'x'::tsvector");
+    for (const [rows, more] of [[3, true], [3, true], [1, false]]) {
+      expect(await docs.upgrade(runner, { languages: [spanish, german], batchSize: 2, maxRows: 3 })).toEqual({ status: 'stems', rows, more });
+    }
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0, more: false });
+    expect(await ids('docs_search', 'search', docs.match('haus', german))).toEqual([2, 4, 6]);
     await expect(docs.rebuildStems(runner, { languages: [spanish], batchSize: 2 })).rejects.toThrow(/"de"/);
     expect(docs.status(docs.fingerprint.replace(/"vector":\d+/, '"vector":0'))).toBe('stems');
     expect(docs.status(docs.fingerprint.replace('"search"', '"other"'))).toBe('table');
@@ -183,7 +191,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     for (const sql of t.migrationSql()) await client.query(sql);
     for (const sql of t.dropSql()) await client.query(sql);
     for (const sql of wider.migrationSql()) await client.query(sql);
-    expect(await wider.upgrade(postgresRunner(client), { languages: [french] })).toEqual({ status: 'current', rows: 0 });
+    expect(await wider.upgrade(postgresRunner(client), { languages: [french] })).toEqual({ status: 'current', rows: 0, more: false });
   });
 });
 

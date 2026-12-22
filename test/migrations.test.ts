@@ -84,7 +84,7 @@ describe('upgrade', () => {
 
   it('does nothing when the index is current', async () => {
     const { runner } = await setUp();
-    expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'current', rows: 0 });
+    expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'current', rows: 0, more: false });
   });
 
   it('rebuilds the stems after an analyzer change, and records the new fingerprint', async () => {
@@ -94,23 +94,23 @@ describe('upgrade', () => {
     db.prepare(`UPDATE ${META_TABLE} SET value = ? WHERE name = ?`).run(old, docs.name);
     db.exec("UPDATE docs_fts SET title_stem = '', body_stem = ''");
     expect(await found(runner, 'noche')).toEqual([]);
-    expect(await docs.upgrade(runner, { languages, batchSize: 1 })).toEqual({ status: 'stems', rows: 2 });
+    expect(await docs.upgrade(runner, { languages, batchSize: 1 })).toEqual({ status: 'stems', rows: 2, more: false });
     expect(await found(runner, 'noche')).toEqual([1]);
     expect(await found(runner, 'Nächte', german)).toEqual([2]);
-    expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'current', rows: 0 });
+    expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'current', rows: 0, more: false });
   });
 
   it('rebuilds the stems of a table that has no fingerprint', async () => {
     const { db, runner } = await setUp();
     db.exec(`DELETE FROM ${META_TABLE}`);
-    expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'stems', rows: 2 });
+    expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'stems', rows: 2, more: false });
     expect(await stored(runner)).toBe(docs.fingerprint);
   });
 
   it('changes nothing when only a new table will do', async () => {
     const { runner } = await setUp();
     const wider = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body', 'summary'] });
-    expect(await wider.upgrade(runner, { languages })).toEqual({ status: 'table', rows: 0 });
+    expect(await wider.upgrade(runner, { languages })).toEqual({ status: 'table', rows: 0, more: false });
     expect(await stored(runner)).toBe(docs.fingerprint);
   });
 
@@ -120,13 +120,127 @@ describe('upgrade', () => {
     for (const sql of docs.dropSql()) db.exec(sql);
     for (const sql of wider.migrationSql()) db.exec(sql);
     expect(await stored(runner)).toBe(wider.fingerprint);
-    expect(await wider.upgrade(runner, { languages })).toEqual({ status: 'current', rows: 0 });
+    expect(await wider.upgrade(runner, { languages })).toEqual({ status: 'current', rows: 0, more: false });
   });
 
   it('drops a table on a database with no fingerprint table yet', () => {
     const db = new DatabaseSync(':memory:');
     for (const sql of docs.dropSql()) db.exec(sql);
     expect(db.prepare(`SELECT count(*) AS n FROM ${META_TABLE}`).get()).toEqual({ n: 0 });
+  });
+});
+
+describe('a rebuild that stops part way', () => {
+  const languages = [spanish, german];
+  const N = 10;
+  /** Ten rows whose stems an older analyzer left empty, and that analyzer's fingerprint. */
+  const setUp = async (table = docs, id = (i: number): number | bigint => i) => {
+    const db = new DatabaseSync(':memory:');
+    migrateSqlite(db, table);
+    const runner = sqliteRunner(db);
+    for (let i = 1; i <= N; i++) await runner.run(table.insertSql(), table.insertParams(id(i), i % 2 ? spanish : german, ['Noches', 'Nächte']));
+    const expected = db.prepare('SELECT title_stem, body_stem FROM docs_fts ORDER BY rowid').all();
+    const old = JSON.stringify({ ...JSON.parse(table.fingerprint), analyzer: 'fts5-stem-0+snowball-3.0.0' });
+    db.prepare(`UPDATE ${META_TABLE} SET value = ? WHERE name = ?`).run(old, table.name);
+    db.exec("UPDATE docs_fts SET title_stem = '', body_stem = ''");
+    const done = () => Number(db.prepare("SELECT count(*) AS n FROM docs_fts WHERE title_stem <> ''").get()?.n);
+    const stems = () => db.prepare('SELECT title_stem, body_stem FROM docs_fts ORDER BY rowid').all();
+    return { db, runner, old, done, stems, expected };
+  };
+
+  for (const [maxRows, batchSize, calls] of [[4, 3, [4, 4, 2]], [5, 5, [5, 5, 0]], [1, 100, [...Array(N).fill(1), 0]], [N + 1, 4, [N]]] as const) {
+    it(`goes through ${N} rows, ${maxRows} a call in batches of ${batchSize}`, async () => {
+      const { runner, stems, expected } = await setUp();
+      const rows: number[] = [];
+      for (;;) {
+        const result = await docs.upgrade(runner, { languages, maxRows, batchSize });
+        expect(result.status).toBe('stems');
+        rows.push(result.rows);
+        expect(docs.status(await stored(runner))).toBe(result.more ? 'stems' : 'current');
+        if (!result.more) break;
+      }
+      expect(rows).toEqual(calls);
+      expect(stems()).toEqual(expected);
+      expect(await stored(runner)).toBe(docs.fingerprint);
+      expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'current', rows: 0, more: false });
+    });
+  }
+
+  for (const withBatch of [true, false]) {
+    it(`goes on from the last whole batch after a crash (${withBatch ? 'batch' : 'run'})`, async () => {
+      const { runner, stems, expected } = await setUp();
+      // Fails partway through the third batch, as a Worker that ran out of queries would.
+      let left = withBatch ? 2 : 11;
+      const spend = <T>(query: () => T): T => {
+        if (!left--) throw new Error('out of queries');
+        return query();
+      };
+      const failing: SqlRunner = withBatch
+        ? { ...runner, batch: (list) => spend(() => runner.batch?.(list)) }
+        : { all: runner.all, run: (q, params) => spend(() => runner.run(q, params)) };
+      await expect(docs.upgrade(failing, { languages, batchSize: 4 })).rejects.toThrow('out of queries');
+      expect(docs.status(await stored(runner))).toBe('stems');
+      // Eight rows were done and recorded: the next call has two left.
+      expect(await docs.upgrade(runner, { languages, batchSize: 4 })).toEqual({ status: 'stems', rows: 2, more: false });
+      expect(stems()).toEqual(expected);
+    });
+  }
+
+  it('starts over with restart, or when it was rebuilding to another version', async () => {
+    const { db, runner, old, done, stems, expected } = await setUp();
+    await docs.upgrade(runner, { languages, maxRows: 6 });
+    expect(done()).toBe(6);
+    expect(await docs.rebuildStems(runner, { languages, restart: true })).toEqual({ rows: N, more: false });
+    // Another version of the package got half way: none of its rows count.
+    const other = JSON.stringify({ ...JSON.parse(docs.fingerprint), analyzer: undefined, tag: undefined, rebuild: { to: old, after: 6 } });
+    db.prepare(`UPDATE ${META_TABLE} SET value = ? WHERE name = ?`).run(other, docs.name);
+    db.exec("UPDATE docs_fts SET title_stem = '', body_stem = ''");
+    expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'stems', rows: N, more: false });
+    expect(stems()).toEqual(expected);
+  });
+
+  it('is `table`, not a rebuild to go on with, when the columns changed in between', async () => {
+    const { runner } = await setUp();
+    await docs.upgrade(runner, { languages, maxRows: 6 });
+    const wider = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body', 'summary'] });
+    expect(await wider.upgrade(runner, { languages })).toEqual({ status: 'table', rows: 0, more: false });
+  });
+
+  it('keeps rows written and deleted while it is part way', async () => {
+    const { runner } = await setUp();
+    await docs.upgrade(runner, { languages, maxRows: 6 });
+    await runner.run(docs.insertSql(), docs.insertParams(-3, spanish, ['Playas', '']));
+    await runner.run(docs.insertSql(), docs.insertParams(2, spanish, ['Playas', '']));
+    await runner.run(docs.insertSql(), docs.insertParams(9, spanish, ['Playas', '']));
+    await runner.run(docs.deleteSql(), [6]);
+    expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'stems', rows: 4, more: false });
+    expect((await found(runner, 'playa')).sort((a, b) => a - b)).toEqual([-3, 2, 9]);
+    expect((await found(runner, 'noche')).sort((a, b) => a - b)).toEqual([1, 3, 5, 7]);
+  });
+
+  it('keeps every digit of a large rowid', async () => {
+    const big = 2n ** 62n;
+    const { db, done } = await setUp(docs, (i) => big + BigInt(i));
+    // A client that reads integers as bigint, as node:sqlite does when asked.
+    const runner: SqlRunner = {
+      ...sqliteRunner(db),
+      all: (q, params) => {
+        const statement = db.prepare(q);
+        statement.setReadBigInts(true);
+        return statement.all(...params);
+      },
+    };
+    for (const n of [4, 8, 10]) {
+      await docs.upgrade(runner, { languages, maxRows: 4 });
+      expect(done()).toBe(n);
+    }
+    expect(docs.status(await stored(runner))).toBe('current');
+  });
+
+  it('refuses maxRows for ids it cannot record', async () => {
+    const { runner } = await setUp();
+    const dates: SqlRunner = { ...runner, all: async (q, params) => (await runner.all(q, params)).map((r) => ('id' in r ? { ...r, id: new Date(0) } : r)) };
+    await expect(docs.upgrade(dates, { languages, maxRows: 4 })).rejects.toThrow(/maxRows/);
   });
 });
 
@@ -159,7 +273,7 @@ describe('Drizzle', () => {
     migrate(db, { migrationsFolder: dir });
     const runner = sqliteRunner(db.$client);
     await fill(runner);
-    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0 });
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0, more: false });
     expect(await found(runner, 'noche')).toEqual([1]);
   });
 });
@@ -191,7 +305,7 @@ describe('Kysely', () => {
       run: (q, params) => db.executeQuery(CompiledQuery.raw(q, [...params])),
     };
     await fill(runner);
-    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0 });
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0, more: false });
     expect(await found(runner, 'noche')).toEqual([1]);
     await db.destroy();
   });

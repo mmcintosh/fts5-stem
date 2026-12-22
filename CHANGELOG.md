@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A rebuild can stop and go on.** `upgrade()` and `rebuildStems()`, on all three tables, record how far they got with each batch, so a call that is cut short (a query limit, a crash, a deploy) is taken up by the next one instead of starting over. The new `maxRows` stops a call after that many rows, and `more` in the result says there is more to do, so a Worker can rebuild a table of any size over several requests; [docs/migrations.md](docs/migrations.md#large-tables) has an example. `restart: true` starts from the first row.
+- **Changed:** `rebuildStems()` returns `{ rows, more }`, where it returned the number of rows. `upgrade()`'s result gains `more`.
+
 ## 0.1.0-alpha.8 (2026-12-21)
 
 - **Existing PostgreSQL and MySQL tables need `upgrade()`**, which rebuilds their search column in place; FTS5 tables are unchanged. The reason: PostgreSQL and MySQL now find the rows FTS5 finds, in every letter. Their words were folded with JavaScript's `toLowerCase()`, which differs from FTS5's folding for 428 letters: FTS5 also folds the Greek final sigma, the micro sign, the long s and the Greek symbol forms (`ς` to `σ`, `µ` to `μ`), and it leaves capitals added to Unicode after 6.1 as they are (Cherokee, Georgian Mtavruli and others). So a quoted Greek phrase, or a search with no language, could miss rows FTS5 found: `"οδος"` didn't find `οδοσ`. The new `foldToken()` folds as FTS5 does, checked against SQLite for every code point and for the Latin and Greek letters up to U+03FF followed by each mark from U+0300 to U+036F (`Ϊ́` stays `ϊ`, where it used to become `ΐ`). Words are also split where FTS5 splits them: a character newer than FTS5's Unicode 6.1 tables, such as 🤣 or ₽, stays inside its word, where PostgreSQL and MySQL used to split on it, so `great🤣` was found by a search for `great`. `tokenize()` gives a text's tokens split and folded so, with their places; PostgreSQL, MySQL, highlighting and typo correction all use them. The tsvector and search text change form, so `status()` says `stems` for those tables until then.

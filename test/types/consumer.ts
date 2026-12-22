@@ -15,6 +15,7 @@ import {
   type SqlRunner,
   sqliteRunner,
   type Synonyms,
+  type RebuildResult,
   type UpgradeResult,
 } from 'fts5-stem';
 import { languages } from 'fts5-stem/all';
@@ -38,6 +39,7 @@ const table = defineSearchTable({ name: 'docs', columns: ['body'] });
 const migration: string[] = table.migrationSql();
 const runner: SqlRunner = sqliteRunner({ prepare: () => ({ all: () => [], run: () => undefined }), exec: () => undefined });
 const upgraded: Promise<UpgradeResult> = table.upgrade(runner, { languages: [spanish] });
+const rebuilt: Promise<RebuildResult> = table.rebuildStems(runner, { languages: [spanish], maxRows: 1000 });
 const synonyms: Synonyms = defineSynonyms(spanish, ['coche, auto', 'portátil => laptop'], { maxSynonyms: 5 });
 const expanded: string | null = table.match('coche', spanish, { synonyms: [synonyms], mode: 'any' });
 const alternatives: readonly (readonly string[])[] = synonyms.synonymsOf(['coche']);
@@ -58,4 +60,4 @@ defineSynonyms(spanish, [['coche', 'auto']]);
 createAnalyzer(spanish, { tag: 'yes' });
 // @ts-expect-error syntax is 'web' or 'words'
 parseQuery('x', { syntax: 'google' });
-export { alternatives, booleanQuery, codes, expanded, found, migration, myRank, myUpgraded, parsed, pgParams, pgRank, pgUpgraded, pieces, query, stems, stop, tsquery, upgraded, version };
+export { alternatives, booleanQuery, codes, expanded, found, migration, myRank, myUpgraded, parsed, pgParams, pgRank, pgUpgraded, pieces, query, rebuilt, stems, stop, tsquery, upgraded, version };

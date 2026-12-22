@@ -157,16 +157,34 @@ import { d1Runner } from 'fts5-stem';
 const { status, rows } = await docs.upgrade(d1Runner(env.DB), { languages: [spanish, german] });
 ```
 
-A release that changes what is stored, the stems or, on PostgreSQL and MySQL, how words are written, says so at the top of its changelog entry. `upgrade()` then rebuilds in place; until it has, searches still run, and only the words whose stems or folding changed can be missed. Chinese, Japanese and Thai are split into words by the runtime's `Intl.Segmenter`, so a runtime upgrade can also split a few words differently: `rebuildStems()` brings the index in line.
+A release that changes what is stored, the stems or, on PostgreSQL and MySQL, how words are written, says so at the top of its changelog entry. `upgrade()` then rebuilds in place; until it has, searches still run, and only the words whose stems or folding changed can be missed. Chinese, Japanese and Thai are split into words by the runtime's `Intl.Segmenter`, so a runtime upgrade can also split a few words differently: `rebuildStems()` with `restart: true` brings the index in line.
 
 `languages` lists every language the rows use. What `status` means:
 
 - `current`: nothing to do.
-- `stems`: the analyzer changed (on PostgreSQL and MySQL, also the form of the tsvector or search text), or no fingerprint was recorded. `upgrade()` has rebuilt every row's stems in place, from its text and recorded languages, and recorded the new fingerprint. `rows` says how many.
+- `stems`: the analyzer changed (on PostgreSQL and MySQL, also the form of the tsvector or search text), an earlier rebuild wasn't finished, or no fingerprint was recorded. `upgrade()` has rebuilt every row's stems in place, from its text and recorded languages, and recorded the new fingerprint. `rows` says how many this call rebuilt.
 - `table`: the tokenizer or the columns changed, and `upgrade()` changed nothing: only a new table will do. Write a new migration that drops the table and its recorded fingerprint (the statements of `dropSql()`) and creates it again (the new `migrationSql()`), then refill it from your data.
 
-A Worker has no hook that runs on deploy: call `upgrade()` from an admin route or a scheduled handler. [examples/d1-demo](../examples/d1-demo) has an admin route that rebuilds its stems. `rebuildStems()`, which `upgrade()` uses, reads and writes `batchSize` rows at a time (100 by default) and goes through the whole table in one call. If it stops part way, run it again: it starts over.
+A Worker has no hook that runs on deploy: call `upgrade()` from an admin route or a scheduled handler. [examples/d1-demo](../examples/d1-demo) has an admin route that rebuilds its stems.
 
-On D1, each batch is two queries, a read and one `batch()`, and a Worker request may run 50 queries on the Free plan and 1,000 on Paid ([D1's limits](https://developers.cloudflare.com/d1/platform/limits/)). At the default `batchSize`, one call can rebuild about 2,400 rows on Free and 49,000 on Paid. For a larger table, raise `batchSize`: 1,000 rows a batch covers about 490,000 rows on Paid. Batches that large haven't been timed on D1, and D1 gives a `batch()` 30 seconds.
+### Large tables
+
+`upgrade()` reads and writes `batchSize` rows at a time (100 by default) and records how far it got with each batch. If a call is cut short, by a query limit, a crash or a deploy, the next one goes on from there. `maxRows` stops a call after that many rows, and `more` in the result says whether to call again:
+
+```ts
+export default {
+  // Every few minutes, from a cron trigger. Once the index is current, a call costs one query.
+  async scheduled(event, env) {
+    const { more } = await docs.upgrade(d1Runner(env.DB), { languages: [spanish, german], maxRows: 2000 });
+    if (more) console.log('More rows to rebuild: going on at the next run');
+  },
+};
+```
+
+On D1, each batch is two queries, a read and one `batch()`, and a Worker request may run 50 queries on the Free plan and 1,000 on Paid ([D1's limits](https://developers.cloudflare.com/d1/platform/limits/)). At the default `batchSize`, `maxRows: 2000` stays within the Free plan's limit, and `maxRows: 40000` within Paid's, with some to spare for the request's own queries.
+
+Until the last row is done, `status()` says `stems`, and rows not yet reached keep their old stems. Rows can be added, changed and deleted in the meantime, as long as that is done with the new version of the package. If the old version was put back for a while, and wrote rows, after a rebuild had begun, start over: `rebuildStems()` with `restart: true`.
+
+`rebuildStems()` does the same whatever the status, and also goes on from where an unfinished rebuild stopped, unless `restart` is true.
 
 The ready-made runners are `d1Runner(env.DB)`, `durableObjectRunner(ctx.storage)` and `sqliteRunner(db)` for `node:sqlite`, `better-sqlite3` and `bun:sqlite`. For another client, a runner is two functions: `all(sql, params)` returns rows as objects, and `run(sql, params)` runs a statement. An optional third, `batch(statements)`, runs a list of `{ sql, params }` in one transaction; with it, a word list's `refresh()` writes only what changed to the list's index, instead of filling the index again.

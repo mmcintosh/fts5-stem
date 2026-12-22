@@ -52,7 +52,12 @@ export async function check(sql, runner) {
   await sql(`UPDATE ${META_TABLE} SET value = ? WHERE name = ?`, JSON.stringify({ ...JSON.parse(stored), analyzer: 'old' }), docs.name);
   await sql("UPDATE docs_fts SET body_stem = ''");
   const upgraded = docs.status(await read());
-  const { status: found, rows: rebuilt } = await docs.upgrade(runner, { languages, batchSize: 3 });
+  // In two calls: the second goes on from where the first stopped.
+  const first = await docs.upgrade(runner, { languages, batchSize: 3, maxRows: 4 });
+  const halfway = docs.status(await read());
+  const second = await docs.upgrade(runner, { languages, batchSize: 3 });
+  const found = first.more && halfway === 'stems' && !second.more ? second.status : 'not resumed';
+  const rebuilt = first.rows + second.rows;
   const afterRebuild = docs.status(await read());
   for (const statement of migrated.migrationSql()) await sql(statement);
   const migration = await migrated.upgrade(runner, { languages });

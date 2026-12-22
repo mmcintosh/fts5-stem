@@ -26,6 +26,7 @@ export {
   META_TABLE,
   type RankOptions,
   type RebuildOptions,
+  type RebuildResult,
   type SearchTable,
   type SearchTableOptions,
   type SqlRunner,
