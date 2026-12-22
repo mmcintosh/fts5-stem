@@ -1,6 +1,6 @@
 # A playground: a box of postcards
 
-A web page that searches 140 postcards in 61 languages, and shows why each one matched: the words it found, and the stem they share with the words of the search. SQLite's official WebAssembly build and fts5-stem both run in the browser, so there is no server code or database, and what a visitor types isn't sent anywhere.
+A web page that searches 140 postcards in 61 languages, and shows why each one matched: the words it found, and the stem they share with the words of the search. SQLite's official WebAssembly build and fts5-stem both run in the browser, so there is no server code or database, and what a visitor types isn't sent anywhere. The page itself can be read in 12 languages, and starts in the browser's own if it's one of them.
 
 It uses the package as an application would:
 - `defineSearchTable` for the table, inserts, `match`, `matchSql` and `orderBySql`;
@@ -16,6 +16,7 @@ For comparison, each search of plain words also says how many cards SQLite finds
 |---|---|
 | `src/app.js` | The page: fills the table, searches it, and shows the results as text, never as HTML |
 | `src/postcards.js` | The cards: short texts written for this example, each with an English translation |
+| `src/ui.js` | The page's own words, in each of its 12 languages |
 | `src/photos/`, `PHOTOS.md` | A picture for each card, and where each came from |
 | `build.mjs` | Builds the page into `dist/` |
 | `check.mjs` | Opens the built page in headless Chrome and tries it. CI runs it |
@@ -36,11 +37,13 @@ Then open http://127.0.0.1:8797. `node check.mjs` on its own runs the checks, an
 
 `dist/` is plain files, so any static host will do. For your own Cloudflare account, run `npx wrangler deploy`. `src/_headers` sets a content security policy there; other hosts need it set their own way.
 
-## Adding a card
+## Adding a card or a language
 
 Add it to `src/postcards.js`. Its picture is a 600 by 400 WebP file in `src/photos/`, with a row in `PHOTOS.md` and the same source and its terms in the file's XMP metadata; `check.mjs` checks all of these.
 
-Corrections to the texts from people who speak the languages are very welcome.
+To make the page readable in another language, add its text to `src/ui.js`; it then appears in the page's language menu. The cards' English translations stay in English.
+
+Corrections to the cards and the page's text from people who speak the languages are very welcome.
 
 ## Licence
 

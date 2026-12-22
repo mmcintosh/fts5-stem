@@ -11,17 +11,19 @@
 </head>
 <body>
 <header>
-  <h1>A box of postcards</h1>
-  <p>140 of them, in 61 languages. Search for a word in any form, spelled a little wrong or without its accents, and see why each card was found.</p>
+  <label class="ui"><span data-text="page" class="hidden">Language of this page</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9s.6-6 3.6-9z"/></svg><select id="ui" disabled></select></label>
+  <h1 data-text="title">A box of postcards</h1>
+  <p data-text="intro">140 of them, in 61 languages. Search for a word in any form, spelled a little wrong or without its accents, and see why each card was found.</p>
 </header>
 
 <main>
   <search>
     <form id="form">
-      <label class="hidden" for="q">Search the postcards</label>
-      <input id="q" type="search" placeholder="casa, mangiare, книга, 大学…" autocomplete="off" autocapitalize="off" spellcheck="false" disabled>
-      <label class="hidden" for="lang">Language of the search</label>
+      <label class="hidden" for="q" data-text="query">Search the postcards</label>
+      <span class="box"><input id="q" type="search" placeholder="casa, mangiare, книга, 大学…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" disabled><button id="clear" type="button" aria-label="Clear the search" title="Clear the search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></span>
+      <label class="hidden" for="lang" data-text="within">Language of the search</label>
       <select id="lang" disabled><option value="all">Any language</option></select>
+      <button id="go" data-text="search" disabled>Search</button>
     </form>
     <ul id="examples" aria-label="Searches to try"></ul>
   </search>
@@ -30,20 +32,20 @@
   <ul id="cards"></ul>
 
   <section aria-labelledby="stems-title">
-    <h2 id="stems-title">What a stem is</h2>
-    <p>Each word is cut down to a stem that its other forms share, and the stem is marked with its language, so that Spanish <i lang="es">noche</i> (night) and German <i lang="de">noch</i> (still) stay apart. Type in any of the package's languages:</p>
+    <h2 id="stems-title" data-text="stemTitle">What a stem is</h2>
+    <p data-text="stemText">Each word is cut down to a stem that its other forms share, and the stem is marked with its language, so that Spanish <i lang="es">noche</i> (night) and German <i lang="de">noch</i> (still) stay apart. Type in any of the package's languages:</p>
     <form id="stems-form">
-      <label>Language <select id="stems-lang"></select></label>
-      <label class="wide">Words <input id="stems-text" autocomplete="off" spellcheck="false"></label>
+      <label><span data-text="language">Language</span> <select id="stems-lang"></select></label>
+      <label class="wide"><span data-text="words">Words</span> <input id="stems-text" autocomplete="off" spellcheck="false"></label>
     </form>
     <ul id="stems"></ul>
   </section>
 
   <section aria-labelledby="how-title">
-    <h2 id="how-title">How this page works</h2>
-    <p>SQLite, its FTS5 search and <a href="https://github.com/mmcintosh/fts5-stem">fts5-stem</a> all run in your browser. What you type isn't sent anywhere. The same code runs on Cloudflare D1, Durable Objects, Node, Bun and Deno, and finds the same rows on PostgreSQL and MySQL.</p>
-    <p>You can also put a phrase in "quotes", leave a word out with -word, and write OR between two words.</p>
-    <p>The pictures are old colour prints from the Library of Congress, painted postcards from the Newberry Library, and photographs from Wikimedia Commons. <a href="https://github.com/mmcintosh/fts5-stem/blob/main/examples/playground/PHOTOS.md">Where each one comes from, and how it may be used</a>.</p>
+    <h2 id="how-title" data-text="howTitle">How this page works</h2>
+    <p data-text="how">SQLite, its FTS5 search and <a href="https://github.com/mmcintosh/fts5-stem">fts5-stem</a> all run in your browser. What you type isn't sent anywhere. The same code runs on Cloudflare D1, Durable Objects, Node, Bun and Deno, and finds the same rows on PostgreSQL and MySQL.</p>
+    <p data-text="syntax">You can also put a phrase in "quotes", leave a word out with -word, and write OR between two words.</p>
+    <p data-text="pictures">The pictures are old colour prints from the Library of Congress, painted postcards from the Newberry Library, and photographs from Wikimedia Commons. <a href="https://github.com/mmcintosh/fts5-stem/blob/main/examples/playground/PHOTOS.md">Where each one comes from, and how it may be used</a>.</p>
     <p class="links"><a href="https://github.com/mmcintosh/fts5-stem">GitHub</a> <a href="https://www.npmjs.com/package/fts5-stem">npm</a> <a href="https://jsr.io/@mmcintosh/fts5-stem">JSR</a></p>
   </section>
 </main>

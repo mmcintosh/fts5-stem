@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **A playground**, in [examples/playground](examples/playground): a page that searches 140 illustrated postcards in all 61 languages, with SQLite and this package running in the browser, and shows why each card matched. The package itself is unchanged.
+- **A playground**, in [examples/playground](examples/playground): a page that searches 140 illustrated postcards in all 61 languages, with SQLite and this package running in the browser, and shows why each card matched. The page can be read in 12 languages. The package itself is unchanged.
 
 ## 0.1.0-alpha.9 (2026-12-21)
 

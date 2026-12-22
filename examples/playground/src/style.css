@@ -12,7 +12,10 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--desk); color: var(--ink); font: 1rem/1.55 system-ui, sans-serif; }
 header, main { max-width: 72rem; margin: 0 auto; padding: 0 1.25rem; }
-header { padding-top: 3rem; }
+header { padding-top: 1.2rem; }
+.ui { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; margin-bottom: 1.2rem; }
+.ui select { padding: .35rem .5rem; }
+svg { width: 1.3rem; height: 1.3rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; flex: none; }
 h1 { font: 600 clamp(2rem, 6vw, 3.2rem)/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; margin: 0 0 .6rem; text-wrap: balance; }
 h2 { font: 600 1.5rem/1.2 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; margin: 0 0 .5rem; }
 p { margin: 0 0 .8rem; max-width: 42rem; }
@@ -27,7 +30,12 @@ button:hover { border-color: var(--ink); }
 
 search { display: block; position: sticky; top: 0; z-index: 1; background: var(--desk); padding: .8rem 0 .6rem; }
 #form { display: flex; gap: .5rem; }
-#q { flex: 1; font-size: 1.25rem; }
+#form .box { flex: 1; position: relative; min-width: 0; }
+#q { width: 100%; height: 100%; font-size: 1.25rem; padding-inline-end: 2.9rem; appearance: none; }
+#q::-webkit-search-cancel-button { display: none; }
+#clear { position: absolute; inset-block: 3px; inset-inline-end: 3px; width: 2.5rem; padding: 0; border: 0; display: grid; place-items: center; }
+#clear[hidden] { display: none; }
+#go { background: var(--ink); color: var(--desk); border-color: var(--ink); font-weight: 600; padding-inline: 1.3rem; }
 #lang { max-width: 11rem; }
 #examples { display: flex; gap: .4rem; margin-top: .6rem; overflow-x: auto; padding: 3px; scrollbar-width: thin; }
 #examples button { white-space: nowrap; padding: .2rem .6rem; font-size: .9rem; }
@@ -61,8 +69,7 @@ section label > * { font-size: 1rem; }
 
 @media (max-width: 34rem) {
   #form { flex-wrap: wrap; }
-  #q { flex-basis: 100%; }
+  #form .box { flex-basis: 100%; }
   #lang { max-width: none; flex: 1; }
-  header { padding-top: 1.6rem; }
   section form { grid-template-columns: 1fr; }
 }

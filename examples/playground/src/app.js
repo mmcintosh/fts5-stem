@@ -4,6 +4,7 @@ import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { createAnalyzer, defineSearchTable, defineWordList, parseQuery } from 'fts5-stem';
 import { languages as every } from 'fts5-stem/all';
 import { POSTCARDS } from './postcards.js';
+import { UI } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -13,35 +14,41 @@ const el = (tag, props = {}, ...children) => {
 };
 const byCode = (code) => every.find((l) => l.code === code);
 const RTL = new Set(['ar', 'fa', 'yi']);
-/** What a card's language is called, and its tag: Croatian and Bosnian cards use the Serbian stemmer, and Malay ones the Indonesian. */
-const nameOf = (card) => card.name ?? byCode(card.lang).name;
-/** Every name a stemmer goes by on the cards: "Serbian, Croatian, Bosnian". */
-const namesOf = (code) => [...new Set([byCode(code).name, ...[...rows.values()].filter((c) => c.lang === code).map(nameOf)])].join(', ');
-
 /** Text in a language: read aloud, hyphenated and laid out as that language. */
 const said = (tag, language, props = {}, ...children) => el(tag, { lang: language.code, dir: RTL.has(language.code) ? 'rtl' : 'ltr', ...props }, ...children);
 
-/** Searches to try: what to type, the language to choose, and what they show. */
-export const EXAMPLES = [
-  { q: 'casa', note: 'One word, four languages: Spanish, Portuguese and Galician casas, Italian case.' },
-  { q: 'mangiare', note: 'The verb finds mangiato, “eaten”.' },
-  { q: 'cancoin', note: 'A typo. The cards’ own words are the dictionary it’s corrected from.' },
-  { q: 'книга', note: '“Book” in Russian and Ukrainian is книгу when you buy one.' },
-  { q: 'talo', note: 'Finnish “house”: talossa is in the house, talon is of the house.' },
-  { q: '大学', note: 'Chinese has no spaces, so 大学 is found inside 北京大学.' },
-  { q: 'كتاب', note: 'Arabic “book” finds كتابا, “a book” as an object, and the same word in Persian.' },
-  { q: 'noche', note: 'In any language, this also finds German noch, “still”: read as German, noche has that stem. Now choose Spanish.' },
-  { q: 'casa OR haus OR maison', note: 'Either of several words.' },
-  { q: '"noches de verano"', note: 'In quotes, only the words as written.' },
-];
+/** Searches to try. What each one shows is in ui.js, in the same order. */
+const EXAMPLES = ['casa', 'mangiare', 'cancoin', 'книга', 'talo', '大学', 'كتاب', 'noche', 'casa OR haus OR maison', '"noches de verano"'];
+
+/** The language the page is read in: the one in its address, or the first of the browser's that it has. */
+const asked = new URLSearchParams(location.search).get('ui');
+let ui = [asked, ...navigator.languages.map((l) => l.split('-')[0]), 'en'].find((l) => Object.hasOwn(UI, l));
+/** Whether to keep it in the address: not when it's only what the browser asks for. */
+let chosenUi = ui === asked;
+
+/** A sentence of the page as nodes, with its {places} filled in. */
+const fill = (key, values = {}) => UI[ui][key].split(/\{(\w+)\}/).map((part, i) => (i % 2 ? values[part] : part)).filter((part) => part !== '');
+const text = (key, values) => fill(key, values).join('');
+
+/**
+ * What a card's language is called, in the page's language where the browser knows it. Croatian and
+ * Bosnian cards use the Serbian stemmer, and Malay ones the Indonesian: `as` is their own tag.
+ */
+function nameOf({ lang, as = lang, name = byCode(lang).name }) {
+  if (ui === 'en') return name;
+  const known = new Intl.DisplayNames([ui], { type: 'language', fallback: 'none' }).of(as);
+  return known ? known[0].toLocaleUpperCase(ui) + known.slice(1) : name;
+}
+/** Every name a stemmer goes by on the cards: "Serbian, Croatian, Bosnian". */
+const namesOf = (lang) => [...new Set([nameOf({ lang }), ...[...rows.values()].filter((c) => c.lang === lang).map(nameOf)])].join(', ');
 
 /** The table, with the package's columns: the text, its stems next to it, and each row's language. */
 const cards = defineSearchTable({ name: 'cards', columns: ['place', 'body'] });
 const words = defineWordList(cards);
 /** The same text as SQLite alone would search it: its default tokenizer, and its English stemmer. */
 const ALONE = [
-  { name: 'plain', label: 'FTS5 alone', tokenizer: 'unicode61' },
-  { name: 'porter', label: 'with its English stemmer', tokenizer: 'porter unicode61' },
+  { name: 'plain', tokenizer: 'unicode61' },
+  { name: 'porter', tokenizer: 'porter unicode61' },
 ];
 
 const rows = new Map();
@@ -90,7 +97,7 @@ const stemCode = (language, stem) =>
 /** Why a card matched: each word marked in it, and the stem it shares with a word of the search. */
 function whyMatched(language, hits, query) {
   const typed = query.match(/[\p{L}\p{M}\p{N}'’]+/gu) ?? [];
-  const list = el('ul', { className: 'why' });
+  const list = el('ul', { className: 'why', dir: RTL.has(ui) ? 'rtl' : 'ltr' });
   const seen = new Set();
   for (const hit of hits) {
     const key = hit.toLowerCase();
@@ -99,9 +106,8 @@ function whyMatched(language, hits, query) {
     const stems = stemsOf(language, hit);
     const pair = typed.flatMap((w) => stemsOf(language, w).filter((s) => stems.includes(s)).map((stem) => ({ w, stem })))[0];
     const same = typed.some((w) => w.toLowerCase() === key);
-    list.append(
-      el('li', {}, said('bdi', language, {}, hit), ...(same ? [' is the word itself'] : pair ? [' and ', said('bdi', language, {}, pair.w), ' share the stem ', stemCode(language, pair.stem)] : [' has the words as written'])),
-    );
+    const word = said('bdi', language, {}, hit);
+    list.append(el('li', {}, ...(same ? fill('itself', { hit: word }) : pair ? fill('shares', { hit: word, word: said('bdi', language, {}, pair.w), stem: stemCode(language, pair.stem) }) : fill('written', { hit: word }))));
   }
   return list;
 }
@@ -118,34 +124,36 @@ function cardItem(id, marks, query) {
           return el('mark', {}, p.text);
         })
       : [text];
-  const item = el('li', { className: 'card' });
+  const item = el('li', { className: 'card', dir: RTL.has(language.code) ? 'rtl' : 'ltr' });
   item.append(
-    el('img', { src: `photos/${card.photo}.webp`, alt: card.alt, width: 600, height: 400, loading: 'lazy', decoding: 'async' }),
+    el('img', { src: `photos/${card.photo}.webp`, alt: card.alt, lang: 'en', width: 600, height: 400, loading: 'lazy', decoding: 'async' }),
     said('h3', language, {}, ...inline(card.place)),
     el('span', { className: 'stamp' }, nameOf(card)),
     said('p', language, { className: 'message', ...(card.as && { lang: card.as }) }, ...inline(card.text)),
   );
-  if (card.en) item.append(el('p', { className: 'english soft' }, card.en));
+  if (card.en) item.append(el('p', { className: 'english soft', lang: 'en', dir: 'ltr' }, card.en));
   if (hits.length) item.append(whyMatched(language, hits, query));
   if (hits.length) item.classList.add('wide-why');
   return item;
 }
 
-const plural = (n) => (n === 1 ? '1 card' : `${n} cards`);
 let latest = 0;
+let last;
 
 async function search({ fix = true, typing = false } = {}) {
+  last = { fix, typing };
   const ticket = ++latest;
   const typed = $('q').value;
   const chosen = $('lang').value;
   const within = chosen === 'all' ? languages : [byCode(chosen)];
-  const params = new URLSearchParams({ ...(typed.trim() && { q: typed }), ...(chosen !== 'all' && { lang: chosen }) });
+  const params = new URLSearchParams({ ...(typed.trim() && { q: typed }), ...(chosen !== 'all' && { lang: chosen }), ...(chosenUi && { ui }) });
   history.replaceState(null, '', params.size ? `?${params}` : location.pathname);
-  const note = EXAMPLES.find((e) => e.q === typed.trim())?.note;
+  const note = UI[ui].notes[EXAMPLES.indexOf(typed.trim())];
+  $('clear').hidden = !typed;
 
   if (!typed.trim()) {
     const shown = [...rows].filter(([, c]) => chosen === 'all' || c.lang === chosen);
-    $('summary').replaceChildren(el('p', {}, `${plural(shown.length)} in the box.`));
+    $('summary').replaceChildren(el('p', {}, text('inBox', { n: shown.length })));
     $('cards').replaceChildren(...mixed(shown).map((id) => cardItem(id)));
     return;
   }
@@ -159,37 +167,75 @@ async function search({ fix = true, typing = false } = {}) {
   const marks = match ? cards.highlighter(query, within, options) : undefined;
 
   const summary = [];
-  const first = el('p', {}, el('strong', {}, `${plural(found.length)} found`));
+  const n = found.length;
   if (corrections.length) {
-    const asTyped = el('button', { type: 'button', onclick: () => search({ fix: false }) }, `Search for ${typed} instead`);
-    first.append(' for ', el('strong', {}, query), '. ', asTyped);
-  }
-  summary.push(first);
+    const asTyped = el('button', { type: 'button', onclick: () => search({ fix: false }) }, ...fill('instead', { typed: el('bdi', {}, typed) }));
+    summary.push(el('p', {}, el('strong', {}, ...fill('foundFor', { query: el('bdi', {}, query), n })), ' ', asTyped));
+  } else summary.push(el('p', {}, el('strong', {}, text('found', { n }))));
   // Only for plain words: quotes, OR and exclusions mean other things to SQLite.
   const parsed = parseQuery(typed);
   const isPlain = !/["-]|\bOR\b/.test(typed) && parsed;
   if (note) summary.push(el('p', {}, note));
   if (isPlain && !typing) {
     const [plain, porter] = ALONE.map((t) => countAlone(t.name, typed));
-    summary.push(el('p', { className: 'soft' }, `The same words in SQLite: ${ALONE[0].label} finds ${plain}, ${ALONE[1].label} ${porter}.`));
+    summary.push(el('p', { className: 'soft' }, text('alone', { plain, porter })));
   }
-  if (!found.length) summary.push(el('p', {}, chosen === 'all' ? 'No card has that word. Try one of the searches above.' : `No card in ${namesOf(chosen)} has that word. Choose “Any language” to search them all.`));
+  if (!n) summary.push(el('p', {}, chosen === 'all' ? text('none') : text('noneIn', { language: namesOf(chosen), any: text('any') })));
   $('summary').replaceChildren(...summary);
   $('cards').replaceChildren(...found.map(({ id }) => cardItem(id, marks, query)));
 }
 
 function showStems() {
+  const typed = $('stems-text').value;
   const language = byCode($('stems-lang').value);
-  const spans = analyzerFor(language).tokenSpans($('stems-text').value);
-  const text = $('stems-text').value;
+  const spans = analyzerFor(language).tokenSpans(typed);
   $('stems').replaceChildren(
-    ...spans.slice(0, 60).map((s) => el('li', {}, said('bdi', language, {}, text.slice(s.start, s.end)), stemCode(language, stemsOf(language, text.slice(s.start, s.end)).join(' ')))),
+    ...spans.slice(0, 60).map((s) => el('li', {}, said('bdi', language, {}, typed.slice(s.start, s.end)), stemCode(language, stemsOf(language, typed.slice(s.start, s.end)).join(' ')))),
   );
 }
 
 const SAMPLES = Object.fromEntries(POSTCARDS.map((p) => [p.lang, p.text.split(/(?<=[.。])/)[0]]));
 
+/** A language's name in that language: Español, 日本語. */
+function nameIn(code) {
+  const name = new Intl.DisplayNames([code], { type: 'language' }).of(code);
+  return name[0].toLocaleUpperCase(code) + name.slice(1);
+}
+
+/** Puts the page's own words in its language. */
+function showUi() {
+  document.documentElement.lang = ui;
+  document.documentElement.dir = RTL.has(ui) ? 'rtl' : 'ltr';
+  document.title = `${text('title')}: fts5-stem`;
+  const german = el('i', { lang: 'de' }, 'noch');
+  const spanish = el('i', { lang: 'es' }, 'noche');
+  const values = {
+    stemText: { noche: spanish, noch: german },
+    how: { link: el('a', { href: 'https://github.com/mmcintosh/fts5-stem' }, 'fts5-stem') },
+    pictures: { link: el('a', { href: 'https://github.com/mmcintosh/fts5-stem/blob/main/examples/playground/PHOTOS.md' }, text('credits')) },
+  };
+  for (const e of document.querySelectorAll('[data-text]')) e.replaceChildren(...fill(e.dataset.text, values[e.dataset.text]));
+  $('clear').ariaLabel = $('clear').title = text('clear');
+  $('examples').ariaLabel = text('examples');
+}
+
+/** The languages to choose from, named and sorted in the page's language. */
+function showLanguages() {
+  const options = (codes, name) => codes.map((code) => ({ value: code, textContent: name(code) })).toSorted((a, b) => a.textContent.localeCompare(b.textContent, ui)).map((o) => el('option', o));
+  for (const [id, list] of [
+    ['lang', [el('option', { value: 'all' }, text('any')), ...options(languages.map((l) => l.code), namesOf)]],
+    ['stems-lang', options(every.map((l) => l.code), (lang) => nameOf({ lang }))],
+  ]) {
+    const chosen = $(id).value;
+    $(id).replaceChildren(...list);
+    if (chosen) $(id).value = chosen;
+  }
+}
+
 async function start() {
+  $('ui').append(...Object.keys(UI).map((code) => said('option', { code }, { value: code }, nameIn(code))));
+  $('ui').value = ui;
+  showUi();
   const sqlite3 = await sqlite3InitModule();
   db = new sqlite3.oo1.DB(':memory:');
   // SQLite's WebAssembly build has its own API: a runner written by hand, as for any other client.
@@ -203,16 +249,16 @@ async function start() {
   db.transaction(() => { for (const card of POSTCARDS) add(card); });
   await words.refresh(runner);
 
-  const byName = (a, b) => a.name.localeCompare(b.name, 'en');
-  $('lang').append(...languages.toSorted(byName).map((l) => el('option', { value: l.code }, namesOf(l.code))));
-  $('stems-lang').append(...every.map((l) => el('option', { value: l.code }, l.name)));
+  showLanguages();
   $('stems-lang').value = 'es';
   $('stems-text').value = SAMPLES.es;
-  $('examples').append(...EXAMPLES.map((e) => el('li', {}, el('button', { type: 'button', onclick: () => { $('q').value = e.q; $('lang').value = 'all'; clearTimeout(timer); search(); } }, el('bdi', {}, e.q)))));
+  $('examples').append(...EXAMPLES.map((q) => el('li', {}, el('button', { type: 'button', onclick: () => { $('q').value = q; $('lang').value = 'all'; clearTimeout(timer); search(); } }, el('bdi', {}, q)))));
 
   let timer;
-  $('q').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => search({ typing: true }), 120); });
+  $('q').addEventListener('input', () => { $('clear').hidden = !$('q').value; clearTimeout(timer); timer = setTimeout(() => search({ typing: true }), 120); });
   $('form').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); search(); });
+  $('clear').addEventListener('click', () => { $('q').value = ''; clearTimeout(timer); search(); $('q').focus(); });
+  $('ui').addEventListener('change', () => { ui = $('ui').value; chosenUi = true; showUi(); showLanguages(); search(last); });
   $('lang').addEventListener('change', () => { clearTimeout(timer); search(); });
   $('stems-text').addEventListener('input', showStems);
   $('stems-lang').addEventListener('change', () => { $('stems-text').value = SAMPLES[$('stems-lang').value] ?? ''; showStems(); });
@@ -220,7 +266,7 @@ async function start() {
   const params = new URLSearchParams(location.search);
   $('q').value = params.get('q') ?? '';
   if (languages.some((l) => l.code === params.get('lang'))) $('lang').value = params.get('lang');
-  $('q').disabled = $('lang').disabled = false;
+  for (const id of ['q', 'lang', 'go', 'ui']) $(id).disabled = false;
   showStems();
   await search();
   document.documentElement.dataset.ready = 'true';
@@ -228,5 +274,5 @@ async function start() {
 
 start().catch((error) => {
   console.error(error);
-  $('summary').replaceChildren(el('p', {}, 'The search could not start. This page needs a browser with WebAssembly.'));
+  $('summary').replaceChildren(el('p', {}, text('failed')));
 });
