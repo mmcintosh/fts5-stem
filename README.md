@@ -383,7 +383,7 @@ if (query) {
 `client` is node-postgres (`pg`) or PGlite; with another client, pass `match()`'s text as the query's parameter. The table has an `id` (`bigint` unless `idType` says otherwise), the text columns, each row's language codes, and a `search` column with the words of every column, as FTS5 folds them, and their tagged stems.
 
 - **The same rows as FTS5.** A fuzz test runs 1,500 random queries in twelve languages, with phrases, prefixes, OR, exclusions, stop words and synonyms, on the same 300 rows in an FTS5 table and in PostgreSQL, and requires the same rows from both every time.
-- **Ranking is weaker than FTS5's.** `rank()` uses PostgreSQL's `ts_rank`, which doesn't weigh a word by how rare it is. On 648 Spanish MIRACL questions over 249,591 passages, it scores nDCG@10 0.453 where FTS5's `bm25` scores 0.576. Its defaults (stems weighing 4 times the words, no length normalization) scored best of the 13 settings tried; the rest are in [bench/postgres](bench/postgres).
+- **Ranking is weaker than FTS5's.** `rank()` uses PostgreSQL's `ts_rank`, which doesn't weigh a word by how rare it is. On 648 Spanish MIRACL questions over 249,591 passages, it scores nDCG@10 0.453 where FTS5's `bm25` scores 0.576; in German, 0.335 against 0.420, and in French, 0.319 against 0.376. Its defaults (stems weighing 4 times the words, no length normalization) scored best of the 13 settings tried; the rest are in [bench/postgres](bench/postgres).
 - **Speed**: on the same passages, the 10 best rows for a question took a median 1.0 ms in PostgreSQL and 1.9 ms in FTS5 when every word must match. When any word may match, they took 107 ms and 20 ms: a question in that mode matches many rows, and PostgreSQL reads each one's `tsvector` from the table to rank it, where FTS5 ranks from its index.
 - **Weights**: PostgreSQL has four weight labels. The first column's words and stems are weighed on their own, and the other columns together, so `rank()` takes one weight for every column after the first.
 - **PostgreSQL's limits**, which FTS5 doesn't have: a phrase isn't found past the 16,383rd word of a row, a word that comes more than 256 times in a row keeps only its first 256 places for phrases, a word longer than 2,047 bytes is left out, and so are the words that would take a row's `tsvector` past 1 MB. NUL characters, which PostgreSQL's text can't hold, are removed.
@@ -500,6 +500,7 @@ The alphas so far cover:
 Potential future improvements, each tracked in an issue:
 
 - Compound splitting for German, Dutch, Swedish, Finnish and Norwegian ([#1](https://github.com/mmcintosh/fts5-stem/issues/1)).
+- MongoDB, and in-memory engines such as MiniSearch and Orama ([#9](https://github.com/mmcintosh/fts5-stem/issues/9)).
 
 [All open issues](https://github.com/mmcintosh/fts5-stem/issues).
 

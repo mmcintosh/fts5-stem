@@ -37,6 +37,14 @@ dev nDCG@10, any word, stop words left out:
 
 Every difference against FTS5 has p < 0.001.
 
+German and French, run the same way on 2026-12-20, agree: the `rank()` default ranks best of the 13 PostgreSQL settings, and below FTS5 (p < 0.001).
+
+| | Passages | Questions | FTS5 `bm25` | `ts_rank`, the `rank()` default | Difference | Recall@100, FTS5 | Recall@100, PostgreSQL |
+|---|---|---|---|---|---|---|---|
+| Spanish | 249,591 | 648 | 0.576 | 0.453 | -0.122 [-0.147, -0.098] | 0.927 | 0.684 |
+| German | 250,518 | 305 | 0.420 | 0.335 | -0.084 [-0.117, -0.051] | 0.804 | 0.640 |
+| French | 250,125 | 343 | 0.376 | 0.319 | -0.057 [-0.091, -0.025] | 0.900 | 0.703 |
+
 **Why PostgreSQL ranks worse.** `ts_rank` counts how often and where the query's words occur in a row, but not how rare each word is across the table: a common word weighs as much as a rare one. FTS5's `bm25` weighs each word by its rarity, and saturates how much repeats count. Adding rarity to `ts_rank` (below) closed about a quarter of the gap. Every normalization that takes the row's length into account scored lower than none.
 
 **What else was tried**, on the same questions:
