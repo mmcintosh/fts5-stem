@@ -122,7 +122,8 @@ export interface SearchTable<C extends string = string> {
   rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<RebuildResult>;
   /**
    * Brings the index up to date where it can, for example after an upgrade of this package: reads
-   * the stored fingerprint and, if the status is `stems`, rebuilds the stems in place. With
+   * the stored fingerprint and, if the status is `stems`, rebuilds the stems in place, only of the
+   * rows in languages whose stems changed ({@link Language.outputVersion}) where it can tell. With
    * `table`, changes nothing: only a new table will do. Expects the tables to exist. On a large
    * table, `maxRows` spreads the work over several calls.
    */

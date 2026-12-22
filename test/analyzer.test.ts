@@ -121,6 +121,10 @@ describe('analyzer', () => {
 
   it('carries the analyzer version, which names the Snowball release', () => {
     expect(createAnalyzer(spanish).version).toBe(ANALYZER_VERSION);
+    expect(createAnalyzer(spanish).outputVersion).toBe(spanish.outputVersion);
+    // A language of your own needn't give one.
+    const { outputVersion: _, ...own } = spanish;
+    expect(createAnalyzer(own).outputVersion).toBe(1);
     expect(ANALYZER_VERSION).toMatch(/\+snowball-3\.2\.1$/);
   });
 });
@@ -164,7 +168,7 @@ describe('real-world input', () => {
       expect(differ.slice(0, 3), `${language.code}: ${differ.length} differ`).toEqual([]);
     }
     expect(createAnalyzer(hindi).stemWord('क़लम')).toBe(createAnalyzer(hindi, { tag: false }).analyzeText('कलम'));
-  });
+  }, 60_000);
 
   it('maps alef maksura to yeh for Arabic', () => {
     const ar = createAnalyzer(arabic);

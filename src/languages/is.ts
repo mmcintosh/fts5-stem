@@ -7,4 +7,4 @@ import type { Language } from '../language';
 import { exactLanguage } from '../exact';
 
 /** Icelandic: no stemmer, so its words are searched exactly. */
-export const icelandic: Language = exactLanguage('is', 'Icelandic');
+export const icelandic: Language = exactLanguage('is', 'Icelandic', 1);

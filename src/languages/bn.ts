@@ -11,5 +11,6 @@ export const bengali: Language = {
   code: 'bn',
   name: 'Bengali',
   algorithm: 'lucene-bengali',
+  outputVersion: 1,
   createStemmer: () => ({ stemWord: stem }),
 };

@@ -11,5 +11,6 @@ export const polish: Language = {
   code: 'pl',
   name: 'Polish',
   algorithm: 'polish',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

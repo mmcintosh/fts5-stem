@@ -11,5 +11,6 @@ export const turkish: Language = {
   code: 'tr',
   name: 'Turkish',
   algorithm: 'turkish',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

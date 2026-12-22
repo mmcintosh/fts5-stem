@@ -11,5 +11,6 @@ export const danish: Language = {
   code: 'da',
   name: 'Danish',
   algorithm: 'danish',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

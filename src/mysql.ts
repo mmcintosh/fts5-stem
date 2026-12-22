@@ -114,7 +114,7 @@ export interface MysqlTable<C extends string = string> {
    * earlier call stopped, if one did: see {@link RebuildOptions}.
    */
   rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<RebuildResult>;
-  /** Reads the stored fingerprint and, if the status is `stems`, rebuilds the search text in place. */
+  /** Reads the stored fingerprint and, if the status is `stems`, rebuilds in place the search text that needs it: see {@link SearchTable.upgrade}. */
   upgrade(runner: SqlRunner, options: RebuildOptions): Promise<UpgradeResult>;
   /** The search text for one row, given its text values in column order. */
   searchText(languages: Languages, values: readonly TextInput[]): string;

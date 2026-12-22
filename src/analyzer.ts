@@ -3,8 +3,9 @@ import { cleanStem, ELISION, foldDiacritics, MAX_WORD_LENGTH, PRE_NORMALIZE, pre
 import { SNOWBALL_VERSION } from './version';
 
 /**
- * The analyzer's version. Store it with your index: when it changes, stems may differ, so rebuild
- * the stem columns. It changes with this package's pipeline, with the Snowball release, and with any change to
+ * The analyzer's version. Store it with your index: when it changes, the stems of some
+ * languages may differ, so rebuild the stem columns. To rebuild only the languages that changed, store
+ * each one's {@link Analyzer.outputVersion}. It changes with this package's pipeline, with the Snowball release, and with any change to
  * the stemmers ported from Lucene, Wikimedia and Orama.
  * test/golden.test.ts fails if the output changes while this stays the same.
  */
@@ -55,6 +56,8 @@ export interface Analyzer {
   readonly language: Language;
   /** {@link ANALYZER_VERSION}. */
   readonly version: string;
+  /** The language's {@link Language.outputVersion}: raised whenever this language's stems change. */
+  readonly outputVersion: number;
   /**
    * Index time: the text's stems, space-separated, for a stem column. A word with accents also
    * gives the stem of the word without them, where that differs after FTS5's accent folding, so a
@@ -143,6 +146,7 @@ export function createAnalyzer(language: Language, options: AnalyzerOptions = {}
   return {
     language,
     version: ANALYZER_VERSION,
+    outputVersion: language.outputVersion ?? 1,
     analyzeText: (text) => [...stems(asText(text, 'analyzeText'), true)].join(' '),
     analyzeQuery: (query) => {
       // FTS5 folds accents, so stems differing only in accents are the same token: keep the first.

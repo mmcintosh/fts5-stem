@@ -11,5 +11,6 @@ export const latvian: Language = {
   code: 'lv',
   name: 'Latvian',
   algorithm: 'lucene-latvian',
+  outputVersion: 1,
   createStemmer: () => ({ stemWord: stem }),
 };

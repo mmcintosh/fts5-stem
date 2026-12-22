@@ -11,5 +11,6 @@ export const tamil: Language = {
   code: 'ta',
   name: 'Tamil',
   algorithm: 'tamil',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

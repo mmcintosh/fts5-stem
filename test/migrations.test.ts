@@ -14,6 +14,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { defineSearchTable, META_TABLE, type SqlRunner, sqliteRunner } from '../src/index';
 import { german } from '../src/languages/de';
 import { spanish } from '../src/languages/es';
+import { french } from '../src/languages/fr';
+import { fingerprintOf } from '../src/search';
 
 const docs = defineSearchTable({ name: 'docs_fts', columns: ['title', 'body'] });
 const ROWS: [number, typeof spanish, string, string][] = [
@@ -241,6 +243,92 @@ describe('a rebuild that stops part way', () => {
     const { runner } = await setUp();
     const dates: SqlRunner = { ...runner, all: async (q, params) => (await runner.all(q, params)).map((r) => ('id' in r ? { ...r, id: new Date(0) } : r)) };
     await expect(docs.upgrade(dates, { languages, maxRows: 4 })).rejects.toThrow(/maxRows/);
+  });
+});
+
+describe('output versions', () => {
+  const languages = [spanish, german, french];
+  // As another version of the package would have stored it, with some languages' stems different.
+  const from = (outputVersions: Record<string, number> | undefined, more = {}) =>
+    JSON.stringify({ ...JSON.parse(docs.fingerprint), analyzer: 'fts5-stem-4+snowball-3.3.0', languages: outputVersions, ...more });
+  /** One row per language, one in two and one in none, all with their stems emptied. */
+  const setUp = async (fingerprint: string) => {
+    const db = new DatabaseSync(':memory:');
+    migrateSqlite(db);
+    const runner = sqliteRunner(db);
+    for (const [i, l] of [spanish, german, french, [spanish, french], null].entries()) await runner.run(docs.insertSql(), docs.insertParams(i + 1, l, ['Noches', '']));
+    db.prepare(`UPDATE ${META_TABLE} SET value = ? WHERE name = ?`).run(fingerprint, docs.name);
+    db.exec("UPDATE docs_fts SET title_stem = 'old'");
+    const rebuilt = () => db.prepare("SELECT rowid FROM docs_fts WHERE title_stem <> 'old' ORDER BY rowid").all().map((r) => Number(r.rowid));
+    return { runner, rebuilt };
+  };
+
+  it('rebuilds only the rows in languages whose stems changed', async () => {
+    const { runner, rebuilt } = await setUp(from({ es: 2 }));
+    expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'stems', rows: 2, more: false });
+    expect(rebuilt()).toEqual([1, 4]);
+    expect(await stored(runner)).toBe(docs.fingerprint);
+  });
+
+  it('goes on with the same languages when it stopped part way', async () => {
+    const { runner, rebuilt } = await setUp(from({ es: 2 }));
+    const rows: number[] = [];
+    for (let more = true; more; ) {
+      const result = await docs.upgrade(runner, { languages, maxRows: 2, batchSize: 1 });
+      rows.push(result.rows);
+      more = result.more;
+    }
+    expect(rows).toEqual([1, 1, 0]);
+    expect(rebuilt()).toEqual([1, 4]);
+  });
+
+  it('only records the fingerprint when no language changed', async () => {
+    const { runner, rebuilt } = await setUp(from({}));
+    // Not one row is read, so a language left out of the list doesn't matter.
+    expect(await docs.upgrade(runner, { languages: [] })).toEqual({ status: 'stems', rows: 0, more: false });
+    expect(rebuilt()).toEqual([]);
+    expect(await stored(runner)).toBe(docs.fingerprint);
+  });
+
+  it('needs the languages of the rows it rebuilds, and no others', async () => {
+    const { runner } = await setUp(from({ es: 2 }));
+    await expect(docs.upgrade(runner, { languages: [spanish] })).rejects.toThrow(/"fr"/);
+    expect(await docs.upgrade(runner, { languages: [spanish, french] })).toEqual({ status: 'stems', rows: 2, more: false });
+  });
+
+  it('rebuilds every row when it cannot tell, or when more than the languages changed', async () => {
+    for (const fingerprint of [from(undefined), from({ es: 2 }, { tag: false })]) {
+      const { runner, rebuilt } = await setUp(fingerprint);
+      expect(await docs.upgrade(runner, { languages })).toEqual({ status: 'stems', rows: 5, more: false });
+      // The row in no language has no stems.
+      expect(rebuilt()).toEqual([1, 2, 3, 4, 5]);
+    }
+  });
+
+  it('rebuildStems rebuilds every row, even after an upgrade that stopped part way', async () => {
+    const { runner, rebuilt } = await setUp(from({ es: 2 }));
+    expect(await docs.upgrade(runner, { languages, maxRows: 1 })).toEqual({ status: 'stems', rows: 1, more: true });
+    expect(await docs.rebuildStems(runner, { languages })).toEqual({ rows: 5, more: false });
+    expect(rebuilt()).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it('knows what changed from one release to a later one, and leaves the first fingerprints as they were', () => {
+    const table = { columns: ['body'] };
+    const at = (analyzer: string, versions: Record<string, number>) => fingerprintOf({ tag: true }, table, analyzer, versions);
+    const first = at('fts5-stem-3+snowball-3.2.1', {});
+    // What 0.1.0-alpha.8 and earlier recorded.
+    expect(first.fingerprint).toBe('{"analyzer":"fts5-stem-3+snowball-3.2.1","tag":true,"columns":["body"]}');
+    const second = at('fts5-stem-4+snowball-3.2.1', { es: 2 });
+    const third = at('fts5-stem-5+snowball-3.3.0', { es: 2, de: 2, fr: 3 });
+    expect(second.status(first.fingerprint)).toBe('stems');
+    expect(second.changed(first.fingerprint)).toEqual(new Set(['es']));
+    expect(third.changed(second.fingerprint)).toEqual(new Set(['de', 'fr']));
+    expect(third.changed(first.fingerprint)).toEqual(new Set(['es', 'de', 'fr']));
+    // An older version put back.
+    expect(first.changed(third.fingerprint)).toEqual(new Set(['es', 'de', 'fr']));
+    // Before output versions: no telling.
+    expect(third.changed('{"analyzer":"fts5-stem-2+snowball-3.2.1","tag":true,"columns":["body"]}')).toBeNull();
+    expect(third.changed(null)).toBeNull();
   });
 });
 

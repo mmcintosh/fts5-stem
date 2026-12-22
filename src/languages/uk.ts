@@ -11,5 +11,6 @@ export const ukrainian: Language = {
   code: 'uk',
   name: 'Ukrainian',
   algorithm: 'ukrainian',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

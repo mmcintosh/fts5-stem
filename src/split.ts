@@ -87,10 +87,11 @@ const makeSplitter = (code: string): Splitter => {
 const keep: Stemmer = { stemWord: normalize };
 
 /** A language written without spaces, split into words by the runtime's own Intl.Segmenter. */
-export const splitLanguage = (code: string, name: string): Language => ({
+export const splitLanguage = (code: string, name: string, outputVersion: number): Language => ({
   code,
   name,
   algorithm: 'Intl.Segmenter',
+  outputVersion,
   createStemmer: () => keep,
   createSplitter: () => makeSplitter(code),
 });

@@ -11,5 +11,6 @@ export const catalan: Language = {
   code: 'ca',
   name: 'Catalan',
   algorithm: 'catalan',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

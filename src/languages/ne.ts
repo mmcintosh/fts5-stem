@@ -11,5 +11,6 @@ export const nepali: Language = {
   code: 'ne',
   name: 'Nepali',
   algorithm: 'nepali',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

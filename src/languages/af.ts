@@ -7,4 +7,4 @@ import type { Language } from '../language';
 import { exactLanguage } from '../exact';
 
 /** Afrikaans: no stemmer, so its words are searched exactly. */
-export const afrikaans: Language = exactLanguage('af', 'Afrikaans');
+export const afrikaans: Language = exactLanguage('af', 'Afrikaans', 1);

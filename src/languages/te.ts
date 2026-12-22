@@ -11,5 +11,6 @@ export const telugu: Language = {
   code: 'te',
   name: 'Telugu',
   algorithm: 'lucene-telugu',
+  outputVersion: 1,
   createStemmer: () => ({ stemWord: stem }),
 };

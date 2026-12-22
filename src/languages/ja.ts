@@ -7,4 +7,4 @@ import type { Language } from '../language';
 import { splitLanguage } from '../split';
 
 /** Japanese: written without spaces, so split into words by the runtime's Intl.Segmenter. */
-export const japanese: Language = splitLanguage('ja', 'Japanese');
+export const japanese: Language = splitLanguage('ja', 'Japanese', 1);

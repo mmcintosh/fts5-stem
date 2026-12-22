@@ -11,5 +11,6 @@ export const basque: Language = {
   code: 'eu',
   name: 'Basque',
   algorithm: 'basque',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

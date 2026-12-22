@@ -11,5 +11,6 @@ export const slovenian: Language = {
   code: 'sl',
   name: 'Slovenian',
   algorithm: 'orama-slovenian',
+  outputVersion: 1,
   createStemmer: () => ({ stemWord: stem }),
 };

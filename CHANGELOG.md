@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **A rebuild can stop and go on.** `upgrade()` and `rebuildStems()`, on all three tables, record how far they got with each batch, so a call that is cut short (a query limit, a crash, a deploy) is taken up by the next one instead of starting over. The new `maxRows` stops a call after that many rows, and `more` in the result says there is more to do, so a Worker can rebuild a table of any size over several requests; [docs/migrations.md](docs/migrations.md#large-tables) has an example. `restart: true` starts from the first row.
+- **An upgrade rebuilds only the languages that changed.** Each language has an `outputVersion`, a whole number raised whenever its stems change, and `upgrade()` rewrites only the rows in languages whose number differs from when the table was built. All are 1 in this release, and fingerprints already recorded stay current: nothing needs rebuilding. If you use the analyzer with a table of your own, store `createAnalyzer(language).outputVersion` per language, and index a language's rows again when it differs. The tests require the number to be raised when a language's stems, or its stemmer's code, change.
 - **Changed:** `rebuildStems()` returns `{ rows, more }`, where it returned the number of rows. `upgrade()`'s result gains `more`.
 
 ## 0.1.0-alpha.8 (2026-12-21)

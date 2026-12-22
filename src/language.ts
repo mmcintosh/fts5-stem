@@ -24,6 +24,13 @@ export interface Language {
    * a language with no stemmer, whose words are searched as they are written.
    */
   readonly algorithm: string;
+  /**
+   * A whole number, raised whenever this language's stems change in any way, 1 when it isn't given.
+   * If you keep stems in a table of your own, store it per language, and index a language's rows
+   * again when it differs. The search tables do this themselves for the package's languages
+   * ({@link SearchTable.upgrade}); after a change to a language of your own, call `rebuildStems()`.
+   */
+  readonly outputVersion?: number;
   /** Other subtags that select this language (Norwegian: nb, nn; Serbian: hr, bs; Indonesian: ms). */
   readonly aliases?: readonly string[];
   /** A new stemmer instance. Instances aren't shared between calls; reuse one where you can. */

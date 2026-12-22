@@ -11,5 +11,6 @@ export const german: Language = {
   code: 'de',
   name: 'German',
   algorithm: 'german',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

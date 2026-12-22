@@ -11,5 +11,6 @@ export const slovak: Language = {
   code: 'sk',
   name: 'Slovak',
   algorithm: 'wikimedia-slovak',
+  outputVersion: 1,
   createStemmer: () => ({ stemWord: stem }),
 };

@@ -11,5 +11,6 @@ export const hindi: Language = {
   code: 'hi',
   name: 'Hindi',
   algorithm: 'hindi',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };
