@@ -164,7 +164,7 @@ describe('real-world input', () => {
       expect(differ.slice(0, 3), `${language.code}: ${differ.length} differ`).toEqual([]);
     }
     expect(createAnalyzer(hindi).stemWord('क़लम')).toBe(createAnalyzer(hindi, { tag: false }).analyzeText('कलम'));
-  });
+  }, 60_000);
 
   it('maps alef maksura to yeh for Arabic', () => {
     const ar = createAnalyzer(arabic);

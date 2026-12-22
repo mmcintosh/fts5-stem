@@ -19,7 +19,9 @@ import {
   type PlannedTerm,
   plan,
   type RebuildOptions,
+  type RebuildResult,
   rebuildRows,
+  type RebuildSql,
   weightsOf,
   type SqlRunner,
   type SqlStatement,
@@ -108,9 +110,10 @@ export interface MysqlTable<C extends string = string> {
   isStale(stored: string | null | undefined): boolean;
   /**
    * Recomputes every row's search text from its text and recorded languages, in batches, then
-   * records the fingerprint. Returns the number of rows. Rows whose language isn't in `languages` throw.
+   * records the fingerprint. Rows whose language isn't in `languages` throw. Goes on from where an
+   * earlier call stopped, if one did: see {@link RebuildOptions}.
    */
-  rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<number>;
+  rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<RebuildResult>;
   /** Reads the stored fingerprint and, if the status is `stems`, rebuilds the search text in place. */
   upgrade(runner: SqlRunner, options: RebuildOptions): Promise<UpgradeResult>;
   /** The search text for one row, given its text values in column order. */
@@ -244,10 +247,11 @@ export function defineMysqlTable<const C extends string>(options: MysqlTableOpti
 
   const repeats = weightsOf(columns, weights ?? {});
   for (const r of repeats) if (!Number.isInteger(r) || r < 1 || r > 20) throw new RangeError(`Weights must be whole numbers from 1 to 20, got ${r}`);
-  const { fingerprint, status } = fingerprintOf(
+  const recorded = fingerprintOf(
     { tag, text: TEXT_FORM, weights: repeats },
     { engine: 'mysql', columns, idColumn, languageColumn, searchColumn },
   );
+  const { fingerprint, status } = recorded;
   const analyzerFor = analyzerCache(tag);
 
   const searchText = (languages: Languages, values: readonly TextInput[]) => {
@@ -286,21 +290,21 @@ export function defineMysqlTable<const C extends string>(options: MysqlTableOpti
   });
 
   const select = `SELECT ${idColumn} AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
-  const rebuildStems = (runner: SqlRunner, rebuildOptions: RebuildOptions) =>
-    rebuildRows(
-      runner,
-      {
-        name,
-        columns,
-        languageColumn,
-        first: `${select} ORDER BY ${idColumn} LIMIT ?`,
-        next: `${select} WHERE ${idColumn} > ? ORDER BY ${idColumn} LIMIT ?`,
-        update: `UPDATE ${name} SET ${searchColumn} = ? WHERE ${idColumn} = ?`,
-        values: (languages: readonly Language[], text: readonly (string | null)[]) => [searchText(languages, text)],
-        writeFingerprintSql,
-      },
-      rebuildOptions,
-    );
+  const rebuildSql: RebuildSql = {
+    name,
+    columns,
+    languageColumn,
+    first: `${select} ORDER BY ${idColumn} LIMIT ?`,
+    next: `${select} WHERE ${idColumn} > ? ORDER BY ${idColumn} LIMIT ?`,
+    // As bytes: a collation can hold two different texts equal.
+    update: `UPDATE ${name} SET ${searchColumn} = ? WHERE ${idColumn} = ?${[languageColumn, ...columns]
+      .map((c) => ` AND CAST(CONVERT(${c} USING utf8mb4) AS BINARY) <=> CAST(CONVERT(? USING utf8mb4) AS BINARY)`)
+      .join('')}`,
+    values: (languages: readonly Language[], text: readonly (string | null)[]) => [searchText(languages, text)],
+    readFingerprintSql,
+    writeFingerprintSql,
+    fingerprint: recorded,
+  };
 
   const matchSql = () => `MATCH(${searchColumn}) AGAINST(? IN BOOLEAN MODE)`;
   return {
@@ -320,8 +324,8 @@ export function defineMysqlTable<const C extends string>(options: MysqlTableOpti
     readFingerprintSql,
     status,
     isStale: (s) => status(s) !== 'current',
-    rebuildStems,
-    upgrade: (runner, rebuildOptions) => upgradeWith(runner, readFingerprintSql, status, () => rebuildStems(runner, rebuildOptions)),
+    rebuildStems: (runner, rebuildOptions) => rebuildRows(runner, rebuildSql, rebuildOptions),
+    upgrade: (runner, rebuildOptions) => upgradeWith(runner, rebuildSql, rebuildOptions),
     searchText,
     insertSql: () =>
       `REPLACE INTO ${name} (${[idColumn, ...columns, languageColumn, searchColumn].join(', ')}) VALUES (${['?', ...columns.map(() => '?'), '?', '?'].join(', ')})`,

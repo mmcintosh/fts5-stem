@@ -5,7 +5,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { PGlite } from '@electric-sql/pglite';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { defineSearchTable, defineSynonyms, type MatchOptions } from '../src/index';
+import { defineSearchTable, defineSynonyms, type MatchOptions, type SqlRunner } from '../src/index';
 import type { Language } from '../src/language';
 import { arabic } from '../src/languages/ar';
 import { german } from '../src/languages/de';
@@ -153,16 +153,53 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     for (let id = 1; id <= 7; id++) await client.query(docs.insertSql(), docs.insertParams(id, id % 2 ? spanish : german, [`Häuser ${id}`, 'noches']));
     const { sql, params } = docs.writeFingerprintSql();
     await client.query(sql, params);
-    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0 });
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0, more: false });
     const old = docs.fingerprint.replace(/"analyzer":"[^"]+"/, '"analyzer":"old"');
     await client.query(sql, [docs.name, old]);
     await client.query("UPDATE docs_search SET search = 'x'::tsvector");
-    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'stems', rows: 7 });
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'stems', rows: 7, more: false });
     expect(await ids('docs_search', 'search', docs.match('haus', german))).toEqual([2, 4, 6]);
     expect(await ids('docs_search', 'search', docs.match('noche', spanish))).toEqual([1, 3, 5, 7]);
+    // The same in several calls, each going on from where the one before stopped.
+    await client.query(sql, [docs.name, old]);
+    await client.query("UPDATE docs_search SET search = 'x'::tsvector");
+    for (const [rows, more] of [[3, true], [3, true], [1, false]]) {
+      expect(await docs.upgrade(runner, { languages: [spanish, german], batchSize: 2, maxRows: 3 })).toEqual({ status: 'stems', rows, more });
+    }
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0, more: false });
+    expect(await ids('docs_search', 'search', docs.match('haus', german))).toEqual([2, 4, 6]);
     await expect(docs.rebuildStems(runner, { languages: [spanish], batchSize: 2 })).rejects.toThrow(/"de"/);
     expect(docs.status(docs.fingerprint.replace(/"vector":\d+/, '"vector":0'))).toBe('stems');
     expect(docs.status(docs.fingerprint.replace('"search"', '"other"'))).toBe('table');
+  });
+
+  it('leaves a row that changed during the rebuild as it is, and rebuilds every other', async () => {
+    await fresh(docs);
+    const runner = postgresRunner(client);
+    const texts = [['Noches', 'uno'], ['Noches', 'uno'], ['Noches', 'uno'], ['ÉTÉ 😀 ', null], ["it's \\ %", ''], ['x', 'y']] as const;
+    for (const [i, t] of texts.entries()) await client.query(docs.insertSql(), docs.insertParams(i + 1, i === 5 ? null : spanish, t));
+    await client.query("UPDATE docs_search SET search = 'x'");
+    let once = true;
+    const racing: SqlRunner = {
+      ...runner,
+      all: async (sql, params) => {
+        const rows = await runner.all(sql, params);
+        if (once && sql.includes('ORDER BY')) {
+          once = false;
+          await client.query(docs.insertSql(), docs.insertParams(1, spanish, ['Montañas', 'uno']));
+          await client.query(docs.insertSql(), docs.insertParams(2, german, ['Noches', 'uno'])); // only its language
+          await client.query(docs.insertSql(), docs.insertParams(3, spanish, ['noches', 'uno'])); // only its case
+          await client.query("UPDATE docs_search SET search = 'written' WHERE id = 3");
+        }
+        return rows;
+      },
+    };
+    await docs.rebuildStems(racing, { languages: [spanish, german], restart: true });
+    expect(await ids('docs_search', 'search', docs.match('montaña', spanish))).toEqual([1]);
+    expect(await ids('docs_search', 'search', docs.match('noches', german))).toEqual([2]);
+    const rows = (await client.query('SELECT id, search::text AS search FROM docs_search ORDER BY id')).rows as { id: number; search: string }[];
+    expect(rows[2]?.search).toContain('written');
+    expect(rows.filter((r) => r.search === 'x' || r.search === "'x'").map((r) => Number(r.id))).toEqual([]);
   });
 
   it('runs the migration twice, keeping the fingerprint recorded first', async () => {
@@ -183,7 +220,7 @@ describe('definePostgresTable', { timeout: 60_000 }, () => {
     for (const sql of t.migrationSql()) await client.query(sql);
     for (const sql of t.dropSql()) await client.query(sql);
     for (const sql of wider.migrationSql()) await client.query(sql);
-    expect(await wider.upgrade(postgresRunner(client), { languages: [french] })).toEqual({ status: 'current', rows: 0 });
+    expect(await wider.upgrade(postgresRunner(client), { languages: [french] })).toEqual({ status: 'current', rows: 0, more: false });
   });
 });
 

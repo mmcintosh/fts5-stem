@@ -20,7 +20,9 @@ import {
   plan,
   type RankOptions,
   type RebuildOptions,
+  type RebuildResult,
   rebuildRows,
+  type RebuildSql,
   weightsOf,
   type SqlRunner,
   type SqlStatement,
@@ -110,9 +112,10 @@ export interface PostgresTable<C extends string = string> {
   isStale(stored: string | null | undefined): boolean;
   /**
    * Recomputes every row's tsvector from its text and recorded languages, in batches, then records
-   * the fingerprint. Returns the number of rows. Rows whose language isn't in `languages` throw.
+   * the fingerprint. Rows whose language isn't in `languages` throw. Goes on from where an
+   * earlier call stopped, if one did: see {@link RebuildOptions}.
    */
-  rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<number>;
+  rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<RebuildResult>;
   /** Reads the stored fingerprint and, if the status is `stems`, rebuilds the tsvectors in place. */
   upgrade(runner: SqlRunner, options: RebuildOptions): Promise<UpgradeResult>;
   /** The tsvector for one row, as text for a `::tsvector` parameter, given its text values in column order. */
@@ -210,11 +213,12 @@ export function definePostgresTable<const C extends string>(options: PostgresTab
     throw new RangeError('Column names must be unique (PostgreSQL folds them to lower case)');
   }
 
-  const { fingerprint, status } = fingerprintOf(
+  const recorded = fingerprintOf(
     { tag, vector: VECTOR_FORM },
     // The key stays vectorColumn, the option's old name: renaming it would ask every table for a new one.
     { engine: 'postgresql', columns, idColumn, languageColumn, vectorColumn: searchColumn },
   );
+  const { fingerprint, status } = recorded;
   const analyzerFor = analyzerCache(tag);
 
   const searchVector = (languages: Languages, values: readonly TextInput[]) => {
@@ -263,21 +267,21 @@ export function definePostgresTable<const C extends string>(options: PostgresTab
   });
 
   const select = `SELECT ${idColumn} AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
-  const rebuildStems = (runner: SqlRunner, rebuildOptions: RebuildOptions) =>
-    rebuildRows(
-      runner,
-      {
-        name,
-        columns,
-        languageColumn,
-        first: `${select} ORDER BY ${idColumn} LIMIT $1`,
-        next: `${select} WHERE ${idColumn} > $1 ORDER BY ${idColumn} LIMIT $2`,
-        update: `UPDATE ${name} SET ${searchColumn} = $1::tsvector WHERE ${idColumn} = $2`,
-        values: (languages: readonly Language[], text: readonly (string | null)[]) => [searchVector(languages, text)],
-        writeFingerprintSql,
-      },
-      rebuildOptions,
-    );
+  const rebuildSql: RebuildSql = {
+    name,
+    columns,
+    languageColumn,
+    first: `${select} ORDER BY ${idColumn} LIMIT $1`,
+    next: `${select} WHERE ${idColumn} > $1 ORDER BY ${idColumn} LIMIT $2`,
+    // COLLATE "C": a collation can hold two different texts equal.
+    update: `UPDATE ${name} SET ${searchColumn} = $1::tsvector WHERE ${idColumn} = $2${[languageColumn, ...columns]
+      .map((c, i) => ` AND ${c} COLLATE "C" IS NOT DISTINCT FROM $${i + 3}`)
+      .join('')}`,
+    values: (languages: readonly Language[], text: readonly (string | null)[]) => [searchVector(languages, text)],
+    readFingerprintSql,
+    writeFingerprintSql,
+    fingerprint: recorded,
+  };
 
   const rank = (rankOptions: PostgresRankOptions<C> = {}) => {
     if ('query' in rankOptions) throw new TypeError('The query option of rank() is now queryParam');
@@ -324,8 +328,8 @@ export function definePostgresTable<const C extends string>(options: PostgresTab
     readFingerprintSql,
     status,
     isStale: (s) => status(s) !== 'current',
-    rebuildStems,
-    upgrade: (runner, rebuildOptions) => upgradeWith(runner, readFingerprintSql, status, () => rebuildStems(runner, rebuildOptions)),
+    rebuildStems: (runner, rebuildOptions) => rebuildRows(runner, rebuildSql, rebuildOptions),
+    upgrade: (runner, rebuildOptions) => upgradeWith(runner, rebuildSql, rebuildOptions),
     searchVector,
     insertSql: () =>
       `INSERT INTO ${name} (${[idColumn, ...written].join(', ')}) VALUES ($1, ${columns.map((_, i) => `$${i + 2}`).join(', ')}, $${columns.length + 2}, $${columns.length + 3}::tsvector) ` +

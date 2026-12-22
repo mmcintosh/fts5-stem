@@ -271,7 +271,7 @@ describe('rebuildStems', () => {
       const read = () => (db.prepare(docs.readFingerprintSql().sql).get(...docs.readFingerprintSql().params) as { value: string }).value;
       expect(docs.status(read())).toBe('stems');
 
-      expect(await docs.rebuildStems(runnerFor(db, withBatch), { languages, batchSize: 3 })).toBe(8);
+      expect(await docs.rebuildStems(runnerFor(db, withBatch), { languages, batchSize: 3 })).toEqual({ rows: 8, more: false });
       expect(stems(db)).toEqual(expected);
       expect(docs.status(read())).toBe('current');
       expect(search(db, docs, docs.match('noche', spanish)).sort()).toEqual([1, 40]);
@@ -282,7 +282,7 @@ describe('rebuildStems', () => {
   it('records the fingerprint of an empty table', async () => {
     const db = new DatabaseSync(':memory:');
     for (const sql of docs.createSql()) db.exec(sql);
-    expect(await docs.rebuildStems(runnerFor(db, true), { languages })).toBe(0);
+    expect(await docs.rebuildStems(runnerFor(db, true), { languages })).toEqual({ rows: 0, more: false });
     expect(docs.status((db.prepare(docs.readFingerprintSql().sql).get(docs.name) as { value: string }).value)).toBe('current');
   });
 
@@ -290,6 +290,7 @@ describe('rebuildStems', () => {
     const db = open(docs);
     await expect(docs.rebuildStems(runnerFor(db, true), { languages: [spanish] })).rejects.toThrow(/"de"/);
     await expect(docs.rebuildStems(runnerFor(db, true), { languages, batchSize: 0 })).rejects.toThrow(RangeError);
+    await expect(docs.rebuildStems(runnerFor(db, true), { languages, maxRows: 0 })).rejects.toThrow(RangeError);
   });
 
   it('never matches the language column', () => {

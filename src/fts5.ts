@@ -14,7 +14,9 @@ import {
   quote,
   type RankOptions,
   type RebuildOptions,
+  type RebuildResult,
   rebuildRows,
+  type RebuildSql,
   weightsOf,
   type SqlRunner,
   type SqlStatement,
@@ -36,6 +38,7 @@ export {
   quote,
   type RankOptions,
   type RebuildOptions,
+  type RebuildResult,
   type SqlRunner,
   type SqlStatement,
   type SqlValue,
@@ -113,13 +116,15 @@ export interface SearchTable<C extends string = string> {
   isStale(stored: string | null | undefined): boolean;
   /**
    * Recomputes every row's stems from its text and recorded languages, in batches, then records
-   * the fingerprint. Returns the number of rows. Rows whose language isn't in `languages` throw.
+   * the fingerprint. Rows whose language isn't in `languages` throw. Goes on from where an
+   * earlier call stopped, if one did: see {@link RebuildOptions}.
    */
-  rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<number>;
+  rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<RebuildResult>;
   /**
    * Brings the index up to date where it can, for example after an upgrade of this package: reads
    * the stored fingerprint and, if the status is `stems`, rebuilds the stems in place. With
-   * `table`, changes nothing: only a new table will do. Expects the tables to exist.
+   * `table`, changes nothing: only a new table will do. Expects the tables to exist. On a large
+   * table, `maxRows` spreads the work over several calls.
    */
   upgrade(runner: SqlRunner, options: RebuildOptions): Promise<UpgradeResult>;
   /** The stem column values for one row, in order, given the row's text values in column order. */
@@ -195,7 +200,8 @@ export function defineSearchTable<const C extends string>(options: SearchTableOp
   }
   if (tokenizer.includes('"')) throw new RangeError('The tokenizer must not contain double quotes');
 
-  const { fingerprint, status } = fingerprintOf({ tag }, { tokenizer, columns, stemColumns, languageColumn });
+  const recorded = fingerprintOf({ tag }, { tokenizer, columns, stemColumns, languageColumn });
+  const { fingerprint, status } = recorded;
   const analyzerFor = analyzerCache(tag);
   const exactSet = `{${columns.join(' ')}}`;
   const stemSet = `{${stemColumns.join(' ')}}`;
@@ -227,23 +233,21 @@ export function defineSearchTable<const C extends string>(options: SearchTableOp
   };
 
   const select = `SELECT rowid AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;
-  const rebuildStems = (runner: SqlRunner, rebuildOptions: RebuildOptions) =>
-    rebuildRows(
-      runner,
-      {
-        name,
-        columns,
-        languageColumn,
-        first: `${select} ORDER BY rowid LIMIT ?`,
-        next: `${select} WHERE rowid > ? ORDER BY rowid LIMIT ?`,
-        update: `UPDATE ${name} SET ${stemColumns.map((c) => `${c} = ?`).join(', ')} WHERE rowid = ?`,
-        values: stemValues,
-        writeFingerprintSql,
-      },
-      rebuildOptions,
-    );
-  const upgrade = (runner: SqlRunner, rebuildOptions: RebuildOptions): Promise<UpgradeResult> =>
-    upgradeWith(runner, readFingerprintSql, status, () => rebuildStems(runner, rebuildOptions));
+  const rebuildSql: RebuildSql = {
+    name,
+    columns,
+    languageColumn,
+    first: `${select} ORDER BY rowid LIMIT ?`,
+    next: `${select} WHERE rowid > ? ORDER BY rowid LIMIT ?`,
+    // Some clients cut text at a NUL when they read it, so it can't be compared: such a row is always updated.
+    update: `UPDATE ${name} SET ${stemColumns.map((c) => `${c} = ?`).join(', ')} WHERE rowid = ?${[languageColumn, ...columns]
+      .map((c) => ` AND (${c} IS ? OR instr(${c}, char(0)))`)
+      .join('')}`,
+    values: stemValues,
+    readFingerprintSql,
+    writeFingerprintSql,
+    fingerprint: recorded,
+  };
 
   return {
     name,
@@ -264,8 +268,8 @@ export function defineSearchTable<const C extends string>(options: SearchTableOp
     readFingerprintSql,
     status,
     isStale: (stored) => status(stored) !== 'current',
-    rebuildStems,
-    upgrade,
+    rebuildStems: (runner, rebuildOptions) => rebuildRows(runner, rebuildSql, rebuildOptions),
+    upgrade: (runner, rebuildOptions) => upgradeWith(runner, rebuildSql, rebuildOptions),
     stemValues,
     insertSql: () =>
       `INSERT OR REPLACE INTO ${name} (rowid, ${allColumns.join(', ')}) VALUES (?${', ?'.repeat(allColumns.length)})`,

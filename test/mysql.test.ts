@@ -4,7 +4,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import mysql from 'mysql2/promise';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { defineSearchTable, defineSynonyms, type MatchOptions, tokenize } from '../src/index';
+import { defineSearchTable, defineSynonyms, type MatchOptions, type SqlRunner, tokenize } from '../src/index';
 import type { Language } from '../src/language';
 import { arabic } from '../src/languages/ar';
 import { german } from '../src/languages/de';
@@ -150,16 +150,53 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
     for (let id = 1; id <= 7; id++) await query(docs.insertSql(), docs.insertParams(id, id % 2 ? spanish : german, [`Häuser ${id}`, 'noches']));
     const { sql, params } = docs.writeFingerprintSql();
     await query(sql, params);
-    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0 });
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0, more: false });
     const old = docs.fingerprint.replace(/"analyzer":"[^"]+"/, '"analyzer":"old"');
     await query(sql, [docs.name, old]);
     await query("UPDATE docs_search SET search = 'x'");
-    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'stems', rows: 7 });
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'stems', rows: 7, more: false });
     expect(await ids(docs, docs.match('haus', german))).toEqual([2, 4, 6]);
     expect(await ids(docs, docs.match('noche', spanish))).toEqual([1, 3, 5, 7]);
+    // The same in several calls, each going on from where the one before stopped.
+    await query(sql, [docs.name, old]);
+    await query("UPDATE docs_search SET search = 'x'");
+    for (const [rows, more] of [[3, true], [3, true], [1, false]]) {
+      expect(await docs.upgrade(runner, { languages: [spanish, german], batchSize: 2, maxRows: 3 })).toEqual({ status: 'stems', rows, more });
+    }
+    expect(await docs.upgrade(runner, { languages: [spanish, german] })).toEqual({ status: 'current', rows: 0, more: false });
+    expect(await ids(docs, docs.match('haus', german))).toEqual([2, 4, 6]);
     await expect(docs.rebuildStems(runner, { languages: [spanish], batchSize: 2 })).rejects.toThrow(/"de"/);
     expect(docs.status(docs.fingerprint.replace(/"text":\d+/, '"text":0'))).toBe('stems');
     expect(docs.status(docs.fingerprint.replace('"search"', '"other"'))).toBe('table');
+  });
+
+  it('leaves a row that changed during the rebuild as it is, and rebuilds every other', async () => {
+    await fresh(docs);
+    const runner = mysqlRunner(connection);
+    const texts = [['Noches', 'uno'], ['Noches', 'uno'], ['Noches', 'uno'], ['ÉTÉ 😀 ', null], ["it's \\ %", ''], ['x', 'y']] as const;
+    for (const [i, t] of texts.entries()) await query(docs.insertSql(), docs.insertParams(i + 1, i === 5 ? null : spanish, t));
+    await query("UPDATE docs_search SET search = 'x'");
+    let once = true;
+    const racing: SqlRunner = {
+      ...runner,
+      all: async (sql, params) => {
+        const rows = await runner.all(sql, params);
+        if (once && sql.includes('ORDER BY')) {
+          once = false;
+          await query(docs.insertSql(), docs.insertParams(1, spanish, ['Montañas', 'uno']));
+          await query(docs.insertSql(), docs.insertParams(2, german, ['Noches', 'uno'])); // only its language
+          await query(docs.insertSql(), docs.insertParams(3, spanish, ['noches', 'uno'])); // only its case
+          await query("UPDATE docs_search SET search = 'written' WHERE id = 3");
+        }
+        return rows;
+      },
+    };
+    await docs.rebuildStems(racing, { languages: [spanish, german], restart: true });
+    expect(await ids(docs, docs.match('montaña', spanish))).toEqual([1]);
+    expect(await ids(docs, docs.match('noches', german))).toEqual([2]);
+    const rows = await query('SELECT id, search FROM docs_search ORDER BY id') as { id: number; search: string }[];
+    expect(rows[2]?.search).toContain('written');
+    expect(rows.filter((r) => r.search === 'x' || r.search === "'x'").map((r) => Number(r.id))).toEqual([]);
   });
 
   it('runs the migration twice, keeping the fingerprint recorded first', async () => {
@@ -180,7 +217,7 @@ describe.skipIf(!url)('defineMysqlTable on a server', { timeout: 120_000 }, () =
     for (const sql of t.migrationSql()) await query(sql);
     for (const sql of t.dropSql()) await query(sql);
     for (const sql of wider.migrationSql()) await query(sql);
-    expect(await wider.upgrade(mysqlRunner(connection), { languages: [french] })).toEqual({ status: 'current', rows: 0 });
+    expect(await wider.upgrade(mysqlRunner(connection), { languages: [french] })).toEqual({ status: 'current', rows: 0, more: false });
   });
 });
 

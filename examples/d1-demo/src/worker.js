@@ -146,7 +146,7 @@ async function refreshWords(env) {
 /** Recomputes every passage's stems with this analyzer, in place, as an application would after an upgrade. */
 async function rebuild(env) {
   const started = Date.now();
-  const rows = await passages.rebuildStems(d1Runner(env.DB), { languages: LANGUAGES });
+  const { rows } = await passages.rebuildStems(d1Runner(env.DB), { languages: LANGUAGES, restart: true });
   return json({ rebuilt: rows, seconds: (Date.now() - started) / 1000, analyzer: ANALYZER_VERSION });
 }
 
