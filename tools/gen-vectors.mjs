@@ -155,6 +155,7 @@ const postgres = {
   createSql: pgDocs.createSql(),
   migrationSql: pgDocs.migrationSql(),
   insertSql: pgDocs.insertSql(),
+  deleteSql: pgDocs.deleteSql(),
   fingerprint: pgDocs.fingerprint,
   rank: [pgDocs.rank(), pgDocs.rank({ queryParam: '$2', weights: { title: 5 }, stemWeight: 2, normalization: 1 })],
   rows: TEXTS.map(([code, text]) => ({
@@ -172,6 +173,7 @@ const mysql = {
   createSql: myDocs.createSql(),
   migrationSql: myDocs.migrationSql(),
   insertSql: myDocs.insertSql(),
+  deleteSql: myDocs.deleteSql(),
   matchSql: myDocs.matchSql(),
   fingerprint: myDocs.fingerprint,
   rows: TEXTS.map(([code, text]) => ({
@@ -198,6 +200,7 @@ const vectors = {
     createSql: docs.createSql(),
     migrationSql: docs.migrationSql(),
     insertSql: docs.insertSql(),
+    deleteSql: docs.deleteSql(),
     fingerprint: docs.fingerprint,
     rank: [docs.rank(), docs.rank({ weights: { title: 5 }, stemWeight: 2 })],
     rows,

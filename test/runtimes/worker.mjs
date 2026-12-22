@@ -62,6 +62,14 @@ export async function check(sql, runner) {
     const m = docs.match(q, lang(code), options);
     return m ? (await sql(`SELECT body FROM docs_fts WHERE docs_fts MATCH ? ORDER BY ${docs.rank()}`, m)).map((r) => r.body) : [];
   };
+  // A row inserted again replaces the one there, and deleteSql() removes it: in the migrated table,
+  // which is empty.
+  const inMigrated = async (q) => (await sql(`SELECT body FROM migrated_fts WHERE ${migrated.matchSql()}`, migrated.match(q, lang('es')))).map((r) => r.body);
+  await sql(migrated.insertSql(), ...migrated.insertParams(1, lang('es'), ['Las noches de verano']));
+  await sql(migrated.insertSql(), ...migrated.insertParams(1, lang('es'), ['Una playa larga']));
+  const replaced = [await inMigrated('noche'), await inMigrated('playas')];
+  await sql(migrated.deleteSql(), 1);
+  replaced.push(await inMigrated('playas'));
   for (const statement of unspaced.createSql()) await sql(statement);
   for (const [i, [code, text]] of UNSPACED.entries()) await sql(unspaced.insertSql(), ...unspaced.insertParams(i + 1, lang(code), [text]));
   // Each query's rows, and what the highlighter marks in them.
@@ -91,6 +99,7 @@ export async function check(sql, runner) {
     staleAfter: docs.isStale(stored),
     rebuild: [upgraded, found, rebuilt, afterRebuild],
     migration,
+    replaced,
     unspaced: unspacedFound,
     split: stems.filter((s) => !terms.has(s)),
     spanish: await match('es', 'noche'),

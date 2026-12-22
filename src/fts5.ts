@@ -124,8 +124,13 @@ export interface SearchTable<C extends string = string> {
   upgrade(runner: SqlRunner, options: RebuildOptions): Promise<UpgradeResult>;
   /** The stem column values for one row, in order, given the row's text values in column order. */
   stemValues(languages: Languages, values: readonly TextInput[]): string[];
-  /** `INSERT INTO <name>(rowid, <columns>, <stem columns>, <language column>) VALUES (?, …)`. */
+  /**
+   * `INSERT OR REPLACE INTO <name> (rowid, <columns>, <stem columns>, <language column>) VALUES (?, …)`,
+   * which replaces the row if its rowid is there already, as on PostgreSQL and MySQL.
+   */
   insertSql(): string;
+  /** `DELETE FROM <name> WHERE rowid = ?`, with the rowid as its parameter. */
+  deleteSql(): string;
   /** The parameters for insertSql: rowid, the text values (as NFC), their stems, the language codes. */
   insertParams(rowid: number | bigint, languages: Languages, values: readonly TextInput[]): SqlValue[];
   /**
@@ -260,7 +265,8 @@ export function defineSearchTable<const C extends string>(options: SearchTableOp
     upgrade,
     stemValues,
     insertSql: () =>
-      `INSERT INTO ${name} (rowid, ${allColumns.join(', ')}) VALUES (?${', ?'.repeat(allColumns.length)})`,
+      `INSERT OR REPLACE INTO ${name} (rowid, ${allColumns.join(', ')}) VALUES (?${', ?'.repeat(allColumns.length)})`,
+    deleteSql: () => `DELETE FROM ${name} WHERE rowid = ?`,
     insertParams: (rowid, languages, values) => [rowid, ...values.map(toStored), ...stemValues(languages, values), codesOf(languages)],
     match: (query, languages, matchOptions = {}) => {
       const { groups, excluded } = plan(query, toArray(languages).map(analyzerFor), tag, matchOptions);

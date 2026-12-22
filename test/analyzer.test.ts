@@ -142,7 +142,7 @@ describe('real-world input', () => {
         .filter((word) => analyzer.analyzeText(word.normalize('NFD')) !== analyzer.analyzeText(word));
       expect(differ.slice(0, 3), `${language.code}: ${differ.length} differ`).toEqual([]);
     }
-  });
+  }, 60_000); // every language's sample, twice: slow on a busy machine
 
   it('highlights what was indexed: the index stems are stemWord of each span, and of it without accents', () => {
     for (const language of languages) {

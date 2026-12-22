@@ -25,4 +25,5 @@ export const expectations = (db) => [
     [],
   ]],
   ['a table created by a migration is current', db.migration, { status: 'current', rows: 0 }],
+  ['a row inserted again replaces the one there, and deleteSql() removes it', db.replaced, [[], ['Una playa larga'], []]],
 ];

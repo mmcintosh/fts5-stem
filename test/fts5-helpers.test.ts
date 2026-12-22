@@ -43,7 +43,8 @@ describe('defineSearchTable', () => {
   it('creates a table with stem columns and the safe tokenizer', () => {
     expect(docs.stemColumns).toEqual(['title_stem', 'body_stem']);
     expect(docs.createSql()[1]).toContain(`tokenize = "${TOKENIZER}"`);
-    expect(docs.insertSql()).toBe('INSERT INTO docs_fts (rowid, title, body, title_stem, body_stem, lang) VALUES (?, ?, ?, ?, ?, ?)');
+    expect(docs.insertSql()).toBe('INSERT OR REPLACE INTO docs_fts (rowid, title, body, title_stem, body_stem, lang) VALUES (?, ?, ?, ?, ?, ?)');
+    expect(docs.deleteSql()).toBe('DELETE FROM docs_fts WHERE rowid = ?');
     expect(docs.createSql()[1]).toContain('lang UNINDEXED');
   });
 
