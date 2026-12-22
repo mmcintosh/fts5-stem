@@ -273,7 +273,10 @@ export function definePostgresTable<const C extends string>(options: PostgresTab
     languageColumn,
     first: `${select} ORDER BY ${idColumn} LIMIT $1`,
     next: `${select} WHERE ${idColumn} > $1 ORDER BY ${idColumn} LIMIT $2`,
-    update: `UPDATE ${name} SET ${searchColumn} = $1::tsvector WHERE ${idColumn} = $2`,
+    // COLLATE "C": a collation can hold two different texts equal.
+    update: `UPDATE ${name} SET ${searchColumn} = $1::tsvector WHERE ${idColumn} = $2${[languageColumn, ...columns]
+      .map((c, i) => ` AND ${c} COLLATE "C" IS NOT DISTINCT FROM $${i + 3}`)
+      .join('')}`,
     values: (languages: readonly Language[], text: readonly (string | null)[]) => [searchVector(languages, text)],
     readFingerprintSql,
     writeFingerprintSql,

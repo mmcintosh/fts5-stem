@@ -240,7 +240,10 @@ export function defineSearchTable<const C extends string>(options: SearchTableOp
     languageColumn,
     first: `${select} ORDER BY rowid LIMIT ?`,
     next: `${select} WHERE rowid > ? ORDER BY rowid LIMIT ?`,
-    update: `UPDATE ${name} SET ${stemColumns.map((c) => `${c} = ?`).join(', ')} WHERE rowid = ?`,
+    // Some clients cut text at a NUL when they read it, so it can't be compared: such a row is always updated.
+    update: `UPDATE ${name} SET ${stemColumns.map((c) => `${c} = ?`).join(', ')} WHERE rowid = ?${[languageColumn, ...columns]
+      .map((c) => ` AND (${c} IS ? OR instr(${c}, char(0)))`)
+      .join('')}`,
     values: stemValues,
     readFingerprintSql,
     writeFingerprintSql,

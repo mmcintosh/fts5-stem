@@ -28,7 +28,8 @@ export interface Language {
    * A whole number, raised whenever this language's stems change in any way, 1 when it isn't given.
    * If you keep stems in a table of your own, store it per language, and index a language's rows
    * again when it differs. The search tables do this themselves for the package's languages
-   * ({@link SearchTable.upgrade}); after a change to a language of your own, call `rebuildStems()`.
+   * ({@link SearchTable.upgrade}); after a change to a language of your own, call `rebuildStems()`
+   * with `restart: true`.
    */
   readonly outputVersion?: number;
   /** Other subtags that select this language (Norwegian: nb, nn; Serbian: hr, bs; Indonesian: ms). */

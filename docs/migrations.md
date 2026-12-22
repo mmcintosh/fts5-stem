@@ -183,11 +183,15 @@ export default {
 
 On D1, each batch is two queries, a read and one `batch()`, and a Worker request may run 50 queries on the Free plan and 1,000 on Paid ([D1's limits](https://developers.cloudflare.com/d1/platform/limits/)). At the default `batchSize`, `maxRows: 2000` stays within the Free plan's limit, and `maxRows: 40000` within Paid's, with some to spare for the request's own queries.
 
-Until the last row is done, `status()` says `stems`, and rows not yet reached keep their old stems. Rows can be added, changed and deleted in the meantime, as long as that is done with the new version of the package. If the old version was put back for a while, and wrote rows, after a rebuild had begun, start over: `rebuildStems()` with `restart: true`.
+Until the last row is done, `status()` says `stems`, and rows not yet reached keep their old stems. Rows can be added, changed and deleted in the meantime, as long as that is done with the new version of the package: a row changed while its batch is being worked out keeps the stems it was written with. If the old version was put back for a while after a rebuild had begun, and wrote rows or ran `upgrade()` or `rebuildStems()`, start over with `restart: true`.
 
-`maxRows` counts every row gone through, also those left as they are because their language didn't change.
+Pass `restart: true` to one call only. With `maxRows`, the calls after it go on without it; a call that always passes it starts over each time, and never finishes.
 
-`rebuildStems()` rebuilds every row, whatever the status, and also goes on from where an unfinished rebuild stopped, unless `restart` is true.
+Run one rebuild of a table at a time. Two at once, both rebuilding to the same version, only repeat work, but `rebuildStems()`, or any call with `restart: true`, must have the table to itself, and two versions of the package that take turns on a table each start over.
+
+`maxRows` counts every row gone through, also those left as they are because their language didn't change. Rows in a language of your own are always rebuilt when the analyzer version changes: their words go through this package's normalization too.
+
+`rebuildStems()` rebuilds every row, also when the status is `current`, and goes on from where an unfinished rebuild stopped, unless `restart` is true. When the status is `table`, it throws.
 
 ### A table of your own
 

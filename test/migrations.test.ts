@@ -11,7 +11,7 @@ import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { CompiledQuery, Kysely, SqliteDialect, sql } from 'kysely';
 import { Migrator } from 'kysely/migration';
 import { afterAll, describe, expect, it } from 'vitest';
-import { defineSearchTable, META_TABLE, type SqlRunner, sqliteRunner } from '../src/index';
+import { defineSearchTable, META_TABLE, type SqliteDatabaseLike, type SqlRunner, sqliteRunner } from '../src/index';
 import { german } from '../src/languages/de';
 import { spanish } from '../src/languages/es';
 import { french } from '../src/languages/fr';
@@ -136,14 +136,14 @@ describe('a rebuild that stops part way', () => {
   const languages = [spanish, german];
   const N = 10;
   /** Ten rows whose stems an older analyzer left empty, and that analyzer's fingerprint. */
-  const setUp = async (table = docs, id = (i: number): number | bigint => i) => {
+  const setUp = async (table = docs, id = (i: number): number | bigint => i, runnerOf = sqliteRunner) => {
     const db = new DatabaseSync(':memory:');
     migrateSqlite(db, table);
-    const runner = sqliteRunner(db);
+    const runner = runnerOf(db);
     for (let i = 1; i <= N; i++) await runner.run(table.insertSql(), table.insertParams(id(i), i % 2 ? spanish : german, ['Noches', 'Nächte']));
     const expected = db.prepare('SELECT title_stem, body_stem FROM docs_fts ORDER BY rowid').all();
     const old = JSON.stringify({ ...JSON.parse(table.fingerprint), analyzer: 'fts5-stem-0+snowball-3.0.0' });
-    db.prepare(`UPDATE ${META_TABLE} SET value = ? WHERE name = ?`).run(old, table.name);
+    await runner.run(`UPDATE ${META_TABLE} SET value = ? WHERE name = ?`, [old, table.name]);
     db.exec("UPDATE docs_fts SET title_stem = '', body_stem = ''");
     const done = () => Number(db.prepare("SELECT count(*) AS n FROM docs_fts WHERE title_stem <> ''").get()?.n);
     const stems = () => db.prepare('SELECT title_stem, body_stem FROM docs_fts ORDER BY rowid').all();
@@ -222,21 +222,110 @@ describe('a rebuild that stops part way', () => {
 
   it('keeps every digit of a large rowid', async () => {
     const big = 2n ** 62n;
-    const { db, done } = await setUp(docs, (i) => big + BigInt(i));
     // A client that reads integers as bigint, as node:sqlite does when asked.
-    const runner: SqlRunner = {
-      ...sqliteRunner(db),
-      all: (q, params) => {
-        const statement = db.prepare(q);
-        statement.setReadBigInts(true);
-        return statement.all(...params);
-      },
-    };
+    const bigints = (db: SqliteDatabaseLike) =>
+      sqliteRunner({
+        exec: (q) => db.exec(q),
+        prepare: (q) => {
+          const statement = (db as DatabaseSync).prepare(q);
+          statement.setReadBigInts(true);
+          return statement;
+        },
+      });
+    const { runner, done } = await setUp(docs, (i) => big + BigInt(i), bigints);
     for (const n of [4, 8, 10]) {
       await docs.upgrade(runner, { languages, maxRows: 4 });
       expect(done()).toBe(n);
     }
     expect(docs.status(await stored(runner))).toBe('current');
+  });
+
+  // An application writing rows between a batch's read and its write, as an asynchronous client allows.
+  it('leaves a row that changed since it was read as it is', async () => {
+    const { db, runner } = await setUp();
+    const write = db.prepare(docs.insertSql());
+    let once = true;
+    const racing: SqlRunner = {
+      ...runner,
+      all: async (q, params) => {
+        const rows = await runner.all(q, params);
+        if (once && q.includes('ORDER BY')) {
+          once = false;
+          write.run(...docs.insertParams(1, spanish, ['Montañas', '']));
+          write.run(...docs.insertParams(3, german, ['Noches', 'Nächte'])); // only its language
+          write.run(...docs.insertParams(5, spanish, ['noches', 'Nächte'])); // only its case
+        }
+        return rows;
+      },
+    };
+    const expected = [1, 3, 5].map((id) => ({ 1: ['Montañas', ''], 3: ['Noches', 'Nächte'], 5: ['noches', 'Nächte'] })[id]);
+    await docs.upgrade(racing, { languages });
+    expect(docs.status(await stored(runner))).toBe('current');
+    const rows = db.prepare('SELECT rowid, title, title_stem, lang FROM docs_fts WHERE rowid IN (1, 3, 5) ORDER BY rowid').all();
+    expect(rows.map((x) => x.title)).toEqual(expected.map((x) => x?.[0]));
+    expect(rows.map((x) => x.title_stem)).toEqual([spanish, german, spanish].map((l, i) => docs.stemValues(l, expected[i] as string[])[0]));
+    expect(await found(runner, 'montaña')).toEqual([1]);
+  });
+
+  it('rebuilds rows with nulls, odd characters and no language', async () => {
+    const { db, runner } = await setUp();
+    const texts = [null, '', 'a\0noches', '\ud800 noches', ' noches ', "no'ches \\ %", 'cafe\u0301 noches'];
+    for (const [i, t] of texts.entries()) await runner.run(docs.insertSql(), docs.insertParams(100 + i, spanish, [t, t]));
+    await runner.run('INSERT INTO docs_fts (rowid, title, body, lang) VALUES (200, 42, 1.5, NULL)', []);
+    db.exec("UPDATE docs_fts SET title_stem = 'old'");
+    await docs.rebuildStems(runner, { languages, restart: true });
+    expect(db.prepare("SELECT rowid FROM docs_fts WHERE title_stem = 'old'").all()).toEqual([]);
+  });
+
+  for (const withBatch of [true, false]) {
+    it(`is never current for either version while it holds both's stems, wherever it fails (${withBatch ? 'batch' : 'run'})`, async () => {
+      // The other version: the same table with untagged stems.
+      const before = defineSearchTable({ name: docs.name, columns: docs.columns, tag: false });
+      for (const batchSize of [3, 5, 100]) {
+        for (let at = 0; ; at++) {
+          const { db, runner } = await setUp();
+          await before.rebuildStems(runner, { languages, restart: true });
+          let left = at;
+          const spend = <T>(query: () => T): T => {
+            if (!left--) throw new Error('out of queries');
+            return query();
+          };
+          const failing: SqlRunner = {
+            all: (q, params) => spend(() => runner.all(q, params)),
+            run: (q, params) => spend(() => runner.run(q, params)),
+            ...(withBatch && { batch: (list) => spend(() => runner.batch?.(list)) }),
+          };
+          const failed = await docs.upgrade(failing, { languages, batchSize }).then(() => false, () => true);
+          const tagged = Number(db.prepare("SELECT count(*) AS n FROM docs_fts WHERE title_stem GLOB 'es*' OR title_stem GLOB 'de*'").get()?.n);
+          const now = await stored(runner);
+          if (before.status(now) === 'current') expect(tagged).toBe(0);
+          if (docs.status(now) === 'current') expect(tagged).toBe(N);
+          // Whatever was recorded, each version can take the table over.
+          for (const table of [before, docs]) {
+            await table.upgrade(runner, { languages });
+            const { title_stem } = db.prepare('SELECT title_stem FROM docs_fts WHERE rowid = 1').get() as { title_stem: string };
+            expect(title_stem).toBe(table.stemValues(spanish, ['Noches', ''])[0]);
+          }
+          if (!failed) break;
+        }
+      }
+    });
+  }
+
+  it('restart with maxRows, then calls without it', async () => {
+    const { runner } = await setUp();
+    await docs.upgrade(runner, { languages });
+    const results = [await docs.rebuildStems(runner, { languages, maxRows: 6, restart: true })];
+    while (results.at(-1)?.more) results.push(await docs.rebuildStems(runner, { languages, maxRows: 6 }));
+    expect(results.map((x) => x.rows)).toEqual([6, 4]);
+  });
+
+  it('rebuildStems refuses a table that needs creating again', async () => {
+    const { runner } = await setUp();
+    const other = defineSearchTable({ name: docs.name, columns: docs.columns, tokenizer: 'unicode61' });
+    const before = await stored(runner);
+    for (const restart of [true, false]) await expect(other.rebuildStems(runner, { languages, restart })).rejects.toThrow(/new table/);
+    expect(await stored(runner)).toBe(before);
   });
 
   it('refuses maxRows for ids it cannot record', async () => {
@@ -284,10 +373,37 @@ describe('output versions', () => {
 
   it('only records the fingerprint when no language changed', async () => {
     const { runner, rebuilt } = await setUp(from({}));
-    // Not one row is read, so a language left out of the list doesn't matter.
+    // Not one row is rebuilt, so a language left out of the list doesn't matter.
     expect(await docs.upgrade(runner, { languages: [] })).toEqual({ status: 'stems', rows: 0, more: false });
     expect(rebuilt()).toEqual([]);
     expect(await stored(runner)).toBe(docs.fingerprint);
+  });
+
+  it("rebuilds rows in a language of the application's own, whatever changed", async () => {
+    const own = { ...spanish, code: 'xx', name: 'Own', outputVersion: undefined as never };
+    for (const [versions, expected] of [[{}, [6]], [{ de: 2 }, [2, 6]]] as const) {
+      const { runner, rebuilt } = await setUp(from(versions));
+      await runner.run(docs.insertSql(), docs.insertParams(6, own, ['Noches', '']));
+      await runner.run("UPDATE docs_fts SET title_stem = 'old' WHERE rowid = 6", []);
+      expect(await docs.upgrade(runner, { languages: [german, own] })).toEqual({ status: 'stems', rows: expected.length, more: false });
+      expect(rebuilt()).toEqual(expected);
+    }
+  });
+
+  it('keeps to the changed languages after failing in the first batch', async () => {
+    const { runner, rebuilt } = await setUp(from({ es: 2 }));
+    let left = 2;
+    const failing: SqlRunner = {
+      all: runner.all,
+      run: (q, params) => {
+        if (!left--) throw new Error('out of queries');
+        return runner.run(q, params);
+      },
+    };
+    await expect(docs.upgrade(failing, { languages })).rejects.toThrow('out of queries');
+    expect(rebuilt()).toEqual([1]);
+    expect(await docs.upgrade(runner, { languages: [spanish, french] })).toEqual({ status: 'stems', rows: 2, more: false });
+    expect(rebuilt()).toEqual([1, 4]);
   });
 
   it('needs the languages of the rows it rebuilds, and no others', async () => {
