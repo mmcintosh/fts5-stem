@@ -3,6 +3,8 @@
   "name": "fts5-stem-playground",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist" },
-  "workers_dev": true,
+  // The address. Change it to one on your own account, or remove it and set workers_dev to true.
+  "routes": [{ "pattern": "fts5-stem.infowall.ai", "custom_domain": true }],
+  "workers_dev": false,
   "preview_urls": false
 }

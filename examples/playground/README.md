@@ -36,7 +36,7 @@ node check.mjs --serve
 
 Then open http://127.0.0.1:8797. `node check.mjs` on its own runs the checks, and needs Chrome installed.
 
-`dist/` is plain files, so any static host will do. For your own Cloudflare account, run `npx wrangler deploy`. `src/_headers` sets a content security policy there; other hosts need it set their own way.
+`dist/` is plain files, so any static host will do. For your own Cloudflare account, change the address in `wrangler.jsonc` and run `npx wrangler deploy`. `src/_headers` sets a content security policy there; other hosts need it set their own way.
 
 ## Adding a card or a language
 
