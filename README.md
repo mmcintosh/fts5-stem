@@ -21,6 +21,8 @@ bunx jsr add @mmcintosh/fts5-stem@^0.1.0-alpha.7
 
 Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-stem`, and the same entry points: `@mmcintosh/fts5-stem/es`.
 
+The API reference, every export with its types and documentation, is on [JSR](https://jsr.io/@mmcintosh/fts5-stem/doc), built from the source.
+
 ## Features
 
 - 45 languages: 42 stemmed, and Chinese, Japanese and Thai [split into words](#chinese-japanese-and-thai). 35 stemmers are from official Snowball 3.2.1, verified against upstream's own vocabularies: 11.5 million words, 0 mismatches, Arabic's 9.2 million included. Seven are [ported from Lucene and Orama](#languages) and checked against upstream's own code, Lucene's unit tests included.
@@ -61,7 +63,7 @@ await env.DB.prepare(docs.insertSql()).bind(...docs.insertParams(id, spanish, [t
 
 // After an upgrade of this package: rebuilds the stems in place if the analyzer changed.
 const { status } = await docs.upgrade(d1Runner(env.DB), { languages: [spanish, german] }); // every language the rows use
-// 'table' means the tokenizer or columns changed: drop the table (dropSql), create it, refill it.
+// 'table' means the tokenizer or columns changed: drop the table (dropSql), migrate (migrationSql), refill it.
 
 // Searching, in the searcher's language.
 const match = docs.match(userInput, spanish); // null when there is nothing to search for

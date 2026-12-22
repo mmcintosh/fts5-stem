@@ -86,8 +86,12 @@ export interface SearchTable {
    * exists keeps the status of the stems it has.
    */
   migrationSql(): string[];
-  /** SQL to drop the FTS5 table, when {@link SearchTable.status} says `table`. */
-  dropSql(): string;
+  /**
+   * SQL to drop the FTS5 table and delete its recorded fingerprint, when {@link SearchTable.status}
+   * says `table`: run them in order, then the new {@link SearchTable.migrationSql}. Literal SQL with
+   * no parameters, like the migration. The fingerprint table itself stays: other tables use it.
+   */
+  dropSql(): string[];
   /** SQL and parameters to record the current fingerprint, after (re)building the index. */
   writeFingerprint(): { sql: string; params: [string, string] };
   /** SQL and parameters to read the stored fingerprint: one row with a `value` column, or none. */
@@ -217,7 +221,9 @@ export function defineSearchTable(options: SearchTableOptions): SearchTable {
       ...createSql(),
       `INSERT INTO ${META_TABLE} (name, value) VALUES (${sqlString(name)}, ${sqlString(fingerprint)}) ON CONFLICT (name) DO NOTHING`,
     ],
-    dropSql: () => `DROP TABLE IF EXISTS ${name}`,
+    // The fingerprint goes too, so the new table's migration records its own (a fingerprint left
+    // behind would be kept by the migration, and report the new table as needing a rebuild).
+    dropSql: () => [`DROP TABLE IF EXISTS ${name}`, createSql()[0] as string, `DELETE FROM ${META_TABLE} WHERE name = ${sqlString(name)}`],
     writeFingerprint,
     readFingerprint,
     status,

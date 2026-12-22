@@ -42,8 +42,9 @@ export interface MatchOptions extends ParseOptions {
  * - `current`: nothing to do.
  * - `stems`: the analyzer or the tag option changed, or no fingerprint was recorded. Rebuild the
  *   stem columns in place with {@link SearchTable.rebuildStems}.
- * - `table`: the tokenizer or the columns changed. Drop the table ({@link SearchTable.dropSql}),
- *   create it again and refill it from your own data.
+ * - `table`: the tokenizer or the columns changed. Drop the table and its fingerprint
+ *   ({@link SearchTable.dropSql}), create it again ({@link SearchTable.migrationSql}) and refill it
+ *   from your own data.
  */
 export type IndexStatus = 'current' | 'stems' | 'table';
 
