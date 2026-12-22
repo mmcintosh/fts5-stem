@@ -507,6 +507,10 @@ Potential future improvements, each tracked in an issue:
 | Matches upstream Snowball 3.2.1 | ✓, verified | n/a | ✗, an older release (Dutch differs on 45.76% of words, Romanian on 15.18%) | depends on the build | depends on the version |
 | Languages kept apart in one table | ✓, tagged stems | ✗ | ✗ | ✗ | per configuration |
 
+## Contributing
+
+Bug reports, fixes and new languages are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please report security vulnerabilities privately, as [SECURITY.md](SECURITY.md) describes.
+
 ## License
 
 MIT © Mark McIntosh.
