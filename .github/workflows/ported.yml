@@ -1,9 +1,9 @@
-# Runs upstream's own code (Lucene's analyzers, and Orama's Slovenian stemmer) against the ported
+# Runs upstream's own code (Lucene's analyzers, Wikimedia's Slovak stemmer and Orama's Slovenian one) against the ported
 # stemmers in src/ported/: every word of the fixture, Lucene's Galician and Albanian test
 # vocabularies, the data generated from upstream files, and Java 21's character tables
 # (tools/vendor-ported.mjs --check). Weekly, and on any change to the ports, their fixture or the
 # script. The weekly run also fails when upstream moves on: a Lucene release newer than the pinned
-# one, or a change to Orama's stemmer, so the pins don't go stale quietly.
+# one, or a change to Wikimedia's or Orama's stemmer, so the pins don't go stale quietly.
 name: Ported stemmers
 on:
   schedule: [{ cron: "37 6 * * 1" }]
@@ -39,6 +39,12 @@ jobs:
           latest=$(curl -fsS https://raw.githubusercontent.com/oramasearch/orama/main/packages/stemmers/lib/sl.js | sha256sum | cut -c1-64)
           if [ "$latest" != "$pinned" ]; then
             echo "::warning::Orama's Slovenian stemmer changed on main; the port follows the pinned commit (tools/vendor-ported.mjs)"
+            stale=1
+          fi
+          pinned=$(grep -A1 "SlovakStemmer.java':" tools/vendor-ported.mjs | sed -n "s/^ *'\([0-9a-f]\{64\}\)',$/\1/p")
+          latest=$(curl -fsS https://raw.githubusercontent.com/wikimedia/search-extra/master/opensearch-extra-analysis-slovak/src/main/java/org/wikimedia/search/extra/analysis/slovak/SlovakStemmer.java | sha256sum | cut -c1-64)
+          if [ -z "$pinned" ] || [ "$latest" != "$pinned" ]; then
+            echo "::warning::Wikimedia's Slovak stemmer changed on master; the port follows the pinned commit (tools/vendor-ported.mjs)"
             stale=1
           fi
           if [ "$stale" = 1 ] && [ "$EVENT" = schedule ]; then exit 1; fi

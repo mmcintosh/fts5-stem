@@ -201,7 +201,7 @@ jobs:
           t=$(mktemp -d)
           mkdir -p "$t/runtimes" "$t/fixtures"
           cp test/runtimes/jsr.mjs test/runtimes/fingerprint.mjs "$t/runtimes/"
-          cp test/fixtures/snowball-sample.json test/fixtures/ported-sample.json test/fixtures/unspaced-sample.json "$t/fixtures/"
+          cp test/fixtures/snowball-sample.json test/fixtures/ported-sample.json test/fixtures/unspaced-sample.json test/fixtures/exact-sample.json "$t/fixtures/"
           cd "$t"
           install() {
             if [ "$RUNTIME" = deno ]; then

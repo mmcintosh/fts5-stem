@@ -5,9 +5,10 @@
 import snowball from '../fixtures/snowball-sample.json' with { type: 'json' };
 import ported from '../fixtures/ported-sample.json' with { type: 'json' };
 import unspaced from '../fixtures/unspaced-sample.json' with { type: 'json' };
+import exact from '../fixtures/exact-sample.json' with { type: 'json' };
 
-/** Each stemmer's fixture words: Snowball's, and the ported stemmers' real and random words. */
-const sample = { ...snowball };
+/** Each stemmer's fixture words: Snowball's, and the ported stemmers' real and random words; by code, the languages with no stemmer's. */
+const sample = { ...snowball, ...exact };
 for (const [key, { words, fuzz }] of Object.entries(ported)) sample[key] = [...words, ...fuzz];
 
 /** FNV-1a, 32 bits: no crypto API needed, so it runs the same in every runtime. */
@@ -21,7 +22,7 @@ export function fingerprints(createAnalyzer, languages) {
   const out = {};
   for (const language of languages) {
     const analyzer = createAnalyzer(language);
-    const words = unspaced[language.code] ?? sample[language.algorithm].map(([word]) => word);
+    const words = unspaced[language.code] ?? sample[language.algorithm === 'none' ? language.code : language.algorithm].map(([word]) => word);
     out[language.code] = fnv1a(words.flatMap((w) => [analyzer.analyzeText(w), analyzer.analyzeText(w.normalize('NFD'))]).join('\n'));
   }
   return out;

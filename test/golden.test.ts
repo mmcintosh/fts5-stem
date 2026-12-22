@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { languages } from '../src/all';
 import { ANALYZER_VERSION, createAnalyzer } from '../src/index';
-import { sample } from './samples';
+import { sample, sampleKey } from './samples';
 
 const goldenFile = new URL('./fixtures/analyzer-golden.json', import.meta.url);
 const unspaced: Record<string, string[]> = JSON.parse(readFileSync(new URL('./fixtures/unspaced-sample.json', import.meta.url), 'utf8'));
@@ -19,7 +19,7 @@ const unspaced: Record<string, string[]> = JSON.parse(readFileSync(new URL('./fi
 const hashes: Record<string, string> = {};
 for (const language of languages) {
   const analyzer = createAnalyzer(language);
-  const words = unspaced[language.code] ?? (sample[language.algorithm] ?? []).map(([word]) => word);
+  const words = unspaced[language.code] ?? (sample[sampleKey(language)] ?? []).map(([word]) => word);
   if (!words.length) throw new Error(`no fixture words for ${language.code}`);
   const output = words.flatMap((word) => [analyzer.analyzeText(word), analyzer.analyzeText(word.normalize('NFD'))]);
   hashes[language.code] = createHash('sha256').update(output.join('\n')).digest('hex').slice(0, 16);

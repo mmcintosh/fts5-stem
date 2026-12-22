@@ -5,7 +5,7 @@ import { SNOWBALL_VERSION } from './version';
 /**
  * The analyzer's version. Store it with your index: when it changes, stems may differ, so rebuild
  * the stem columns. It changes with this package's pipeline, with the Snowball release, and with any change to
- * the stemmers ported from Lucene and Orama.
+ * the stemmers ported from Lucene, Wikimedia and Orama.
  * test/golden.test.ts fails if the output changes while this stays the same.
  */
 export const ANALYZER_VERSION = `fts5-stem-3+snowball-${SNOWBALL_VERSION}`;
@@ -160,8 +160,9 @@ export function createAnalyzer(language: Language, options: AnalyzerOptions = {}
 
 /**
  * Finds the language for a BCP 47 tag (`pt-BR`, `nb`, `ES`) among the languages you imported,
- * by its primary language subtag. Returns undefined when none matches: for a language that isn't
- * stemmed, and for legacy or three-letter forms of two-letter codes (`iw`, `spa`, `nob`).
+ * by its primary language subtag or an alias (`hr` and `bs` find Serbian, `ms` Indonesian). Returns
+ * undefined when none matches: for a language the package doesn't have, and for legacy or three-letter
+ * forms of two-letter codes (`iw`, `spa`, `nob`).
  */
 export function findLanguage(tag: string, languages: readonly Language[]): Language | undefined {
   const base = tag.trim().toLowerCase().split(/[-_]/)[0] ?? '';

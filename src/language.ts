@@ -14,10 +14,11 @@ export interface Language {
   readonly name: string;
   /**
    * The Snowball algorithm; for a stemmer ported from elsewhere, its source and language (`lucene-bulgarian`,
-   * `orama-slovenian`); or `Intl.Segmenter` for a language that is split into words instead.
+   * `orama-slovenian`); `Intl.Segmenter` for a language that is split into words instead; or `none` for
+   * a language with no stemmer, whose words are searched as they are written.
    */
   readonly algorithm: string;
-  /** Other subtags that select this language (Norwegian: nb, nn). */
+  /** Other subtags that select this language (Norwegian: nb, nn; Serbian: hr, bs; Indonesian: ms). */
   readonly aliases?: readonly string[];
   /** A new stemmer instance. Instances aren't shared between calls; reuse one where you can. */
   createStemmer(): Stemmer;

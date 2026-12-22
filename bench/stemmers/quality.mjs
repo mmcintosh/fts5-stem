@@ -6,18 +6,23 @@
 // the share of the forms with its stem that are forms of its word, and recall the share of its word's
 // forms that have its stem. F1 combines the two. Each is averaged over forms (UniMorph) or tokens (UD),
 // and given for nouns and adjectives, verbs, and all forms. Baselines: no stemming, and the first five
-// letters. For comparison, three languages the package stems with Snowball. Forms the package would
+// letters. For comparison, four languages the package stems with Snowball. Forms the package would
 // split into several words (hyphenated ones, abbreviations ending in a dot) are left out.
+// Two languages use a related language's stemmer, and are scored here to show it works: Croatian
+// (Serbian's; UniMorph's Serbo-Croatian, Latin script only) and Malay (Indonesian's; MALINDO Morph,
+// forms grouped by root, each form once). Slovak is also scored with the Czech and Slovenian stemmers.
 //   node bench/stemmers/quality.mjs
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
-import { createAnalyzer, WORD_PATTERN } from '../../dist/index.js';
+import readline from 'node:readline';
+import { createAnalyzer, findLanguage, WORD_PATTERN } from '../../dist/index.js';
 import { languages } from '../../dist/all.js';
 
 const WORK = new URL('work/', import.meta.url).pathname;
 if (!fs.existsSync(WORK)) throw new Error('no data: run bench/stemmers/fetch.sh first');
 
 const stemmer = (code) => {
-  const analyzer = createAnalyzer(languages.find((l) => l.code === code), { tag: false });
+  const analyzer = createAnalyzer(findLanguage(code, languages), { tag: false });
   return (w) => analyzer.stemWord(w) || w;
 };
 // Only forms that are one word to the package: in text, по-голям or най-голям would be two.
@@ -70,13 +75,29 @@ const add = (forms, form, lemma, weight) => {
   entry.weight += weight;
 };
 
-/** UniMorph: each form and lemma once; for Spanish, 1 word in 20 (by a hash of the lemma), to keep it quick. */
-function unimorph(file, part, sample = 1) {
+const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619), 2166136261) >>> 0;
+/**
+ * A UniMorph file's lines, 1 word in `sample` (by a hash of the lemma). Slovak's is compressed and 1.5 GB
+ * when not, too long for one string, so it is read through xz once, line by line.
+ */
+const lineCache = new Map();
+async function readLines(file, sample) {
+  if (!file.endsWith('.xz')) return fs.readFileSync(`${WORK}unimorph/${file}`, 'utf8').split('\n');
+  const xz = spawn('xz', ['-dc', `${WORK}unimorph/${file}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const lines = [];
+  for await (const line of readline.createInterface({ input: xz.stdout, crlfDelay: Number.POSITIVE_INFINITY })) {
+    if (!(hash(line.split('\t')[0]) % sample)) lines.push(line);
+  }
+  return lines;
+}
+
+/** UniMorph: each form and lemma once; for Spanish and Slovak, 1 word in 20 or 50 (by a hash of the lemma), to keep it quick; optionally only forms in one script. */
+function unimorph(file, part, sample = 1, script) {
   const forms = new Map();
-  const hash = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 16777619), 2166136261) >>> 0;
-  for (const line of fs.readFileSync(`${WORK}unimorph/${file}`, 'utf8').split('\n')) {
+  for (const line of lineCache.get(file)) {
     const [lemma, form, features = ''] = line.split('\t');
     if (!oneWord.test(lemma) || !oneWord.test(form) || !part.unimorph.test(features.split(';')[0])) continue;
+    if (script && !(script.test(lemma) && script.test(form))) continue;
     if (sample > 1 && hash(lemma) % sample) continue;
     for (const f of [form, lemma]) forms.set(lower(f), { lemmas: new Set([...(forms.get(lower(f))?.lemmas ?? []), lower(lemma)]), weight: 1 });
   }
@@ -110,14 +131,31 @@ const RUNS = [
   ['sq', ['sqi/sqi'], ['Albanian-STAF', 'Albanian-TSA']],
   ['bn', ['ben/ben'], []],
   ['bg', ['bul/bul'], ['Bulgarian-BTB']],
+  ['hr', ['hbs/hbs', 1, /^\p{Script=Latin}+$/u], ['Croatian-SET']],
+  ['sr', null, ['Serbian-SET']],
   ['gl', null, ['Galician-CTG', 'Galician-TreeGal']],
   ['lv', ['lav/lav'], ['Latvian-LVTB']],
+  ['sk', ['slk/slk.xz', 50], ['Slovak-SNK']],
   ['sl', ['slv/slv'], ['Slovenian-SSJ']],
   ['te', ['tel/tel'], []],
   ['es', ['spa/spa', 20], ['Spanish-AnCora']],
   ['hi', ['hin/hin'], ['Hindi-HDTB']],
   ['uk', ['ukr/ukr'], ['Ukrainian-IU']],
 ];
+
+/** MALINDO Morph: checked rows (cc, ec), or only those from Malay sources; each form once, grouped by root. */
+function malindo(malayOnly) {
+  const forms = new Map();
+  for (const line of fs.readFileSync(`${WORK}malindo/malindo_dic_2024.tsv`, 'utf8').split('\n')) {
+    const c = line.split('\t');
+    if (c.length < 10 || (malayOnly ? !/^Melayu/.test(c[7]) : !/^(cc|ec)-/.test(c[0]))) continue;
+    const form = lower(c[2]);
+    if (oneWord.test(form)) add(forms, form, lower(c[1]), 1);
+  }
+  return forms;
+}
+
+for (const [, um] of RUNS) if (um && !lineCache.has(um[0])) lineCache.set(um[0], await readLines(um[0], um[1] ?? 1));
 
 const pct = (x) => (100 * x).toFixed(1);
 const cell = (s) => `${pct(s.p)}/${pct(s.r)}/${pct(s.f)}`.padEnd(18);
@@ -126,12 +164,31 @@ for (const [title, unit] of [['UniMorph', 'forms'], ['UD', 'tokens']]) {
   console.log(`${'language'.padEnd(12)}${'part'.padEnd(11)}${unit.padStart(7)}  ${'none'.padEnd(18)}${'first 5'.padEnd(18)}stemmer`);
   for (const [code, um, banks] of RUNS) {
     if (title === 'UniMorph' ? !um : !banks.length) continue;
-    const name = languages.find((l) => l.code === code).name;
+    const name = code === 'hr' ? 'Croatian' : findLanguage(code, languages).name;
     for (const part of PARTS) {
-      const forms = title === 'UniMorph' ? unimorph(um[0], part, um[1]) : ud(banks, part);
+      const forms = title === 'UniMorph' ? unimorph(um[0], part, um[1], um[2]) : ud(banks, part);
       if (forms.size < 200) continue;
       const scores = [(w) => w, firstFive, stemmer(code)].map((s) => score(forms, s));
       console.log(`${name.padEnd(12)}${part.name.padEnd(11)}${String(scores[0].total).padStart(7)}  ${scores.map(cell).join('')}`);
     }
   }
 }
+
+console.log('\nMALINDO Morph, Malay with the Indonesian stemmer: B-cubed precision/recall/F1 (forms, grouped by root)');
+console.log(`${'set'.padEnd(23)}${'forms'.padStart(7)}  ${'none'.padEnd(18)}${'first 5'.padEnd(18)}stemmer`);
+for (const [name, malayOnly] of [['checked, all sources', false], ['Malay sources only', true]]) {
+  const forms = malindo(malayOnly);
+  const scores = [(w) => w, firstFive, stemmer('ms')].map((s) => score(forms, s));
+  console.log(`${name.padEnd(23)}${String(scores[0].total).padStart(7)}  ${scores.map(cell).join('')}`);
+}
+
+console.log('\nSlovak with related languages\' stemmers, all forms: B-cubed precision/recall/F1');
+console.log(`${'stemmer'.padEnd(12)}${'data'.padEnd(11)}${'forms'.padStart(7)}  ${'none'.padEnd(18)}${'first 5'.padEnd(18)}stemmer`);
+for (const code of ['sk', 'cs', 'sl']) {
+  const all = PARTS.find((p) => p.name === 'all');
+  for (const [data, forms] of [['UniMorph', unimorph('slk/slk.xz', all, 50)], ['UD', ud(['Slovak-SNK'], all)]]) {
+    const scores = [(w) => w, firstFive, stemmer(code)].map((s) => score(forms, s));
+    console.log(`${findLanguage(code, languages).name.padEnd(12)}${data.padEnd(11)}${String(scores[0].total).padStart(7)}  ${scores.map(cell).join('')}`);
+  }
+}
+

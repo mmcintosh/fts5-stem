@@ -7,5 +7,6 @@ export const serbian: Language = {
   code: 'sr',
   name: 'Serbian',
   algorithm: 'serbian',
+  aliases: ['hr', 'bs'],
   createStemmer: () => new Stemmer(),
 };

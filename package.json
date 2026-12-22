@@ -65,6 +65,16 @@
         "default": "./dist/mysql.cjs"
       }
     },
+    "./af": {
+      "import": {
+        "types": "./dist/languages/af.d.ts",
+        "default": "./dist/languages/af.js"
+      },
+      "require": {
+        "types": "./dist/languages/af.d.cts",
+        "default": "./dist/languages/af.cjs"
+      }
+    },
     "./sq": {
       "import": {
         "types": "./dist/languages/sq.d.ts",
@@ -95,6 +105,16 @@
         "default": "./dist/languages/hy.cjs"
       }
     },
+    "./az": {
+      "import": {
+        "types": "./dist/languages/az.d.ts",
+        "default": "./dist/languages/az.js"
+      },
+      "require": {
+        "types": "./dist/languages/az.d.cts",
+        "default": "./dist/languages/az.cjs"
+      }
+    },
     "./eu": {
       "import": {
         "types": "./dist/languages/eu.d.ts",
@@ -103,6 +123,16 @@
       "require": {
         "types": "./dist/languages/eu.d.cts",
         "default": "./dist/languages/eu.cjs"
+      }
+    },
+    "./be": {
+      "import": {
+        "types": "./dist/languages/be.d.ts",
+        "default": "./dist/languages/be.js"
+      },
+      "require": {
+        "types": "./dist/languages/be.d.cts",
+        "default": "./dist/languages/be.cjs"
       }
     },
     "./bn": {
@@ -235,6 +265,16 @@
         "default": "./dist/languages/gl.cjs"
       }
     },
+    "./ka": {
+      "import": {
+        "types": "./dist/languages/ka.d.ts",
+        "default": "./dist/languages/ka.js"
+      },
+      "require": {
+        "types": "./dist/languages/ka.d.cts",
+        "default": "./dist/languages/ka.cjs"
+      }
+    },
     "./de": {
       "import": {
         "types": "./dist/languages/de.d.ts",
@@ -273,6 +313,16 @@
       "require": {
         "types": "./dist/languages/hu.d.cts",
         "default": "./dist/languages/hu.cjs"
+      }
+    },
+    "./is": {
+      "import": {
+        "types": "./dist/languages/is.d.ts",
+        "default": "./dist/languages/is.js"
+      },
+      "require": {
+        "types": "./dist/languages/is.d.cts",
+        "default": "./dist/languages/is.cjs"
       }
     },
     "./id": {
@@ -315,6 +365,16 @@
         "default": "./dist/languages/ja.cjs"
       }
     },
+    "./kk": {
+      "import": {
+        "types": "./dist/languages/kk.d.ts",
+        "default": "./dist/languages/kk.js"
+      },
+      "require": {
+        "types": "./dist/languages/kk.d.cts",
+        "default": "./dist/languages/kk.cjs"
+      }
+    },
     "./lv": {
       "import": {
         "types": "./dist/languages/lv.d.ts",
@@ -333,6 +393,36 @@
       "require": {
         "types": "./dist/languages/lt.d.cts",
         "default": "./dist/languages/lt.cjs"
+      }
+    },
+    "./lb": {
+      "import": {
+        "types": "./dist/languages/lb.d.ts",
+        "default": "./dist/languages/lb.js"
+      },
+      "require": {
+        "types": "./dist/languages/lb.d.cts",
+        "default": "./dist/languages/lb.cjs"
+      }
+    },
+    "./mk": {
+      "import": {
+        "types": "./dist/languages/mk.d.ts",
+        "default": "./dist/languages/mk.js"
+      },
+      "require": {
+        "types": "./dist/languages/mk.d.cts",
+        "default": "./dist/languages/mk.cjs"
+      }
+    },
+    "./mt": {
+      "import": {
+        "types": "./dist/languages/mt.d.ts",
+        "default": "./dist/languages/mt.js"
+      },
+      "require": {
+        "types": "./dist/languages/mt.d.cts",
+        "default": "./dist/languages/mt.cjs"
       }
     },
     "./ne": {
@@ -425,6 +515,16 @@
         "default": "./dist/languages/st.cjs"
       }
     },
+    "./sk": {
+      "import": {
+        "types": "./dist/languages/sk.d.ts",
+        "default": "./dist/languages/sk.js"
+      },
+      "require": {
+        "types": "./dist/languages/sk.d.cts",
+        "default": "./dist/languages/sk.cjs"
+      }
+    },
     "./sl": {
       "import": {
         "types": "./dist/languages/sl.d.ts",
@@ -445,6 +545,16 @@
         "default": "./dist/languages/es.cjs"
       }
     },
+    "./sw": {
+      "import": {
+        "types": "./dist/languages/sw.d.ts",
+        "default": "./dist/languages/sw.js"
+      },
+      "require": {
+        "types": "./dist/languages/sw.d.cts",
+        "default": "./dist/languages/sw.cjs"
+      }
+    },
     "./sv": {
       "import": {
         "types": "./dist/languages/sv.d.ts",
@@ -453,6 +563,16 @@
       "require": {
         "types": "./dist/languages/sv.d.cts",
         "default": "./dist/languages/sv.cjs"
+      }
+    },
+    "./tl": {
+      "import": {
+        "types": "./dist/languages/tl.d.ts",
+        "default": "./dist/languages/tl.js"
+      },
+      "require": {
+        "types": "./dist/languages/tl.d.cts",
+        "default": "./dist/languages/tl.cjs"
       }
     },
     "./ta": {
@@ -503,6 +623,16 @@
       "require": {
         "types": "./dist/languages/uk.d.cts",
         "default": "./dist/languages/uk.cjs"
+      }
+    },
+    "./cy": {
+      "import": {
+        "types": "./dist/languages/cy.d.ts",
+        "default": "./dist/languages/cy.js"
+      },
+      "require": {
+        "types": "./dist/languages/cy.d.cts",
+        "default": "./dist/languages/cy.cjs"
       }
     },
     "./yi": {

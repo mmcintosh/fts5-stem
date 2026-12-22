@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { languages } from '../src/all';
 import { createAnalyzer } from '../src/index';
 import { hindi } from '../src/languages/hi';
-import { sample } from './samples';
+import { sample, sampleKey } from './samples';
 
 const TOKENIZER = `unicode61 remove_diacritics 2 categories 'L* N* Co M*'`;
 
@@ -30,7 +30,7 @@ describe('one FTS5 token per stem', () => {
   for (const language of languages) {
     it(`${language.code}: every fixture stem is one token`, () => {
       const analyzer = createAnalyzer(language);
-      const stems = (sample[language.algorithm] ?? []).flatMap(([word]) => analyzer.analyzeText(word).split(' ')).filter(Boolean);
+      const stems = (sample[sampleKey(language)] ?? []).flatMap(([word]) => analyzer.analyzeText(word).split(' ')).filter(Boolean);
       const tokens = tokenize(stems, TOKENIZER);
       const split = stems.filter((_, i) => tokens[i]?.length !== 1);
       expect(split.slice(0, 5), `${split.length} of ${stems.length} split`).toEqual([]);
