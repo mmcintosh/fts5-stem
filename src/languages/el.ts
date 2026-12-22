@@ -11,5 +11,6 @@ export const greek: Language = {
   code: 'el',
   name: 'Greek',
   algorithm: 'greek',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

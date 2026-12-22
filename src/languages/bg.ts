@@ -11,5 +11,6 @@ export const bulgarian: Language = {
   code: 'bg',
   name: 'Bulgarian',
   algorithm: 'lucene-bulgarian',
+  outputVersion: 1,
   createStemmer: () => ({ stemWord: stem }),
 };

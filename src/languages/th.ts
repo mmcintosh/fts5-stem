@@ -7,4 +7,4 @@ import type { Language } from '../language';
 import { splitLanguage } from '../split';
 
 /** Thai: written without spaces, so split into words by the runtime's Intl.Segmenter. */
-export const thai: Language = splitLanguage('th', 'Thai');
+export const thai: Language = splitLanguage('th', 'Thai', 1);

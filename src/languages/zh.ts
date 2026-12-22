@@ -7,4 +7,4 @@ import type { Language } from '../language';
 import { splitLanguage } from '../split';
 
 /** Chinese: written without spaces, so split into words by the runtime's Intl.Segmenter. */
-export const chinese: Language = splitLanguage('zh', 'Chinese');
+export const chinese: Language = splitLanguage('zh', 'Chinese', 1);

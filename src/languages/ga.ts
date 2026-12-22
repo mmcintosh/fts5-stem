@@ -11,5 +11,6 @@ export const irish: Language = {
   code: 'ga',
   name: 'Irish',
   algorithm: 'irish',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

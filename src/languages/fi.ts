@@ -11,5 +11,6 @@ export const finnish: Language = {
   code: 'fi',
   name: 'Finnish',
   algorithm: 'finnish',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

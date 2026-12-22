@@ -11,6 +11,7 @@ export const norwegian: Language = {
   code: 'no',
   name: 'Norwegian',
   algorithm: 'norwegian',
+  outputVersion: 1,
   aliases: ['nb', 'nn'],
   createStemmer: () => new Stemmer(),
 };

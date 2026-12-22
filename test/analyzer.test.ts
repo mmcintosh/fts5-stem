@@ -121,6 +121,10 @@ describe('analyzer', () => {
 
   it('carries the analyzer version, which names the Snowball release', () => {
     expect(createAnalyzer(spanish).version).toBe(ANALYZER_VERSION);
+    expect(createAnalyzer(spanish).outputVersion).toBe(spanish.outputVersion);
+    // A language of your own needn't give one.
+    const { outputVersion: _, ...own } = spanish;
+    expect(createAnalyzer(own).outputVersion).toBe(1);
     expect(ANALYZER_VERSION).toMatch(/\+snowball-3\.2\.1$/);
   });
 });

@@ -11,5 +11,6 @@ export const persian: Language = {
   code: 'fa',
   name: 'Persian',
   algorithm: 'persian',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

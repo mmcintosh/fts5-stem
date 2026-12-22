@@ -8,6 +8,8 @@
 // aliases: other subtags that select the same stemmer (their stems share the code's tag). Croatian
 // and Bosnian use the Serbian stemmer, which is based on a Croatian one, and Malay the Indonesian
 // one; bench/stemmers measures both.
+// version: the language's outputVersion, 1 when it isn't given. Raise it whenever the language's stems
+// change, and ANALYZER_VERSION (src/analyzer.ts) with it: test/golden.test.ts asks for both.
 export const LANGUAGES = [
   { code: 'af', name: 'Afrikaans', exact: true },
   { code: 'sq', name: 'Albanian', algorithm: 'lucene-albanian', ported: 'albanian', source: "Apache Lucene's AlbanianLightStemmer" },

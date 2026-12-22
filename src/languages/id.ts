@@ -11,6 +11,7 @@ export const indonesian: Language = {
   code: 'id',
   name: 'Indonesian',
   algorithm: 'indonesian',
+  outputVersion: 1,
   aliases: ['ms'],
   createStemmer: () => new Stemmer(),
 };

@@ -11,5 +11,6 @@ export const armenian: Language = {
   code: 'hy',
   name: 'Armenian',
   algorithm: 'armenian',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

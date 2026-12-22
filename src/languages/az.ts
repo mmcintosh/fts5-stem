@@ -7,4 +7,4 @@ import type { Language } from '../language';
 import { exactLanguage } from '../exact';
 
 /** Azerbaijani: no stemmer, so its words are searched exactly. */
-export const azerbaijani: Language = exactLanguage('az', 'Azerbaijani');
+export const azerbaijani: Language = exactLanguage('az', 'Azerbaijani', 1);

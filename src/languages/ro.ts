@@ -11,5 +11,6 @@ export const romanian: Language = {
   code: 'ro',
   name: 'Romanian',
   algorithm: 'romanian',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

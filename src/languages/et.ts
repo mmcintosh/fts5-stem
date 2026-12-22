@@ -11,5 +11,6 @@ export const estonian: Language = {
   code: 'et',
   name: 'Estonian',
   algorithm: 'estonian',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

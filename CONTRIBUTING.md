@@ -42,7 +42,7 @@ MYSQL_URL=mysql://root:test@127.0.0.1:3306/test pnpm vitest run test/mysql.test.
 - **Tests** for what it changes, in `test/`.
 - **A CHANGELOG entry** under "Unreleased", for anything a user would notice.
 - **The README**, where it describes what changed.
-- **No change to stems by accident.** The stems are stored in people's tables, so a change to what the analyzer gives for any input means rebuilding existing indexes ([docs/migrations.md](docs/migrations.md)). The golden test (`test/golden.test.ts`) catches it. If the change is meant, bump `ANALYZER_VERSION` in `src/analyzer.ts` (or, for a change to PostgreSQL's tsvector or MySQL's search text only, `VECTOR_FORM` or `TEXT_FORM`), record the new hashes with `UPDATE_GOLDEN=1 pnpm vitest run test/golden.test.ts`, and say at the top of the CHANGELOG entry that indexes need rebuilding.
+- **No change to stems by accident.** The stems are stored in people's tables, so a change to what the analyzer gives for any input means rebuilding existing indexes ([docs/migrations.md](docs/migrations.md)). The golden test (`test/golden.test.ts`) catches it. If the change is meant, raise the `version` of each language it changes in `tools/languages.mjs`, so only those languages' rows are rebuilt, run `pnpm gen`, and bump `ANALYZER_VERSION` in `src/analyzer.ts` (or, for a change to PostgreSQL's tsvector or MySQL's search text only, `VECTOR_FORM` or `TEXT_FORM`), record the new hashes with `UPDATE_GOLDEN=1 pnpm vitest run test/golden.test.ts`, and say at the top of the CHANGELOG entry that indexes need rebuilding.
 - **Numbers, measured.** A claim about ranking or speed added to the README comes from a benchmark in `bench/`, with how to rerun it.
 
 ## Adding a language

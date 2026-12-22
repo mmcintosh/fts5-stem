@@ -11,5 +11,6 @@ export const albanian: Language = {
   code: 'sq',
   name: 'Albanian',
   algorithm: 'lucene-albanian',
+  outputVersion: 1,
   createStemmer: () => ({ stemWord: stem }),
 };

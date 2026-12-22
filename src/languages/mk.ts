@@ -7,4 +7,4 @@ import type { Language } from '../language';
 import { exactLanguage } from '../exact';
 
 /** Macedonian: no stemmer, so its words are searched exactly. */
-export const macedonian: Language = exactLanguage('mk', 'Macedonian');
+export const macedonian: Language = exactLanguage('mk', 'Macedonian', 1);

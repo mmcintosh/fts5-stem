@@ -7,4 +7,4 @@ import type { Language } from '../language';
 import { exactLanguage } from '../exact';
 
 /** Tagalog: no stemmer, so its words are searched exactly. */
-export const tagalog: Language = exactLanguage('tl', 'Tagalog');
+export const tagalog: Language = exactLanguage('tl', 'Tagalog', 1);

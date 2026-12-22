@@ -11,5 +11,6 @@ export const galician: Language = {
   code: 'gl',
   name: 'Galician',
   algorithm: 'lucene-galician',
+  outputVersion: 1,
   createStemmer: () => ({ stemWord: stem }),
 };

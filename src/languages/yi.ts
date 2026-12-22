@@ -11,5 +11,6 @@ export const yiddish: Language = {
   code: 'yi',
   name: 'Yiddish',
   algorithm: 'yiddish',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

@@ -1,6 +1,7 @@
 // What every engine's search table shares: the query plan (words, stems, splits, synonyms, stop
 // words), the options, the fingerprint and the stem rebuild. The SQL is each engine's own.
 import { ANALYZER_VERSION, type Analyzer, createAnalyzer, type StemSpan, type TextInput } from './analyzer';
+import { LANGUAGE_CODES, OUTPUT_VERSIONS } from './codes';
 import type { Language } from './language';
 import { foldDiacritics, stopWordKey } from './normalize';
 import { type ParsedQuery, type ParseOptions, parseQuery, type QueryTerm } from './query';
@@ -102,7 +103,7 @@ export interface RebuildOptions {
 
 /** What one call of {@link SearchTable.rebuildStems} did. */
 export interface RebuildResult {
-  /** The rows whose stems were rebuilt, in this call. */
+  /** The rows whose stems were rebuilt in this call. Rows gone through and left as they were don't count. */
   readonly rows: number;
   /** True when it stopped at `maxRows`: call again to go on. The index is current once it's false. */
   readonly more: boolean;
@@ -369,13 +370,27 @@ export interface Fingerprint {
   fingerprint: string;
   status: (stored: string | null | undefined) => IndexStatus;
   /**
+   * The package's languages whose rows need new stems, for a stored fingerprint that is `stems`: those
+   * whose outputVersion differs. Null when every row does: something else changed too, or it isn't known.
+   */
+  changed: (stored: string | null | undefined) => ReadonlySet<string> | null;
+  /**
    * What to store while a rebuild is part way: it has done the rows up to the id `after`, or, when
    * that is undefined, it has started. Null for an id that can't be stored.
    */
-  progress: (after: SqlValue | undefined) => string | null;
-  /** The last id a stored, unfinished rebuild to this same fingerprint had done, or undefined. */
-  resumeAfter: (stored: string | null | undefined) => SqlValue | undefined;
+  progress: (after: SqlValue | undefined, only: ReadonlySet<string> | null) => string | null;
+  /**
+   * For a stored, unfinished rebuild to this same fingerprint: the last id done, undefined when it
+   * had only started, and the languages it rebuilds. Undefined for anything else.
+   */
+  unfinished: (stored: string | null | undefined) => { after: SqlValue | undefined; only: ReadonlySet<string> | null } | undefined;
 }
+
+/**
+ * The analyzer version when output versions began, with every language at 1. Its fingerprints don't
+ * say so, to stay as they were stored before; later ones list the languages above 1.
+ */
+const FIRST_ANALYZER = 'fts5-stem-3+snowball-3.2.1';
 
 /**
  * The fingerprint of a search table, and what a stored one means for it. `table` holds what only a
@@ -384,9 +399,16 @@ export interface Fingerprint {
  * While a rebuild is part way, the stored value is `table` and a `rebuild` key: the fingerprint it is
  * rebuilding to, and how far it got. That is `stems` to every version of the package, the one that
  * wrote the old stems included, since the table then holds both.
+ *
+ * `analyzer` and `languages` are this package's own; the tests pass others.
  */
-export const fingerprintOf = (stems: Record<string, unknown>, table: Record<string, unknown>): Fingerprint => {
-  const fingerprint = JSON.stringify({ analyzer: ANALYZER_VERSION, ...stems, ...table });
+export const fingerprintOf = (
+  stems: Record<string, unknown>,
+  table: Record<string, unknown>,
+  analyzer = ANALYZER_VERSION,
+  languages = OUTPUT_VERSIONS,
+): Fingerprint => {
+  const fingerprint = JSON.stringify({ analyzer, ...(analyzer !== FIRST_ANALYZER && { languages }), ...stems, ...table });
   const parse = (stored: string): Record<string, unknown> | null => {
     try {
       const parsed = JSON.parse(stored);
@@ -395,24 +417,36 @@ export const fingerprintOf = (stems: Record<string, unknown>, table: Record<stri
       return null;
     }
   };
+  const has = (parsed: Record<string, unknown>, part: Record<string, unknown>) =>
+    Object.entries(part).every(([k, v]) => JSON.stringify(parsed[k]) === JSON.stringify(v));
   const status = (stored: string | null | undefined): IndexStatus => {
     if (stored === fingerprint) return 'current';
     if (stored === null || stored === undefined) return 'stems';
     const parsed = parse(stored);
-    return parsed && Object.entries(table).every(([k, v]) => JSON.stringify(parsed[k]) === JSON.stringify(v)) ? 'stems' : 'table';
+    return parsed && has(parsed, table) ? 'stems' : 'table';
+  };
+  const changed = (stored: string | null | undefined) => {
+    const parsed = stored ? parse(stored) : null;
+    if (!parsed || !has(parsed, stems)) return null;
+    const before = (parsed.languages ?? (parsed.analyzer === FIRST_ANALYZER ? {} : null)) as Record<string, number> | null;
+    if (!before) return null;
+    return new Set([...Object.keys(before), ...Object.keys(languages)].filter((code) => (before[code] ?? 1) !== (languages[code] ?? 1)));
   };
   // JSON has no bigint, and a number would lose the digits of a large one.
-  const progress = (after: SqlValue | undefined) => {
+  const progress = (after: SqlValue | undefined, only: ReadonlySet<string> | null) => {
     const id = typeof after === 'bigint' ? { bigint: String(after) } : after;
     if (after !== undefined && typeof after !== 'bigint' && typeof after !== 'string' && !Number.isFinite(after)) return null;
-    return JSON.stringify({ ...table, rebuild: { to: fingerprint, after: id } });
+    return JSON.stringify({ ...table, rebuild: { to: fingerprint, after: id, ...(only && { only: [...only] }) } });
   };
-  const resumeAfter = (stored: string | null | undefined): SqlValue | undefined => {
-    const rebuild = (stored ? parse(stored)?.rebuild : undefined) as { to?: string; after?: SqlValue | { bigint: string } } | undefined;
-    if (rebuild?.to !== fingerprint || rebuild.after === null || rebuild.after === undefined) return undefined;
-    return typeof rebuild.after === 'object' ? BigInt(rebuild.after.bigint) : rebuild.after;
+  const unfinished = (stored: string | null | undefined) => {
+    const rebuild = (stored ? parse(stored)?.rebuild : undefined) as
+      | { to?: string; after?: SqlValue | { bigint: string }; only?: string[] }
+      | undefined;
+    if (rebuild?.to !== fingerprint) return undefined;
+    const after = rebuild.after && typeof rebuild.after === 'object' ? BigInt(rebuild.after.bigint) : (rebuild.after ?? undefined);
+    return { after, only: rebuild.only ? new Set(rebuild.only) : null };
   };
-  return { fingerprint, status, progress, resumeAfter };
+  return { fingerprint, status, changed, progress, unfinished };
 };
 
 /** The space-separated language codes recorded with a row, or null for none. */
@@ -449,6 +483,8 @@ const storedFingerprint = async (runner: SqlRunner, { readFingerprintSql }: Pick
   return typeof value === 'string' ? value : null;
 };
 
+const PACKAGE_CODES: ReadonlySet<string> = /* @__PURE__ */ new Set(LANGUAGE_CODES);
+
 const positive = (name: string, value: number) => {
   if (!Number.isInteger(value) || value < 1) throw new RangeError(`${name} must be a positive integer, got ${value}`);
 };
@@ -458,9 +494,12 @@ const positive = (name: string, value: number) => {
  * records the fingerprint. With each batch it records how far it got, so a call that was cut short,
  * or stopped at `maxRows`, is taken up by the next one. No row changes while the table is recorded as
  * current, for this version or another: that is written in the batch's own transaction or, where the
- * runner has none, before the first row. `known` is the recorded fingerprint, if the caller has read it.
+ * runner has none, before the first row.
+ *
+ * `upgradeFrom` is the recorded fingerprint when upgrading: rows in none of the languages that
+ * changed since are then left as they are. Without it, every row is rebuilt.
  */
-export const rebuildRows = async (runner: SqlRunner, sql: RebuildSql, options: RebuildOptions, known?: string | null): Promise<RebuildResult> => {
+export const rebuildRows = async (runner: SqlRunner, sql: RebuildSql, options: RebuildOptions, upgradeFrom?: string | null): Promise<RebuildResult> => {
   const { languages, batchSize = 100, maxRows, restart = false } = options;
   positive('batchSize', batchSize);
   if (maxRows !== undefined) positive('maxRows', maxRows);
@@ -470,31 +509,44 @@ export const rebuildRows = async (runner: SqlRunner, sql: RebuildSql, options: R
     return language;
   };
   const write = sql.writeFingerprintSql();
-  const stored = known === undefined ? await storedFingerprint(runner, sql) : known;
+  const upgrading = upgradeFrom !== undefined;
+  const stored = upgrading ? upgradeFrom : await storedFingerprint(runner, sql);
   if (sql.fingerprint.status(stored) === 'table') {
     throw new Error(`${sql.name} was created with other columns or another tokenizer: it needs a new table, which rebuilding stems doesn't make`);
   }
   // Keyset pagination: each batch starts after the last id of the one before.
-  let last = restart ? undefined : sql.fingerprint.resumeAfter(stored);
-  const started = { sql: write.sql, params: [sql.name, sql.fingerprint.progress(undefined) as string] };
-  let marked = last !== undefined;
+  const earlier = restart ? undefined : sql.fingerprint.unfinished(stored);
+  // A rebuild of every row doesn't go on from an upgrade that was leaving some rows as they were.
+  const resumed = upgrading || !earlier?.only ? earlier : undefined;
+  let last = resumed?.after;
+  const only = resumed ? resumed.only : upgrading ? sql.fingerprint.changed(stored) : null;
+  // A language of the application's own has no version here, and its words go through this package's
+  // normalization too, so its rows count as changed.
+  const isChanged = (code: string) => only?.has(code) || !PACKAGE_CODES.has(code);
+  const started = { sql: write.sql, params: [sql.name, sql.fingerprint.progress(undefined, only) as string] };
+  let marked = resumed !== undefined;
+  // Rows gone through, and rows rebuilt.
   let count = 0;
+  let rebuilt = 0;
   for (;;) {
     const limit = Math.min(batchSize, (maxRows ?? Number.POSITIVE_INFINITY) - count);
     const rows = await (last === undefined ? runner.all(sql.first, [limit]) : runner.all(sql.next, [last, limit]));
     if (!rows.length) break;
-    const statements: { sql: string; params: SqlValue[] }[] = rows.map((row) => {
+    const statements: { sql: string; params: SqlValue[] }[] = rows.flatMap((row) => {
       const recorded = row[sql.languageColumn];
-      const rowLanguages = typeof recorded === 'string' ? recorded.split(' ').filter(Boolean).map(byCode) : [];
+      const codes = typeof recorded === 'string' ? recorded.split(' ').filter(Boolean) : [];
+      if (only && !codes.some(isChanged)) return [];
+      const rowLanguages = codes.map(byCode);
       const text = sql.columns.map((c) => {
         const v = row[c];
         return typeof v === 'string' ? v : null;
       });
-      return { sql: sql.update, params: [...sql.values(rowLanguages, text), row.id, recorded, ...sql.columns.map((c) => row[c])] as SqlValue[] };
+      return [{ sql: sql.update, params: [...sql.values(rowLanguages, text), row.id, recorded, ...sql.columns.map((c) => row[c])] as SqlValue[] }];
     });
+    rebuilt += statements.length;
     last = rows[rows.length - 1]?.id as SqlValue;
     const finished = rows.length < limit;
-    const progress = sql.fingerprint.progress(last);
+    const progress = sql.fingerprint.progress(last, only);
     if (progress === null && maxRows !== undefined) throw new RangeError(`maxRows needs ids that are numbers or strings, and ${sql.name} has others`);
     // Ids that can't be stored: only that it has started.
     statements.push(finished ? write : progress === null ? started : { sql: write.sql, params: [sql.name, progress] });
@@ -505,14 +557,14 @@ export const rebuildRows = async (runner: SqlRunner, sql: RebuildSql, options: R
       for (const s of statements) await runner.run(s.sql, s.params);
     }
     count += rows.length;
-    if (finished) return { rows: count, more: false };
-    if (count === maxRows) return { rows: count, more: true };
+    if (finished) return { rows: rebuilt, more: false };
+    if (count === maxRows) return { rows: rebuilt, more: true };
   }
   await runner.run(write.sql, write.params);
-  return { rows: count, more: false };
+  return { rows: rebuilt, more: false };
 };
 
-/** Reads the stored fingerprint and, if the status is `stems`, rebuilds. */
+/** Reads the stored fingerprint and, if the status is `stems`, rebuilds the rows that need it. */
 export const upgradeWith = async (runner: SqlRunner, sql: RebuildSql, options: RebuildOptions): Promise<UpgradeResult> => {
   const stored = await storedFingerprint(runner, sql);
   const status = sql.fingerprint.status(stored);

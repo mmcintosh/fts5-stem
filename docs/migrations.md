@@ -157,12 +157,12 @@ import { d1Runner } from 'fts5-stem';
 const { status, rows } = await docs.upgrade(d1Runner(env.DB), { languages: [spanish, german] });
 ```
 
-A release that changes what is stored, the stems or, on PostgreSQL and MySQL, how words are written, says so at the top of its changelog entry. `upgrade()` then rebuilds in place; until it has, searches still run, and only the words whose stems or folding changed can be missed. Chinese, Japanese and Thai are split into words by the runtime's `Intl.Segmenter`, so a runtime upgrade can also split a few words differently: `rebuildStems()` with `restart: true` brings the index in line.
+A release that changes what is stored, the stems or, on PostgreSQL and MySQL, how words are written, says so at the top of its changelog entry. `upgrade()` then rebuilds in place, and where only some languages' stems changed, it rewrites only the rows in those; until it has, searches still run, and only the words whose stems or folding changed can be missed. Chinese, Japanese and Thai are split into words by the runtime's `Intl.Segmenter`, so a runtime upgrade can also split a few words differently: `rebuildStems()` with `restart: true` brings the index in line.
 
 `languages` lists every language the rows use. What `status` means:
 
 - `current`: nothing to do.
-- `stems`: the analyzer changed (on PostgreSQL and MySQL, also the form of the tsvector or search text), an earlier rebuild wasn't finished, or no fingerprint was recorded. `upgrade()` has rebuilt every row's stems in place, from its text and recorded languages, and recorded the new fingerprint. `rows` says how many this call rebuilt.
+- `stems`: the analyzer changed (on PostgreSQL and MySQL, also the form of the tsvector or search text), an earlier rebuild wasn't finished, or no fingerprint was recorded. `upgrade()` has rebuilt in place the stems of every row that needed it, from its text and recorded languages, and recorded the new fingerprint. `rows` says how many this call rebuilt.
 - `table`: the tokenizer or the columns changed, and `upgrade()` changed nothing: only a new table will do. Write a new migration that drops the table and its recorded fingerprint (the statements of `dropSql()`) and creates it again (the new `migrationSql()`), then refill it from your data.
 
 A Worker has no hook that runs on deploy: call `upgrade()` from an admin route or a scheduled handler. [examples/d1-demo](../examples/d1-demo) has an admin route that rebuilds its stems.
@@ -187,8 +187,23 @@ Until the last row is done, `status()` says `stems`, and rows not yet reached ke
 
 Pass `restart: true` to one call only. With `maxRows`, the calls after it go on without it; a call that always passes it starts over each time, and never finishes.
 
-Run one rebuild of a table at a time. Two at once, both rebuilding to the same version, only repeat work, but one with `restart: true` must have the table to itself, and two versions of the package that take turns on a table each start over.
+Run one rebuild of a table at a time. Two at once, both rebuilding to the same version, only repeat work, but `rebuildStems()`, or any call with `restart: true`, must have the table to itself, and two versions of the package that take turns on a table each start over.
 
-`rebuildStems()` does the same when the status is `current` too, and also goes on from where an unfinished rebuild stopped, unless `restart` is true. When the status is `table`, it throws.
+`maxRows` counts every row gone through, also those left as they are because their language didn't change. Rows in a language of your own are always rebuilt when the analyzer version changes: their words go through this package's normalization too.
+
+`rebuildStems()` rebuilds every row, also when the status is `current`, and goes on from where an unfinished rebuild stopped, unless `restart` is true. When the status is `table`, it throws.
+
+### A table of your own
+
+If you use `createAnalyzer()` and keep the stems in a table of your own, store each language's `outputVersion` with them. It is raised whenever that language's stems change, so after an upgrade of this package only the languages whose number differs need indexing again:
+
+```ts
+const { outputVersion } = createAnalyzer(spanish);
+if (stored.es !== outputVersion) await reindex('es'); // your own
+```
+
+`ANALYZER_VERSION` changes when any language's does. It also changes with a new Snowball release, which may leave every language's stems as they were.
+
+### Runners
 
 The ready-made runners are `d1Runner(env.DB)`, `durableObjectRunner(ctx.storage)` and `sqliteRunner(db)` for `node:sqlite`, `better-sqlite3` and `bun:sqlite`. For another client, a runner is two functions: `all(sql, params)` returns rows as objects, and `run(sql, params)` runs a statement. An optional third, `batch(statements)`, runs a list of `{ sql, params }` in one transaction; with it, a word list's `refresh()` writes only what changed to the list's index, instead of filling the index again.

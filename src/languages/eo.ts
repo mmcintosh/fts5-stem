@@ -11,5 +11,6 @@ export const esperanto: Language = {
   code: 'eo',
   name: 'Esperanto',
   algorithm: 'esperanto',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

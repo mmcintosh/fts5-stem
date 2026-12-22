@@ -116,7 +116,7 @@ export interface PostgresTable<C extends string = string> {
    * earlier call stopped, if one did: see {@link RebuildOptions}.
    */
   rebuildStems(runner: SqlRunner, options: RebuildOptions): Promise<RebuildResult>;
-  /** Reads the stored fingerprint and, if the status is `stems`, rebuilds the tsvectors in place. */
+  /** Reads the stored fingerprint and, if the status is `stems`, rebuilds in place the tsvectors that need it: see {@link SearchTable.upgrade}. */
   upgrade(runner: SqlRunner, options: RebuildOptions): Promise<UpgradeResult>;
   /** The tsvector for one row, as text for a `::tsvector` parameter, given its text values in column order. */
   searchVector(languages: Languages, values: readonly TextInput[]): string;

@@ -11,5 +11,6 @@ export const sesotho: Language = {
   code: 'st',
   name: 'Sesotho',
   algorithm: 'sesotho',
+  outputVersion: 1,
   createStemmer: () => new Stemmer(),
 };

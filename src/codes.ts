@@ -73,3 +73,6 @@ export const LANGUAGE_ALIASES: Readonly<Record<string, LanguageCode>> = {
   hr: 'sr',
   bs: 'sr',
 };
+
+/** The languages whose outputVersion is above 1, for the search tables' fingerprints, without importing any language. */
+export const OUTPUT_VERSIONS: Readonly<Record<string, number>> = {};
