@@ -296,7 +296,10 @@ export function defineMysqlTable<const C extends string>(options: MysqlTableOpti
     languageColumn,
     first: `${select} ORDER BY ${idColumn} LIMIT ?`,
     next: `${select} WHERE ${idColumn} > ? ORDER BY ${idColumn} LIMIT ?`,
-    update: `UPDATE ${name} SET ${searchColumn} = ? WHERE ${idColumn} = ?`,
+    // As bytes: a collation can hold two different texts equal.
+    update: `UPDATE ${name} SET ${searchColumn} = ? WHERE ${idColumn} = ?${[languageColumn, ...columns]
+      .map((c) => ` AND CAST(CONVERT(${c} USING utf8mb4) AS BINARY) <=> CAST(CONVERT(? USING utf8mb4) AS BINARY)`)
+      .join('')}`,
     values: (languages: readonly Language[], text: readonly (string | null)[]) => [searchText(languages, text)],
     readFingerprintSql,
     writeFingerprintSql,

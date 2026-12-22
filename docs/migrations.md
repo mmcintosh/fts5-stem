@@ -183,8 +183,12 @@ export default {
 
 On D1, each batch is two queries, a read and one `batch()`, and a Worker request may run 50 queries on the Free plan and 1,000 on Paid ([D1's limits](https://developers.cloudflare.com/d1/platform/limits/)). At the default `batchSize`, `maxRows: 2000` stays within the Free plan's limit, and `maxRows: 40000` within Paid's, with some to spare for the request's own queries.
 
-Until the last row is done, `status()` says `stems`, and rows not yet reached keep their old stems. Rows can be added, changed and deleted in the meantime, as long as that is done with the new version of the package. If the old version was put back for a while, and wrote rows, after a rebuild had begun, start over: `rebuildStems()` with `restart: true`.
+Until the last row is done, `status()` says `stems`, and rows not yet reached keep their old stems. Rows can be added, changed and deleted in the meantime, as long as that is done with the new version of the package: a row changed while its batch is being worked out keeps the stems it was written with. If the old version was put back for a while after a rebuild had begun, and wrote rows or ran `upgrade()` or `rebuildStems()`, start over with `restart: true`.
 
-`rebuildStems()` does the same whatever the status, and also goes on from where an unfinished rebuild stopped, unless `restart` is true.
+Pass `restart: true` to one call only. With `maxRows`, the calls after it go on without it; a call that always passes it starts over each time, and never finishes.
+
+Run one rebuild of a table at a time. Two at once, both rebuilding to the same version, only repeat work, but one with `restart: true` must have the table to itself, and two versions of the package that take turns on a table each start over.
+
+`rebuildStems()` does the same when the status is `current` too, and also goes on from where an unfinished rebuild stopped, unless `restart` is true. When the status is `table`, it throws.
 
 The ready-made runners are `d1Runner(env.DB)`, `durableObjectRunner(ctx.storage)` and `sqliteRunner(db)` for `node:sqlite`, `better-sqlite3` and `bun:sqlite`. For another client, a runner is two functions: `all(sql, params)` returns rows as objects, and `run(sql, params)` runs a statement. An optional third, `batch(statements)`, runs a list of `{ sql, params }` in one transaction; with it, a word list's `refresh()` writes only what changed to the list's index, instead of filling the index again.

@@ -3,6 +3,9 @@
 ## Unreleased
 
 - **A rebuild can stop and go on.** `upgrade()` and `rebuildStems()`, on all three tables, record how far they got with each batch, so a call that is cut short (a query limit, a crash, a deploy) is taken up by the next one instead of starting over. The new `maxRows` stops a call after that many rows, and `more` in the result says there is more to do, so a Worker can rebuild a table of any size over several requests; [docs/migrations.md](docs/migrations.md#large-tables) has an example. `restart: true` starts from the first row.
+- **Fixed: a row changed during a rebuild could be left with its old text's stems.** `upgrade()` and `rebuildStems()` read a batch of rows and then write their stems. A row that the application changed in between got the stems of the text it no longer had. A row is now updated only if it still has the text and languages it was read with.
+- **Fixed: a rebuild cut short could go unnoticed.** Nothing recorded that one had begun, so if it failed and the earlier version of the package was put back, that version could report the table as `current` with some new stems in it. The start is now recorded before any row changes, or together with the first rows.
+- **Changed:** `rebuildStems()` throws when `status()` is `table`. It used to record the new fingerprint, which hid that the table needs to be created again.
 - **Changed:** `rebuildStems()` returns `{ rows, more }`, where it returned the number of rows. `upgrade()`'s result gains `more`.
 
 ## 0.1.0-alpha.8 (2026-12-21)
