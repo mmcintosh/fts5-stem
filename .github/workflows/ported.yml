@@ -29,20 +29,20 @@ jobs:
         run: |
           stale=0
           pinned=$(sed -n "s/^const LUCENE = '\(.*\)';/\1/p" tools/vendor-ported.mjs)
-          latest=$(curl -fsS https://repo1.maven.org/maven2/org/apache/lucene/lucene-core/maven-metadata.xml | sed -n 's|.*<release>\(.*\)</release>.*|\1|p')
+          latest=$(curl -fsS --retry 4 --retry-delay 15 https://repo1.maven.org/maven2/org/apache/lucene/lucene-core/maven-metadata.xml | sed -n 's|.*<release>\(.*\)</release>.*|\1|p')
           echo "Lucene: pinned $pinned, latest $latest"
           if [ "$latest" != "$pinned" ]; then
             echo "::warning::Lucene $latest is released; the ports follow $pinned (tools/vendor-ported.mjs). Albanian may be in it."
             stale=1
           fi
           pinned=$(sed -n "s/^const SLOVENIAN = '\(.*\)';/\1/p" tools/vendor-ported.mjs)
-          latest=$(curl -fsS https://raw.githubusercontent.com/oramasearch/orama/main/packages/stemmers/lib/sl.js | sha256sum | cut -c1-64)
+          latest=$(curl -fsS --retry 4 --retry-delay 15 https://raw.githubusercontent.com/oramasearch/orama/main/packages/stemmers/lib/sl.js | sha256sum | cut -c1-64)
           if [ "$latest" != "$pinned" ]; then
             echo "::warning::Orama's Slovenian stemmer changed on main; the port follows the pinned commit (tools/vendor-ported.mjs)"
             stale=1
           fi
           pinned=$(grep -A1 "SlovakStemmer.java':" tools/vendor-ported.mjs | sed -n "s/^ *'\([0-9a-f]\{64\}\)',$/\1/p")
-          latest=$(curl -fsS https://raw.githubusercontent.com/wikimedia/search-extra/master/opensearch-extra-analysis-slovak/src/main/java/org/wikimedia/search/extra/analysis/slovak/SlovakStemmer.java | sha256sum | cut -c1-64)
+          latest=$(curl -fsS --retry 4 --retry-delay 15 https://raw.githubusercontent.com/wikimedia/search-extra/master/opensearch-extra-analysis-slovak/src/main/java/org/wikimedia/search/extra/analysis/slovak/SlovakStemmer.java | sha256sum | cut -c1-64)
           if [ -z "$pinned" ] || [ "$latest" != "$pinned" ]; then
             echo "::warning::Wikimedia's Slovak stemmer changed on master; the port follows the pinned commit (tools/vendor-ported.mjs)"
             stale=1

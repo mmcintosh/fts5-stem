@@ -67,10 +67,28 @@ const PORTS = {
 const work = mkdtempSync(join(tmpdir(), 'ported-'));
 process.on('exit', () => rmSync(work, { recursive: true, force: true }));
 const sha256 = (bytes) => createHash('sha256').update(bytes).digest('hex');
+// A server that is busy (Maven Central answers 429 to shared CI addresses) or drops the connection is asked
+// again, after 5, 15, 45 and 90 seconds. Anything else, such as a 404, fails at once.
+const WAITS = [5, 15, 45, 90];
+const download = async (url) => {
+  for (let i = 0; ; i++) {
+    let problem;
+    try {
+      const res = await fetch(url);
+      if (res.ok) return Buffer.from(await res.arrayBuffer());
+      problem = `HTTP ${res.status}`;
+      if (res.status !== 429 && res.status < 500) throw Object.assign(new Error(`${url}: ${problem}`), { final: true });
+    } catch (error) {
+      if (error.final) throw error;
+      problem ??= error.cause?.message ?? error.message;
+    }
+    if (i === WAITS.length) throw new Error(`${url}: ${problem}, after ${i + 1} tries`);
+    console.log(`    ${url}: ${problem}; trying again in ${WAITS[i]} s`);
+    await new Promise((resolve) => setTimeout(resolve, WAITS[i] * 1000));
+  }
+};
 const fetchPinned = async (url, hash, file) => {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  const bytes = Buffer.from(await res.arrayBuffer());
+  const bytes = await download(url);
   if (sha256(bytes) !== hash) throw new Error(`${url}: SHA-256 ${sha256(bytes)}, expected ${hash}`);
   mkdirSync(join(file, '..'), { recursive: true });
   writeFileSync(file, bytes);
