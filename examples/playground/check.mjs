@@ -4,10 +4,11 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { POSTCARDS } from './src/postcards.js';
 import { UI } from './src/ui.js';
 
 const DIST = path.join(import.meta.dirname, 'dist');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.webp': 'image/webp' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.wasm': 'application/wasm', '.webp': 'image/webp' };
 const HEADERS = Object.fromEntries(fs.readFileSync(path.join(DIST, '_headers'), 'utf8').split('\n').filter((l) => l.startsWith('  ')).map((l) => l.trim().split(/: (.*)/).slice(0, 2)));
 const server = http.createServer((req, res) => {
   const name = path.normalize(new URL(req.url, 'http://localhost').pathname).replace(/\/$/, '/index.html');
@@ -37,6 +38,9 @@ else {
   // Each language of the page has every sentence, with the same places to fill in.
   const shape = (ui) => Object.entries(ui).map(([key, v]) => [key, Array.isArray(v) ? v.length : (v.match(/\{\w+\}/g) ?? []).sort()]);
   check('the page is complete in each of its languages', Object.keys(UI).filter((l) => JSON.stringify(shape(UI[l])) !== JSON.stringify(shape(UI.en))), []);
+  // Each of them also has every card, except the cards already in that language.
+  const cardsIn = (l) => Object.keys(JSON.parse(fs.readFileSync(path.join(DIST, 'translations', `${l}.json`), 'utf8'))).sort();
+  check('every card is translated into each of them', Object.keys(UI).filter((l) => l !== 'en' && cardsIn(l).join() !== POSTCARDS.filter((c) => (c.as ?? c.lang) !== l).map((c) => c.photo).sort().join()), []);
   try {
     const page = await browser.newPage({ locale: 'en-GB' });
     const errors = [];
@@ -75,6 +79,7 @@ else {
       await page.waitForTimeout(200);
       check(`the page in ${l}, with the search kept`, await heading(), [l, l === 'ar' ? 'rtl' : 'ltr', UI[l].title, l, 6]);
     }
+    check('and the cards translated, but for the Spanish ones', await page.$$eval('.card .translation', (l) => [l.length, l.every((e) => e.lang === 'es')]), [4, true]);
     await page.reload();
     await page.waitForSelector('html[data-ready]');
     check('and after a reload', await heading(), ['es', 'ltr', UI.es.title, 'es', 6]);

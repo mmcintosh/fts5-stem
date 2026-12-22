@@ -15,8 +15,9 @@ For comparison, each search of plain words also says how many cards SQLite finds
 | File | What it does |
 |---|---|
 | `src/app.js` | The page: fills the table, searches it, and shows the results as text, never as HTML |
-| `src/postcards.js` | The cards: short texts written for this example, each with an English translation |
+| `src/postcards.js` | The cards: short texts written for this example, each with what it says in English |
 | `src/ui.js` | The page's own words, in each of its 12 languages |
+| `src/translations/` | What each card says, in each of those languages but English |
 | `src/photos/`, `PHOTOS.md` | A picture for each card, and where each came from |
 | `build.mjs` | Builds the page into `dist/` |
 | `check.mjs` | Opens the built page in headless Chrome and tries it. CI runs it |
@@ -41,7 +42,7 @@ Then open http://127.0.0.1:8797. `node check.mjs` on its own runs the checks, an
 
 Add it to `src/postcards.js`. Its picture is a 600 by 400 WebP file in `src/photos/`, with a row in `PHOTOS.md` and the same source and its terms in the file's XMP metadata; `check.mjs` checks all of these.
 
-To make the page readable in another language, add its text to `src/ui.js`; it then appears in the page's language menu. The cards' English translations stay in English.
+To make the page readable in another language, add its text to `src/ui.js` and the cards' translations to `src/translations/`; it then appears in the page's language menu.
 
 Corrections to the cards and the page's text from people who speak the languages are very welcome.
 

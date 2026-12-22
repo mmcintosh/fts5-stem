@@ -51,7 +51,7 @@ search { display: block; position: sticky; top: 0; z-index: 1; background: var(-
 .card h3 { margin: 0; font: 600 1.15rem/1.3 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; align-self: center; }
 .card .stamp { border: 2px dotted var(--red); color: var(--red); padding: .3rem .5rem; font-size: .78rem; line-height: 1.2; align-self: start; }
 .card .message { grid-column: 1 / -1; margin: 0; font-size: 1.08rem; overflow-wrap: anywhere; }
-.card .english { grid-column: 1 / -1; margin: 0; }
+.card .translation { grid-column: 1 / -1; margin: 0; }
 .card .why { grid-column: 1 / -1; margin-top: auto; border-top: 1px solid var(--line); padding-top: .55rem; font-size: .9rem; }
 .card.wide-why { align-content: stretch; grid-template-rows: auto auto auto auto 1fr; }
 mark { background: var(--hit); color: inherit; border-radius: 2px; padding: 0 .1em; }

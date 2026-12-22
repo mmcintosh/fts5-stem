@@ -26,6 +26,14 @@ let ui = [asked, ...navigator.languages.map((l) => l.split('-')[0]), 'en'].find(
 /** Whether to keep it in the address: not when it's only what the browser asks for. */
 let chosenUi = ui === asked;
 
+/** What each card says, in the page's language: English is in postcards.js, the others in files of their own. */
+let translations = {};
+async function loadTranslations() {
+  const wanted = ui;
+  const found = wanted === 'en' ? {} : await fetch(`translations/${wanted}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (wanted === ui) translations = found;
+}
+
 /** A sentence of the page as nodes, with its {places} filled in. */
 const fill = (key, values = {}) => UI[ui][key].split(/\{(\w+)\}/).map((part, i) => (i % 2 ? values[part] : part)).filter((part) => part !== '');
 const text = (key, values) => fill(key, values).join('');
@@ -131,7 +139,8 @@ function cardItem(id, marks, query) {
     el('span', { className: 'stamp' }, nameOf(card)),
     said('p', language, { className: 'message', ...(card.as && { lang: card.as }) }, ...inline(card.text)),
   );
-  if (card.en) item.append(el('p', { className: 'english soft', lang: 'en', dir: 'ltr' }, card.en));
+  const [meaning, as] = translations[card.photo] ? [translations[card.photo], ui] : ui === (card.as ?? card.lang) ? [] : [card.en, 'en'];
+  if (meaning) item.append(said('p', { code: as }, { className: 'translation soft' }, meaning));
   if (hits.length) item.append(whyMatched(language, hits, query));
   if (hits.length) item.classList.add('wide-why');
   return item;
@@ -188,6 +197,7 @@ async function search({ fix = true, typing = false } = {}) {
 function showStems() {
   const typed = $('stems-text').value;
   const language = byCode($('stems-lang').value);
+  Object.assign($('stems-text'), { lang: language.code, dir: RTL.has(language.code) ? 'rtl' : 'ltr' });
   const spans = analyzerFor(language).tokenSpans(typed);
   $('stems').replaceChildren(
     ...spans.slice(0, 60).map((s) => el('li', {}, said('bdi', language, {}, typed.slice(s.start, s.end)), stemCode(language, stemsOf(language, typed.slice(s.start, s.end)).join(' ')))),
@@ -236,7 +246,7 @@ async function start() {
   $('ui').append(...Object.keys(UI).map((code) => said('option', { code }, { value: code }, nameIn(code))));
   $('ui').value = ui;
   showUi();
-  const sqlite3 = await sqlite3InitModule();
+  const [sqlite3] = await Promise.all([sqlite3InitModule(), loadTranslations()]);
   db = new sqlite3.oo1.DB(':memory:');
   // SQLite's WebAssembly build has its own API: a runner written by hand, as for any other client.
   runner = {
@@ -258,7 +268,14 @@ async function start() {
   $('q').addEventListener('input', () => { $('clear').hidden = !$('q').value; clearTimeout(timer); timer = setTimeout(() => search({ typing: true }), 120); });
   $('form').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(timer); search(); });
   $('clear').addEventListener('click', () => { $('q').value = ''; clearTimeout(timer); search(); $('q').focus(); });
-  $('ui').addEventListener('change', () => { ui = $('ui').value; chosenUi = true; showUi(); showLanguages(); search(last); });
+  $('ui').addEventListener('change', async () => {
+    ui = $('ui').value;
+    chosenUi = true;
+    showUi();
+    showLanguages();
+    await loadTranslations();
+    search(last);
+  });
   $('lang').addEventListener('change', () => { clearTimeout(timer); search(); });
   $('stems-text').addEventListener('input', showStems);
   $('stems-lang').addEventListener('change', () => { $('stems-text').value = SAMPLES[$('stems-lang').value] ?? ''; showStems(); });
