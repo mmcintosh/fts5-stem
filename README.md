@@ -15,8 +15,8 @@ npm install fts5-stem@alpha
 It ships as ES modules and CommonJS, with TypeScript types. For Deno and Bun, it's also on [JSR](https://jsr.io/@mmcintosh/fts5-stem) as `@mmcintosh/fts5-stem`, as TypeScript source:
 
 ```sh
-deno add jsr:@mmcintosh/fts5-stem@^0.1.0-alpha.8
-bunx jsr add @mmcintosh/fts5-stem@^0.1.0-alpha.8
+deno add jsr:@mmcintosh/fts5-stem@^0.1.0-alpha.9
+bunx jsr add @mmcintosh/fts5-stem@^0.1.0-alpha.9
 ```
 
 Deno doesn't install a version less than a day old by default: for the first day after a release, set `"minimumDependencyAge": 0` in `deno.json`.
@@ -44,7 +44,7 @@ The API reference, every export with its types and documentation, is on [JSR](ht
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 9.8 KB with the table helpers, 10.3 KB with synonyms too and 12.6 KB with typo correction (10.6 KB with the PostgreSQL table instead, 11.2 KB with the MySQL one), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.8 KB together, and the eight ported stemmers 0.4 to 8.1 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.2 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 58 language entry points is 80 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 9.8 KB with the table helpers, 10.3 KB with synonyms too and 12.6 KB with typo correction (10.6 KB with the PostgreSQL table instead, 11.2 KB with the MySQL one), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.7 KB together, and the eight ported stemmers 0.3 to 8.1 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12 KB. Serbian, the largest, adds 12.2 KB, and the analyzer with all 58 language entry points is 80 KB.
 
 ## How it works
 
@@ -232,7 +232,7 @@ Each gain is significant (p < 0.001). The weighting chosen on MIRACL's train que
 - **Split words count as words.** "All words" requires each of them, "any word" needs one, `maxWords` counts them, and stop words are left out of them. The package has no stop word lists for these languages, but you can pass your own.
 - **A part of a longer word isn't found.** 搜尋引擎 (search engine) is one word, so a search for 搜尋 alone misses it, unless you search with `prefix: true`.
 - **Simplified and traditional Chinese are different words.** A search in one doesn't find text in the other.
-- **The same runtime should index and search**, or at least runtimes with similar versions. On 20,000 Wikipedia passages in each language, Node and Cloudflare Workers split every Thai one alike, and all but 7 Chinese and 2 Japanese ones. An update of the runtime's dictionaries may change a few words in the same way; `rebuildStems()` brings the index in line.
+- **The same runtime should index and search**, or at least runtimes with similar versions. On 20,000 Wikipedia passages in each language, Node and Cloudflare Workers split every Thai one alike, and all but 7 Chinese and 2 Japanese ones. An update of the runtime's dictionaries may change a few words in the same way; `rebuildStems()` with `restart: true` brings the index in line.
 - **Typos aren't corrected** in text without spaces.
 
 ### When the language isn't known
@@ -487,7 +487,7 @@ The alphas so far cover:
 - Slovak, ported from Wikimedia; Croatian, Bosnian and Malay through related stemmers; and twelve languages searched as written;
 - the FTS5 helpers, with default weights measured in fourteen languages;
 - search box syntax, search as you type, stop words and highlighting;
-- migrations and upgrades, with ready-made runners;
+- migrations and upgrades, with ready-made runners, rebuilds that go on from where they stopped, and a version for each language's stems;
 - choosing the language of untagged rows and queries, from a detector's scores;
 - correcting typos, from a list of the table's own words;
 - synonyms, from your own lists;
