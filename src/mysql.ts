@@ -227,6 +227,7 @@ const render = (node: Node): string => {
  */
 export function defineMysqlTable<const C extends string>(options: MysqlTableOptions<C>): MysqlTable<C> {
   const { name, idColumn = 'id', idType = 'BIGINT', languageColumn = 'lang', searchColumn = 'search', tag = true, weights } = options;
+  if (!Array.isArray(options.columns)) throw new TypeError('columns must be an array of column names');
   // A copy, so changing the caller's array later changes nothing here.
   const columns: readonly C[] = Object.freeze([...options.columns]);
   checkIdentifier('Table name', name);
@@ -263,7 +264,8 @@ export function defineMysqlTable<const C extends string>(options: MysqlTableOpti
     for (const [label, parts] of [[WORD, words], [STEM, stems]] as const) {
       parts.forEach((list, i) => {
         for (let r = 0; r < (repeats[i] as number); r++) {
-          for (const t of list) add(label, t);
+          // A word that folds to nothing still takes its place, as in FTS5 and PostgreSQL.
+          for (const t of list) label === WORD && !t ? out.push(GAP) : add(label, t);
           out.push(GAP);
         }
       });

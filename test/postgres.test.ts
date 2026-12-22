@@ -194,7 +194,7 @@ describe('PostgreSQL against FTS5, fuzzed', () => {
     [spanish, ['noche', 'Noches', 'nochecita', 'verano', 'VERANOS', 'había', 'habian', 'también', 'tambien', 'café', 'cafes', 'niño', 'ninos', 'de', 'la', 'e-mail', 'coche', 'auto']],
     [french, ["l'avion", 'avions', 'Avion', 'école', 'Écoles', 'ecole', 'été', 'ete', "aujourd'hui", "d'été", 'les', 'café']],
     [hindi, ['किताब', 'किताबें', 'पढ़ीं', 'पढ़ना', 'लड़का', 'लड़के', 'और']],
-    [german, ['Häuser', 'Haus', 'Hauses', 'über', 'Uber', 'Straße', 'strasse', 'Mädchen']],
+    [german, ['Häuser', 'Haus', 'Hauses', 'über', 'Uber', 'Straße', 'strasse', 'Mädchen', 'Haus🤣', '20₽', 'Preis₿']],
     [russian, ['столица', 'столицы', 'России', 'Россия', 'ёж', 'ежи', 'Ёлка']],
     [turkish, ['İstanbul', 'istanbul', 'ISTANBUL', 'kitaplar', 'kitap', 'ılık']],
     [arabic, ['الكتاب', 'كتب', 'مكتبة', 'الكتب']],

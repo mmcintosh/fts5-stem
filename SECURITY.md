@@ -17,4 +17,4 @@ The package builds SQL and search queries from what people type, so the things t
 - SQL injection: user input reaching SQL other than as a bound parameter, through `match()`, `rank()`, `orderBySql()`, the PostgreSQL and MySQL helpers, migrations or the runners.
 - Search syntax that lets a query read rows it shouldn't, or escape the table or columns it was built for.
 - Input that makes the analyzer, tokenizer or query parser take far longer than its size suggests (a regular expression or loop blowing up).
-- The release itself: a published version that doesn't match this repository's code. Each npm and JSR release carries provenance; see the README.
+- The release itself: a published version that doesn't match this repository's code. Each npm and JSR release carries provenance, which `npm audit signatures` and the package's JSR page show.

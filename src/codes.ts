@@ -62,6 +62,7 @@ export const LANGUAGE_CODES = [
   'yi',
 ] as const;
 
+/** The code of a language with its own entry point, such as `es`: one of {@link LANGUAGE_CODES}. */
 export type LanguageCode = (typeof LANGUAGE_CODES)[number];
 
 /** Subtags that select another language's stemmer, and the code they select. */

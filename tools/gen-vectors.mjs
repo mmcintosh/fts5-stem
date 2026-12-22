@@ -62,8 +62,9 @@ for (const language of languages) {
 
 const fold = EDGE.map((input) => [input, foldDiacritics(input)]);
 // Tokens as FTS5 stores them, which PostgreSQL's and MySQL's words must match: the edge cases, and
-// the letters FTS5 folds differently from JavaScript's toLowerCase.
-const FOLD_CASES = ['ΟΔΟΣ οδος οδοσ', 'µικρό ϐιβλίο ϑ ϕ ϖ ϰ ϱ ϵ ſ', 'ΠΡΩΤΕΪ́ΝΗ', 'İstanbul ẞ ǅ ﬃ', 'ᲡᲐᲥᲐᲠᲗᲕᲔᲚᲝ ᎠᏍᎦᏯ 𐓀𐓘', "L'été e-mail Ω"];
+// the letters FTS5 folds differently from JavaScript's toLowerCase, and characters newer than its
+// tables, which it keeps inside a token.
+const FOLD_CASES = ['great🤣 day, 20₽ \u2066x\u2069', 'ΟΔΟΣ οδος οδοσ', 'µικρό ϐιβλίο ϑ ϕ ϖ ϰ ϱ ϵ ſ', 'ΠΡΩΤΕΪ́ΝΗ', 'İstanbul ẞ ǅ ﬃ', 'ᲡᲐᲥᲐᲠᲗᲕᲔᲚᲝ ᎠᏍᎦᏯ 𐓀𐓘', "L'été e-mail Ω"];
 const tokens = [...EDGE, ...FOLD_CASES].map((input) => [input, tokenize(input).map((t) => [t.start, t.end, t.token])]);
 const stopKeys = EDGE.flatMap((s) => s.split(/\s+/)).filter(Boolean).map((w) => [w, stopWordKey(w)]);
 // A dynamic import: the lists are read by name, for every language that has one.

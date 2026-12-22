@@ -180,6 +180,7 @@ export interface SearchTable<C extends string = string> {
  */
 export function defineSearchTable<const C extends string>(options: SearchTableOptions<C>): SearchTable<C> {
   const { name, stemSuffix = '_stem', languageColumn = 'lang', tag = true, tokenizer = TOKENIZER } = options;
+  if (!Array.isArray(options.columns)) throw new TypeError('columns must be an array of column names');
   // A copy, so changing the caller's array later changes nothing here.
   const columns: readonly C[] = Object.freeze([...options.columns]);
   checkIdentifier('Table name', name);
@@ -220,7 +221,9 @@ export function defineSearchTable<const C extends string>(options: SearchTableOp
     for (const x of [...w, stemWeight]) {
       if (!Number.isFinite(x) || x < 0) throw new RangeError(`Weights must be finite and not negative, got ${x}`);
     }
-    return `bm25(${name}, ${[...w, ...w.map((x) => x * stemWeight)].join(', ')})`;
+    const all = [...w, ...w.map((x) => x * stemWeight)];
+    if (!all.every(Number.isFinite)) throw new RangeError('Weights times stemWeight must be finite');
+    return `bm25(${name}, ${all.join(', ')})`;
   };
 
   const select = `SELECT rowid AS id, ${[...columns, languageColumn].join(', ')} FROM ${name}`;

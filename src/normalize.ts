@@ -104,8 +104,8 @@ const lowersInFts5 = (cp: number) => {
  * A token as FTS5's unicode61 tokenizer stores it under {@link TOKENIZER}: lowercased as FTS5
  * lowercases, with the letters it folds folded, and accents removed as {@link foldDiacritics}
  * removes them. Two tokens FTS5 treats as the same give the same string here. For one token, as
- * {@link tokenize} finds them; checked against SQLite for every letter, and for Latin and Greek
- * letters followed by a mark. The same on every runtime, whatever its Unicode version.
+ * {@link tokenize} finds them; checked against SQLite for every code point, and for the Latin and
+ * Greek letters up to U+03FF followed by each mark from U+0300 to U+036F. The same on every runtime, whatever its Unicode version.
  */
 export function foldToken(token: string): string {
   // NFC first, as the text is stored, and only then: FTS5 folds one code point at a time, so a

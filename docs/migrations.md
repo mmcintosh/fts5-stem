@@ -80,8 +80,15 @@ export async function up(db: Kysely<unknown>) {
   for (const s of statements) await sql.raw(s).execute(db);
 }
 
+// docs.dropSql(), when this migration was written: the table, and its recorded fingerprint.
+const dropStatements = [
+  'DROP TABLE IF EXISTS docs_fts',
+  'CREATE TABLE IF NOT EXISTS fts5_stem_meta …',
+  "DELETE FROM fts5_stem_meta WHERE name = 'docs_fts'",
+];
+
 export async function down(db: Kysely<unknown>) {
-  await sql.raw('DROP TABLE IF EXISTS docs_fts').execute(db);
+  for (const s of dropStatements) await sql.raw(s).execute(db);
 }
 ```
 
@@ -158,6 +165,8 @@ A release that changes what is stored, the stems or, on PostgreSQL and MySQL, ho
 - `stems`: the analyzer changed (on PostgreSQL and MySQL, also the form of the tsvector or search text), or no fingerprint was recorded. `upgrade()` has rebuilt every row's stems in place, from its text and recorded languages, and recorded the new fingerprint. `rows` says how many.
 - `table`: the tokenizer or the columns changed, and `upgrade()` changed nothing: only a new table will do. Write a new migration that drops the table and its recorded fingerprint (the statements of `dropSql()`) and creates it again (the new `migrationSql()`), then refill it from your data.
 
-A Worker has no hook that runs on deploy: call `upgrade()` from an admin route or a scheduled handler. [examples/d1-demo](../examples/d1-demo) has an admin route that rebuilds its stems. `rebuildStems()`, which `upgrade()` uses, reads and writes `batchSize` rows at a time (100 by default) and goes through the whole table in one call.
+A Worker has no hook that runs on deploy: call `upgrade()` from an admin route or a scheduled handler. [examples/d1-demo](../examples/d1-demo) has an admin route that rebuilds its stems. `rebuildStems()`, which `upgrade()` uses, reads and writes `batchSize` rows at a time (100 by default) and goes through the whole table in one call. If it stops part way, run it again: it starts over.
+
+On D1, each batch is two queries, a read and one `batch()`, and a Worker request may run 50 queries on the Free plan and 1,000 on Paid ([D1's limits](https://developers.cloudflare.com/d1/platform/limits/)). At the default `batchSize`, one call can rebuild about 2,400 rows on Free and 49,000 on Paid. For a larger table, raise `batchSize`: 1,000 rows a batch covers about 490,000 rows on Paid. Batches that large haven't been timed on D1, and D1 gives a `batch()` 30 seconds.
 
 The ready-made runners are `d1Runner(env.DB)`, `durableObjectRunner(ctx.storage)` and `sqliteRunner(db)` for `node:sqlite`, `better-sqlite3` and `bun:sqlite`. For another client, a runner is two functions: `all(sql, params)` returns rows as objects, and `run(sql, params)` runs a statement. An optional third, `batch(statements)`, runs a list of `{ sql, params }` in one transaction; with it, a word list's `refresh()` writes only what changed to the list's index, instead of filling the index again.

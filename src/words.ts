@@ -58,7 +58,7 @@ export interface WordList {
    * then new words aren't suggested; words that are gone never are.
    *
    * It reads the whole index, in steps with a rest after each, so that searches can run in between,
-   * and writes only what changed. On D1 a million rows took about 40 seconds. If it fails part way, the list stays usable: run it again.
+   * and writes only what changed. On D1 a million rows took 18 to 44 seconds. If it fails part way, the list stays usable: run it again.
    */
   refresh(runner: SqlRunner): Promise<void>;
   /**
