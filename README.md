@@ -15,8 +15,8 @@ npm install fts5-stem@alpha
 It ships as ES modules and CommonJS, with TypeScript types. For Deno and Bun, it's also on [JSR](https://jsr.io/@mmcintosh/fts5-stem) as `@mmcintosh/fts5-stem`, as TypeScript source:
 
 ```sh
-deno add jsr:@mmcintosh/fts5-stem@^0.1.0-alpha.7
-bunx jsr add @mmcintosh/fts5-stem@^0.1.0-alpha.7
+deno add jsr:@mmcintosh/fts5-stem@^0.1.0-alpha.8
+bunx jsr add @mmcintosh/fts5-stem@^0.1.0-alpha.8
 ```
 
 Imports from JSR name `@mmcintosh/fts5-stem` where the examples here have `fts5-stem`, and the same entry points: `@mmcintosh/fts5-stem/es`.
@@ -42,7 +42,7 @@ The API reference, every export with its types and documentation, is on [JSR](ht
 - Stop word lists for 20 languages, from Snowball and from Jacques Savoy (Arabic, Persian, Hindi). They are opt-in, for faster "any word" queries.
 - Script-aware normalization. Arabic letters typed on Persian or Urdu keyboards, and the Hindi and Nepali nukta, are normalized before stemming, since Snowball's own stemmers don't unify them.
 - Test vectors for ports. [vectors/vectors.json](vectors) holds inputs and this package's outputs for every step, from stemming to MATCH expressions and highlights, so a port to PHP, Python, Go or Rust can prove it matches exactly. CI keeps it current.
-- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.0 KB with the table helpers, 7.5 KB with synonyms too and 9.4 KB with typo correction (7.8 KB with the PostgreSQL table instead, 8.6 KB with the MySQL one), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the eight ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.0 KB. Serbian, the largest, adds 12.0 KB, and the analyzer with all 58 entry points is 80 KB.
+- Only the languages you use, with one entry point per language. Measured by bundling the built package with esbuild, minified and gzipped, the analyzer is 1.3 KB, or 7.9 KB with the table helpers, 8.4 KB with synonyms too and 10.7 KB with typo correction (8.7 KB with the PostgreSQL table instead, 9.3 KB with the MySQL one), and a typical language adds 1.6 to 3 KB. Chinese, Japanese and Thai add 0.9 KB together, and the eight ported stemmers 0.4 to 8.3 KB each. The analyzer with Spanish, French, German, Portuguese, Italian, Dutch, Polish and Russian is 12.2 KB. Serbian, the largest, adds 12.1 KB, and the analyzer with all 58 language entry points is 80 KB.
 
 ## How it works
 
@@ -363,7 +363,7 @@ for (const sql of docs.migrationSql()) await client.query(sql);
 // Each row, stemmed in the row's language. A row inserted again replaces the one there.
 await client.query(docs.insertSql(), docs.insertParams(id, spanish, [title, body]));
 
-// After an upgrade of this package: rebuilds the tsvectors in place if the analyzer changed.
+// After an upgrade of this package: rebuilds the tsvectors in place if what it writes changed.
 await docs.upgrade(postgresRunner(client), { languages: [spanish] });
 
 // Searching, in the searcher's language: null when there is nothing to search for.
@@ -378,7 +378,7 @@ if (query) {
 
 `client` is node-postgres (`pg`) or PGlite; with another client, pass `match()`'s text as the query's parameter. The table has an `id` (`bigint` unless `idType` says otherwise), the text columns, each row's language codes, and a `search` column with the words of every column, as FTS5 folds them, and their tagged stems.
 
-- **The same rows as FTS5.** A fuzz test runs 1,500 random queries in ten languages, with phrases, prefixes, OR, exclusions, stop words and synonyms, on the same 300 rows in an FTS5 table and in PostgreSQL, and requires the same rows from both every time.
+- **The same rows as FTS5.** A fuzz test runs 1,500 random queries in twelve languages, with phrases, prefixes, OR, exclusions, stop words and synonyms, on the same 300 rows in an FTS5 table and in PostgreSQL, and requires the same rows from both every time.
 - **Ranking is weaker than FTS5's.** `rank()` uses PostgreSQL's `ts_rank`, which doesn't weigh a word by how rare it is. On 648 Spanish MIRACL questions over 249,591 passages, it scores nDCG@10 0.453 where FTS5's `bm25` scores 0.576. Its defaults (stems weighing 4 times the words, no length normalization) scored best of the 13 settings tried; the rest are in [bench/postgres](bench/postgres).
 - **Speed**: on the same passages, the 10 best rows for a question took a median 1.0 ms in PostgreSQL and 1.9 ms in FTS5 when every word must match. When any word may match, they took 107 ms and 20 ms: a question in that mode matches many rows, and PostgreSQL reads each one's `tsvector` from the table to rank it, where FTS5 ranks from its index.
 - **Weights**: PostgreSQL has four weight labels. The first column's words and stems are weighed on their own, and the other columns together, so `rank()` takes one weight for every column after the first.
@@ -402,7 +402,7 @@ for (const sql of docs.migrationSql()) await connection.query(sql);
 // Each row, stemmed in the row's language. A row inserted again replaces the one there.
 await connection.query(docs.insertSql(), docs.insertParams(id, spanish, [title, body]));
 
-// After an upgrade of this package: rebuilds the indexed text in place if the analyzer changed.
+// After an upgrade of this package: rebuilds the indexed text in place if what it writes changed.
 await docs.upgrade(mysqlRunner(connection), { languages: [spanish] });
 
 // Searching, in the searcher's language: null when there is nothing to search for.
@@ -421,7 +421,7 @@ if (query) {
 - **How words are written.** InnoDB's tables of letters are old: it would split words on thousands of letters, marks and digits it doesn't know (about 2,900 in Unicode 16), on the private use area, and on every character past U+FFFF. The package keeps only the characters InnoDB keeps, from a list measured on the servers, and writes each other one as `_` and four digits, so InnoDB keeps every word whole, whatever Unicode version the JavaScript runtime has. Each word also gets a two-character label, so no word is too short for InnoDB to index or on its list of stop words.
 - **Ranking is weaker than FTS5's.** `rank()` is InnoDB's relevance, which has no column weights: `weights` writes a column more than once instead. On the same 648 Spanish questions as PostgreSQL, it scores nDCG@10 0.437 with the title written 3 times and 0.392 without, where FTS5's `bm25` scores 0.576 and PostgreSQL 0.453. Details are in [bench/mysql](bench/mysql).
 - **Speed**: the 10 best rows for a question took a median 23 ms in MySQL and 1.8 ms in FTS5 when every word must match, and 115 ms and 18 ms when any word may match (MySQL 8.4 in Docker, with a 1 GB buffer pool).
-- **MySQL's limits**, which FTS5 doesn't have: a word longer than 84 characters as written (82 letters, fewer with written-out characters) isn't indexed, the server's `innodb_ft_min_token_size` must stay at 3 or less (the default), and rows are found once their transaction commits.
+- **MySQL's limits**, which FTS5 doesn't have: a word longer than 84 characters as written isn't indexed: 82 letters, or 16 written-out characters such as Georgian capitals, which take 5 each, the server's `innodb_ft_min_token_size` must stay at 3 or less (the default), and rows are found once their transaction commits.
 - **Not yet**: typo correction (`defineWordList()`) works with FTS5 only.
 
 ## Hybrid search
@@ -490,7 +490,8 @@ The alphas so far cover:
 - PostgreSQL, MySQL and MariaDB, with the same rows found as in FTS5;
 - the runtime matrix, and test vectors for ports;
 - releases on npm and JSR, with provenance;
-- hybrid search, merging keyword and vector rankings.
+- hybrid search, merging keyword and vector rankings;
+- the API reviewed as a whole and made consistent across the three engines, ahead of a beta.
 
 Potential future improvements, each tracked in an issue:
 
@@ -517,4 +518,4 @@ MIT © Mark McIntosh.
 
 The Snowball stemmers are generated from [Snowball](https://snowballstem.org) and are under the BSD 3-Clause licence; their notice ships with them. This package is not affiliated with or endorsed by the Snowball project.
 
-The stemmers ported from [Apache Lucene](https://lucene.apache.org) and [Orama](https://github.com/oramasearch/orama) are under the Apache License 2.0; the licence and a NOTICE ship with them. This package is not affiliated with or endorsed by either project.
+The stemmers ported from [Apache Lucene](https://lucene.apache.org), [Wikimedia's search](https://github.com/wikimedia/search-extra) and [Orama](https://github.com/oramasearch/orama) are under the Apache License 2.0; the licence and a NOTICE ship with them. The Slovak stemmer's suffixes come from [stemm-sk](https://github.com/mrshu/stemm-sk), under the MIT License, whose notice ships with it too. This package is not affiliated with or endorsed by any of these projects.
